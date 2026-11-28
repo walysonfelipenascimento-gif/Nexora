@@ -844,9 +844,6 @@ export default function ProfilePage() {
         @media(min-width:700px){.profile-lower .profile-inline-post-feed{gap:18px;padding-inline:5vw;margin-inline:-24px}.profile-lower .profile-inline-post-card{flex-basis:min(48vw,430px);width:min(48vw,430px)}}
         @media(max-width:420px){.profile-lower .profile-inline-post-feed{gap:12px;padding-inline:6vw;margin-inline:-14px}.profile-lower .profile-inline-post-card{flex-basis:70vw;width:70vw;border-radius:19px}.profile-lower .profile-inline-post-media{border-radius:18px}.profile-cinematic-card-overlay{padding:15px 13px}.profile-cinematic-card-overlay>strong{font-size:17px}}
         @media(prefers-reduced-motion:reduce){.profile-lower .profile-inline-post-feed{scroll-behavior:auto}}
-      `}
-
-
         .profile-top-actions{display:flex;align-items:center;gap:8px}
         .profile-top{position:relative;z-index:4}
         .profile-cover{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff22;box-shadow:0 16px 45px #0005,inset 0 1px #ffffff25}
@@ -854,8 +851,9 @@ export default function ProfilePage() {
         .profile-cover .cover-controls,.profile-cover .cover-label{position:relative;z-index:1}
         .profile-identity{position:relative;margin-top:-1px;border:1px solid #ffffff18;border-top:0;border-radius:0 0 25px 25px;background:linear-gradient(145deg,#10182bc9,#0a0b17d9);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);box-shadow:0 18px 42px #0004,inset 0 1px #ffffff12}
         @media(max-width:420px){.profile-top-actions{gap:6px}.nx-profile-switcher-trigger{width:36px;height:36px}}
+      `}
 
-</style>
+</style>>
 
       <div className="profile-shell">
         <header className="profile-top">
