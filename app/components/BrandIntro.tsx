@@ -79,7 +79,7 @@ export default function BrandIntro() {
         <div className="intro-rule" />
         <div className="intro-welcome">Olá, seja bem-vindo à <strong>Nexora</strong>.</div>
         <div className="intro-caption">Seu universo de conexões começa aqui</div>
-        <div className="intro-actions"><a className="primary" href="/cadastro">Criar uma conta</a><a href="/entrar">Entrar</a><a className="guest" href="/">Explorar sem conta</a></div>
+        <div className="intro-actions"><a className="primary" href="/cadastro" onClick={() => setVisible(false)}>Criar uma conta</a><a href="/entrar" onClick={() => setVisible(false)}>Entrar</a><a className="guest" href="/" onClick={() => setVisible(false)}>Explorar sem conta</a></div>
       </div>
       <button className="intro-skip" onClick={() => setVisible(false)}>Entrar na Nexora ↗</button>
     </div>
