@@ -853,7 +853,7 @@ export default function ProfilePage() {
         @media(max-width:420px){.profile-top-actions{gap:6px}.nx-profile-switcher-trigger{width:36px;height:36px}}
       `}
 
-</style>>
+</style>
 
       <div className="profile-shell">
         <header className="profile-top">
