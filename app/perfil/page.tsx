@@ -8,6 +8,7 @@ import AuthGateModal from "../components/AuthGateModal";
 import { fetchStoredReels, getCurrentNexoraUser } from "../../lib/reelsRepository";
 import PrimaryNav from "../components/PrimaryNav";
 import PulseProfileBadge from "../components/PulseProfileBadge";
+import ProfileHubActions from "../components/ProfileHubActions";
 import { NEXORA_LANGUAGES, LANGUAGE_STORAGE_KEY, getSavedLanguage, translate, type NexoraLanguage } from "../../lib/i18n";
 
 type Highlight = { id: number; title: string; emoji: string; tone: string };
@@ -850,7 +851,7 @@ export default function ProfilePage() {
       <div className="profile-shell">
         <header className="profile-top">
           <div className="profile-brand"><span className="profile-logo">N</span><span>Nexora</span></div>
-          <button className="profile-icon-btn" aria-label="Opções do perfil" onClick={() => { setSettingsDetail(""); setSettingsOpen(true); }}>☰</button>
+          <div className="profile-top-actions"><ProfileHubActions /><button className="profile-icon-btn" aria-label="Opções do perfil" onClick={() => { setSettingsDetail(""); setSettingsOpen(true); }}>☰</button></div>
         </header>
 
         <section className="profile-cover" style={coverData ? {backgroundImage:"linear-gradient(0deg,#07070df0,transparent 80%),url("+coverData+")",backgroundSize:"cover",backgroundPosition:"center"} : { background: covers[coverIndex] }}>
