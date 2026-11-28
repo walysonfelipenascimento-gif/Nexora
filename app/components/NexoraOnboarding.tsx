@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
 import { signUpNexora } from "../../lib/reelsRepository";
 import "./NexoraOnboarding.css";
+import "./NexoraOnboardingExact.css";
 
 type Stage="signup"|"creating"|"profile"|"interests"|"people"|"stores"|"contacts"|"notifications"|"preparing"|"welcome"|"verify";
 const interestsList=[["Tecnologia","▦"],["Jogos","🎮"],["Música","♫"],["Esportes","⚽"],["Cinema e séries","▣"],["Moda","♧"],["Arte","✿"],["Educação","▤"],["Entretenimento","✧"],["Empreendedorismo","↗"],["Fotografia","◉"],["Ciência","⚛"]];
