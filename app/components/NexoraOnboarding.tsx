@@ -60,7 +60,7 @@ export default function NexoraOnboarding(){
      <label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 8 caracteres" autoComplete="new-password" minLength={8} required/></label>
      <label>Confirmar senha<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Digite a senha novamente" autoComplete="new-password" required/></label>
      <label>Data de nascimento<input type="date" value={birthDate} onChange={e=>setBirthDate(e.target.value)} max={new Date().toISOString().slice(0,10)} required/></label>
-     <label className="nx-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>Concordo com os <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span></label>
+     <label className="nx-consent"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>Estou ciente de que esta é uma versão de testes da Nexora e desejo continuar.</span></label>
      {error&&<div className="nx-error" role="alert">{error}</div>}
      <button className="nx-primary" type="submit">Criar conta <span>→</span></button>
     </form>
