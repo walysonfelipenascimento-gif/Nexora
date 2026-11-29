@@ -45,7 +45,7 @@ export default function PesquisarPage() {
 
   useEffect(() => {
     let active = true;
-    if (!supabase || query.trim().length < 2) {
+    if (query.trim().length < 2) {
       setProfiles([]); setPosts([]); setPostAuthors({}); setMusicResults([]); setLocalComments([]); setMusicNotice(""); setLoading(false); setError(""); setSearched(false);
       return () => { active = false; };
     }
@@ -58,8 +58,8 @@ export default function PesquisarPage() {
         const shouldFindMusic = kind === "todos" || kind === "musicas";
         const shouldFindComments = kind === "todos" || kind === "comentarios";
         const [profileResult, postResult] = await Promise.all([
-          shouldFindPeople ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
-          shouldFindPosts ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
+          shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
+          shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
         ]);
         if (!active) return;
         if (profileResult.error || postResult.error) throw new Error("Não foi possível consultar os resultados agora. Verifique a conexão e as permissões públicas de leitura.");
@@ -89,7 +89,7 @@ export default function PesquisarPage() {
         }
         const authorIds = [...new Set(foundPosts.map(post => post.user_id))];
         let authorMap: Record<string, Profile> = {};
-        if (authorIds.length) {
+        if (authorIds.length && supabase) {
           const authors = await supabase.from("profiles").select("id,username,display_name,bio,avatar_url").in("id", authorIds);
           if (authors.error) throw new Error("Não foi possível carregar os perfis das publicações.");
           authorMap = Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile]));
@@ -111,7 +111,7 @@ export default function PesquisarPage() {
   const showPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
   const showMusic = kind === "todos" || kind === "musicas";
   const showComments = kind === "todos" || kind === "comentarios";
-  const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\\p{L}\\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
+  const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
   const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || (kind === "hashtags" && hashtags.length > 0);
   const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra a Nexora", [query]);
 
@@ -135,7 +135,7 @@ export default function PesquisarPage() {
 
     <section className="discover-content">
       <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
-      {!supabase && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
+      {!supabase && (kind === "todos" || kind === "pessoas" || kind === "posts" || kind === "reels" || kind === "hashtags") && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
       {supabase && query.trim().length < 2 && <div className="discover-welcome"><div className="discover-orbit"><Magnifier size={34}/></div><h3>O que você quer descobrir?</h3><p>Digite pelo menos 2 caracteres para pesquisar perfis e publicações da Nexora.</p><div className="discover-shortcuts"><span>✦ Criadores</span><span>▣ Publicações</span><span>▶ Reels</span></div></div>}
 {showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
       {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
