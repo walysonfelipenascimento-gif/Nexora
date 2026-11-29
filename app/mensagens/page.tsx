@@ -69,6 +69,8 @@ export default function MessagesPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [nexiSending, setNexiSending] = useState(false);
+  const [nexiError, setNexiError] = useState("");
+  const [nexiLastRequest, setNexiLastRequest] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -213,24 +215,9 @@ export default function MessagesPage() {
     setView("chat");
   }
 
-  async function sendMessage(text?: string, type: "text" | "audio" = "text") {
-    if (!active || (active.id === "nexi" && nexiSending)) return;
-    const value = (text ?? draft).trim();
-    if (type === "text" && !value) return;
-    const sentAt = new Date();
-    const message: Message = { id: Date.now(), from: "me", type, text: value, time: sentAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), duration: type === "audio" ? "0:08" : undefined };
-    setChats((current) => current.map((chat) => chat.id === active.id ? { ...chat, preview: type === "audio" ? "Mensagem de voz" : value, time: "Agora", messages: [...chat.messages, message] } : chat));
-    setDraft("");
-    setRecording(false);
-
-    if (active.id !== "nexi" || type !== "text") return;
-
+  async function requestNexiReply(conversation: { role: "user" | "assistant"; content: string }[]) {
     setNexiSending(true);
-    const conversation = [...active.messages, message]
-      .filter((item) => item.type === "text" && item.text?.trim())
-      .slice(-6)
-      .map((item) => ({ role: item.from === "me" ? "user" : "assistant", content: item.text!.slice(0, 2000) }));
-
+    setNexiError("");
     try {
       const response = await fetch("/api/nexi/chat", {
         method: "POST",
@@ -250,17 +237,35 @@ export default function MessagesPage() {
       };
       setChats((current) => current.map((chat) => chat.id === "nexi" ? { ...chat, preview: data.reply.slice(0, 90), time: "Agora", messages: [...chat.messages, reply] } : chat));
     } catch (error) {
-      const notice: Message = {
-        id: Date.now() + 2,
-        from: "them",
-        type: "text",
-        text: error instanceof Error ? error.message : "Não foi possível obter uma resposta agora. Tente novamente.",
-        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-      };
-      setChats((current) => current.map((chat) => chat.id === "nexi" ? { ...chat, preview: "Aguardando nova tentativa", time: "Agora", messages: [...chat.messages, notice] } : chat));
+      setNexiError(error instanceof Error ? error.message : "Não foi possível obter uma resposta agora. Tente novamente.");
     } finally {
       setNexiSending(false);
     }
+  }
+
+  async function retryNexiReply() {
+    if (!nexiLastRequest.length || nexiSending) return;
+    await requestNexiReply(nexiLastRequest);
+  }
+
+  async function sendMessage(text?: string, type: "text" | "audio" = "text") {
+    if (!active || (active.id === "nexi" && nexiSending)) return;
+    const value = (text ?? draft).trim();
+    if (type === "text" && !value) return;
+    const sentAt = new Date();
+    const message: Message = { id: Date.now(), from: "me", type, text: value, time: sentAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), duration: type === "audio" ? "0:08" : undefined };
+    setChats((current) => current.map((chat) => chat.id === active.id ? { ...chat, preview: type === "audio" ? "Mensagem de voz" : value, time: "Agora", messages: [...chat.messages, message] } : chat));
+    setDraft("");
+    setRecording(false);
+
+    if (active.id !== "nexi" || type !== "text") return;
+
+    const conversation = [...active.messages, message]
+      .filter((item) => item.type === "text" && item.text?.trim())
+      .slice(-6)
+      .map((item) => ({ role: item.from === "me" ? "user" as const : "assistant" as const, content: item.text!.slice(0, 2000) }));
+    setNexiLastRequest(conversation);
+    await requestNexiReply(conversation);
   }
 
   function attachImage(file?: File) {
@@ -412,6 +417,7 @@ export default function MessagesPage() {
                 </div>
               ))}
             </div>
+            {active.id === "nexi" && nexiError && <div className="msg-nexi-error" role="alert"><span>{nexiError}</span><button type="button" onClick={retryNexiReply} disabled={nexiSending}>Tentar novamente</button></div>}
             <div className={"msg-chat-composer " + (active.id === "nexi" ? "msg-nexi-composer" : "")}>
               {active.id !== "nexi" && <button className="msg-compose-plus" onClick={() => fileRef.current?.click()} aria-label="New attachment"><Icon name="plus" size={15}/><span>New</span></button>}
               <div className="msg-input-wrap"><input value={draft} disabled={active.id === "nexi" && nexiSending} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={active.id === "nexi" ? "Escreva para a Nexi..." : "Type Message..."}/>{active.id !== "nexi" && <button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button>}</div>
@@ -740,6 +746,9 @@ const styles = `
 .msg-nexi-composer .msg-send{width:44px;height:44px;border:1px solid rgba(186,231,255,.28);box-shadow:0 5px 20px rgba(59,135,230,.2)}
 .msg-nexi-composer .msg-send:disabled{opacity:.48;cursor:wait}
 .msg-nexi-thinking{display:flex;align-items:center;gap:9px;flex:none;padding:0 17px 10px;background:#071326;color:#a6d9ee;font-size:9px}
+.msg-nexi-error{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:rgba(94,35,62,.22);border-top:1px solid rgba(255,139,173,.18);color:#ffc0d0;font-size:10px;line-height:1.4}
+.msg-nexi-error button{flex:none;padding:7px 10px;border:1px solid rgba(255,173,197,.3);border-radius:18px;background:rgba(255,255,255,.06);color:#ffe6ee;font-size:9px;font-weight:700}
+.msg-nexi-error button:disabled{opacity:.5}
 .msg-nexi-thinking>span{width:7px;height:7px;border-radius:50%;background:#73edff;box-shadow:0 0 12px #73edff;animation:msgNexiPulse .85s ease-in-out infinite alternate}
 .msg-nexi-loader{width:15px;height:15px;border:2px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:msgNexiSpin .7s linear infinite}
 @keyframes msgNexiSpin{to{transform:rotate(360deg)}}
