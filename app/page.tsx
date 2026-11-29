@@ -1135,7 +1135,7 @@ export default function Home() {
               <button type="button" className="nx-creator-follow" onClick={() => setFollowing(current => current.includes(post.username) ? current.filter(name => name !== post.username) : [...current, post.username])}>{following.includes(post.username) ? "Seguindo" : "Seguir"}</button>
               <button className="more-button" aria-label={t("moreOptions")} onClick={() => setNotice("Mais opções de publicação serão adicionadas.")}>⋮</button>
             </header>
-            {post.image ? (post.mediaType === "video" ? <video className="post-image" src={post.image} controls playsInline /> : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
+            {post.image ? (post.mediaType === "video" ? <video className="post-image nx-post-video" src={post.image} controls playsInline /> : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
             <div className="post-bottom nx-immersive-bottom">
               <div className="post-actions">
                 <button className={`post-action ${liked.includes(post.id) ? "is-liked" : ""}`} aria-label={t("like")} onClick={() => setLiked(current => current.includes(post.id) ? current.filter(id => id !== post.id) : [...current, post.id])}>
