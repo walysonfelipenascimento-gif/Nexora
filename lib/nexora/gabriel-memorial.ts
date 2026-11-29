@@ -2,7 +2,7 @@ export const GABRIEL_MEMORIAL = {
   name: "Gabriel Félix",
   username: "imgabrielfelix",
   profilePath: "/memoria/gabriel-felix",
-  avatar: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2357dfff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%238d65ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e85bd8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2257%22%20fill%3D%22%23111323%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2272%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2242%22%20font-weight%3D%22700%22%20fill%3D%22white%22%3EGF%3C%2Ftext%3E%3C%2Fsvg%3E",
+  avatar: "https://sbtnews.sbt.com.br/imagens/Gabriel_Felix_0cecaad933.jpg",
   disclosure: "Perfil de homenagem independente. Não é uma conta oficial nem representa a família. Os vídeos foram reunidos como materiais de homenagem e não são apresentados como registros biográficos confirmados.",
 } as const;
 
