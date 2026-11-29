@@ -12,10 +12,14 @@ async function checkGroq() {
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
+    const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+    const payload = response.ok ? await response.json().catch(() => null) : null;
+    const modelAvailable = Array.isArray(payload?.data) && payload.data.some((item: { id?: string }) => item.id === model);
     return {
       configured: true,
       reachable: response.ok,
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+      model,
+      modelAvailable,
       status: response.status,
     };
   } catch {
@@ -32,10 +36,14 @@ async function checkGemini() {
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    const payload = response.ok ? await response.json().catch(() => null) : null;
+    const modelAvailable = Array.isArray(payload?.models) && payload.models.some((item: { name?: string; supportedGenerationMethods?: string[] }) => item.name === "models/" + model && item.supportedGenerationMethods?.includes("generateContent"));
     return {
       configured: true,
       reachable: response.ok,
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      model,
+      modelAvailable,
       status: response.status,
     };
   } catch {
@@ -46,14 +54,14 @@ async function checkGemini() {
 export async function GET() {
   const [groq, gemini] = await Promise.all([checkGroq(), checkGemini()]);
   const primary = process.env.NEXI_PRIMARY_PROVIDER?.toLowerCase() === "gemini" ? "gemini" : "groq";
-  const ready = groq.reachable || gemini.reachable;
+  const ready = (groq.reachable && ("modelAvailable" in groq ? groq.modelAvailable : false)) || (gemini.reachable && ("modelAvailable" in gemini ? gemini.modelAvailable : false));
   return NextResponse.json({
     provider: "multi-provider",
     primary,
     ready,
     providers: { groq, gemini },
     message: ready
-      ? "Pelo menos um provedor está acessível; a geração de respostas deve ser validada em uma conversa."
-      : "Nenhum provedor está configurado e acessível no momento.",
+      ? "Pelo menos um provedor tem chave válida e modelo listado com suporte a geração."
+      : "Nenhum modelo configurado foi confirmado como disponível para geração. Verifique as variáveis de modelo no Render.",
   }, { headers: { "Cache-Control": "no-store" } });
 }
