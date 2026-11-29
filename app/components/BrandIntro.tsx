@@ -12,9 +12,17 @@ export default function BrandIntro() {
     try {
       if (window.sessionStorage.getItem("nexora-intro-seen") === "1") return;
       window.sessionStorage.setItem("nexora-intro-seen", "1");
+      window.sessionStorage.setItem("nexora-intro-active", "1");
     } catch {}
     setVisible(true);
-    const timer = window.setTimeout(() => setVisible(false), INTRO_DURATION);
+    const timer = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem("nexora-intro-active", "0");
+        window.sessionStorage.setItem("nexora-intro-completed", "1");
+      } catch {}
+      window.dispatchEvent(new Event("nexora:intro-finished"));
+      setVisible(false);
+    }, INTRO_DURATION);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -79,7 +87,14 @@ export default function BrandIntro() {
         <div className="intro-welcome">Olá, seja bem-vindo à <strong>Nexora</strong>.</div>
         <div className="intro-caption">Seu universo de conexões começa aqui</div>
       </div>
-      <button className="intro-skip" onClick={() => setVisible(false)}>Entrar na Nexora ↗</button>
+      <button className="intro-skip" onClick={() => {
+        try {
+          window.sessionStorage.setItem("nexora-intro-active", "0");
+          window.sessionStorage.setItem("nexora-intro-completed", "1");
+        } catch {}
+        window.dispatchEvent(new Event("nexora:intro-finished"));
+        setVisible(false);
+      }}>Entrar na Nexora ↗</button>
     </div>
   );
 }
