@@ -115,6 +115,22 @@ export default function Home() {
     return () => { window.removeEventListener("nexora-language-change", syncLanguage); window.removeEventListener("storage", syncLanguage); };
   }, []);
   const [posts, setPosts] = useState(initialPosts);
+  useEffect(() => {
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>(".nx-post-video"));
+    if (!videos.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          video.play().catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      });
+    }, { threshold: [0, 0.25, 0.55, 0.8] });
+    videos.forEach((video) => observer.observe(video));
+    return () => { observer.disconnect(); videos.forEach((video) => video.pause()); };
+  }, []);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [reposted, setReposted] = useState<number[]>([]);
@@ -1134,7 +1150,7 @@ export default function Home() {
               <button type="button" className="nx-creator-follow" onClick={() => setFollowing(current => current.includes(post.username) ? current.filter(name => name !== post.username) : [...current, post.username])}>{following.includes(post.username) ? "Seguindo" : "Seguir"}</button>
               <button className="more-button" aria-label={t("moreOptions")} onClick={() => setNotice("Mais opções de publicação serão adicionadas.")}>⋮</button>
             </header>
-            {post.image ? (post.mediaType === "video" ? <video className="post-image nx-post-video" src={post.image} controls playsInline /> : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
+            {post.image ? (post.mediaType === "video" ? <video className="post-image nx-post-video" src={post.image} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`} onClick={event => { event.currentTarget.muted = !event.currentTarget.muted; }} /> : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
             <div className="post-bottom nx-immersive-bottom">
               <div className="post-actions">
                 <button className={`post-action ${liked.includes(post.id) ? "is-liked" : ""}`} aria-label={t("like")} onClick={() => setLiked(current => current.includes(post.id) ? current.filter(id => id !== post.id) : [...current, post.id])}>
