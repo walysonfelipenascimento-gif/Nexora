@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { getNexoraCameraStream, getNexoraRecorderOptions } from "../lib/nexora/camera";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { GABRIEL_MEMORIAL, GABRIEL_MEMORIAL_POSTS } from "../lib/nexora/gabriel-memorial";
 import PrimaryNav from "./components/PrimaryNav";
 import PulseGlobalFloat from "./components/PulseGlobalFloat";
 import NotesOrbit from "./components/NotesOrbit";
@@ -83,22 +85,19 @@ const initialStories: StoryItem[] = [
   { name: "Ranulfo", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=180&h=180&fit=crop&crop=faces" },
 ];
 
-const initialPosts: FeedPost[] = [
-  {
-    id: 1, name: "Aalonne Chika", username: "aalonnechika",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1100&h=1000&fit=crop&crop=faces",
-    caption: "Your vibe shapes your feed — share a smile and watch the world light up.",
-    likes: 1500, comments: 556, shares: 254, saved: 100, verified: true
-  },
-  {
-    id: 2, name: "Anjala Rodry", username: "anjalarodry",
-    avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=160&h=160&fit=crop&crop=faces",
-    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1100&h=1000&fit=crop&crop=faces",
-    caption: "Your vibe is your signature. Let the world see your colors.",
-    likes: 982, comments: 214, shares: 87, saved: 63, verified: true
-  }
-];
+const initialPosts: FeedPost[] = GABRIEL_MEMORIAL_POSTS.map((item) => ({
+  id: item.id,
+  name: GABRIEL_MEMORIAL.name,
+  username: GABRIEL_MEMORIAL.username,
+  avatar: GABRIEL_MEMORIAL.avatar,
+  image: item.url,
+  mediaType: item.type,
+  caption: item.caption,
+  likes: 0,
+  comments: 0,
+  shares: 0,
+  saved: 0,
+}));
 
 function Verified() {
   return <span className="verified" aria-label="Verificado">✓</span>;
@@ -1127,11 +1126,11 @@ export default function Home() {
           <>
           <article id={`feed-post-${post.id}`} className="post-card nx-immersive-post" key={post.id}>
             <header className="post-header nx-immersive-header">
-              <img className="avatar" src={post.avatar} alt="" />
-              <div className="post-author">
-                <strong>{post.name} {post.verified && <Verified />}</strong>
+              <Link href={post.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : "/perfil"} aria-label={`Abrir perfil de ${post.name}`}><img className="avatar" src={post.avatar} alt="" /></Link>
+              <Link href={post.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : "/perfil"} className="post-author" style={{textDecoration:"none",color:"inherit"}}>
+                <strong>{post.name} <span className="memorial-inline-label">· EM MEMÓRIA</span></strong>
                 <span>@{post.username}</span>
-              </div>
+              </Link>
               <button type="button" className="nx-creator-follow" onClick={() => setFollowing(current => current.includes(post.username) ? current.filter(name => name !== post.username) : [...current, post.username])}>{following.includes(post.username) ? "Seguindo" : "Seguir"}</button>
               <button className="more-button" aria-label={t("moreOptions")} onClick={() => setNotice("Mais opções de publicação serão adicionadas.")}>⋮</button>
             </header>
