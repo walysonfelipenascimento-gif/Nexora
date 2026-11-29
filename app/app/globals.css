@@ -2370,7 +2370,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   transform:translateX(-50%);
   transition:width .24s ease,height .24s ease,bottom .24s ease,background .24s ease,border-color .24s ease,box-shadow .24s ease;
 }
-.nexora-primary-nav.is-collapsed .nexora-nav-item{opacity:0;pointer-events:none;transform:translateY(8px)}
+.nexora-primary-nav.is-collapsed .nexora-nav-item{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px)}
 .nexora-primary-nav.is-expanded{
   bottom:max(10px,env(safe-area-inset-bottom));width:min(90%,480px);height:66px;min-height:66px;
   padding:8px 10px 6px;border:1px solid rgba(165,43,255,.72);border-radius:999px;
@@ -2378,12 +2378,12 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   box-shadow:0 12px 32px #0008,0 0 20px #8c00ff20,inset 0 1px #ffffff24;
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
 }
-.nexora-primary-nav.is-expanded .nexora-nav-item{opacity:1;pointer-events:auto;transform:translateY(0)}
+.nexora-primary-nav.is-expanded .nexora-nav-item{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
 .nexora-nav-item{transition:opacity .18s ease,transform .18s ease}
 .nexora-nav-handle{
   position:absolute;z-index:3;top:-3px;left:50%;display:grid;place-items:center;
   width:54px;height:16px;padding:0;border:0;border-radius:999px;
-  background:transparent;transform:translateX(-50%);cursor:pointer;touch-action:pan-y;
+  background:transparent;transform:translateX(-50%);cursor:pointer;touch-action:none;
 }
 .nexora-nav-handle span{display:block;width:34px;height:4px;border-radius:999px;background:linear-gradient(90deg,#50dcff,#a77bff 55%,#e65bd8);box-shadow:0 0 9px rgba(80,220,255,.45)}
 .nexora-primary-nav.is-expanded .nexora-nav-handle{top:-10px;width:60px;height:14px}
