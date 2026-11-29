@@ -15,6 +15,8 @@ const items: NavItem[] = [
 ];
 
 export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "mensagens" | "perfil" | "loja" | "pulse" | "global" | "nexi" }) {
+  // Mensagens é uma área independente e nunca deve exibir a navegação inferior.
+  if (active === "mensagens") return null;
   const [language, setLanguage] = useState<NexoraLanguage>("pt-BR");
   const [expanded, setExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
