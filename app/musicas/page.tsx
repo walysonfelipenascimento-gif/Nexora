@@ -27,6 +27,11 @@ export default function MusicasPage() {
   const [savedSelection, setSavedSelection] = useState(false);
 
   useEffect(() => {
+    const initialSearch = new URLSearchParams(window.location.search).get("search");
+    if (initialSearch) setQuery(initialSearch.slice(0, 100));
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       const supabase = getSupabaseBrowserClient();
