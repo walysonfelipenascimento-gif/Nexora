@@ -123,7 +123,7 @@ export default function PesquisarPage() {
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
+      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value.slice(1)); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setKind("todos"); setQuery(value); } }} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
       <p className="discover-hint">Encontre criadores, perfis e publicações em um só lugar.</p>
     </section>
 
@@ -180,7 +180,9 @@ export default function PesquisarPage() {
       .discover-shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px}
       .discover-shortcuts span{padding:8px 10px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;font-size:11px}
       .discover-state-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:#221032;color:#d5a0ff;font-size:31px}
-      .discover-results-section{margin:20px 0 28px}\n      .discover-note{margin:0 0 12px;color:#ad9cbd;font-size:11px;line-height:1.5}\n      .discover-hashtag{padding:9px 12px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;text-decoration:none;font-size:12px;font-weight:700}
+      .discover-results-section{margin:20px 0 28px}
+      .discover-note{margin:0 0 12px;color:#ad9cbd;font-size:11px;line-height:1.5}
+      .discover-hashtag{padding:9px 12px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;text-decoration:none;font-size:12px;font-weight:700}
       .discover-subheading{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15px;font-weight:800}
       .discover-subheading span{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#291039;color:#d9a8ff;font-size:11px}
       .discover-people-list{display:grid;gap:10px}
