@@ -15,8 +15,6 @@ const items: NavItem[] = [
 ];
 
 export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "mensagens" | "perfil" | "loja" | "pulse" | "global" | "nexi" }) {
-  // Mensagens é uma área independente e nunca deve exibir a navegação inferior.
-  if (active === "mensagens") return null;
   const [language, setLanguage] = useState<NexoraLanguage>("pt-BR");
   const [expanded, setExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
@@ -43,6 +41,8 @@ export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "m
     };
   }, []);
   const labels: Record<string, string> = { inicio: "home", reels: "reels", criar: "create", loja: "store", perfil: "profile", pulse: "pulse", nexi: "nexi" };
+  // Mensagens é uma área independente e nunca deve exibir a navegação inferior.
+  if (active === "mensagens") return null;
   return <nav className={`nexora-primary-nav ${expanded ? "is-expanded" : "is-collapsed"}`} aria-label={translate(language, "mainNavigation")}>
     <button type="button" className="nexora-nav-handle" aria-label={expanded ? "Recolher navegação" : "Expandir navegação"} aria-expanded={expanded} onClick={() => { if (gestureHandled.current) { gestureHandled.current = false; return; } setExpanded(current => !current); }} onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={handleTouchEnd} onKeyDown={event => { if (event.key === "ArrowUp") setExpanded(true); if (event.key === "ArrowDown" || event.key === "Escape") setExpanded(false); }}><span /></button>
     {items.map((item) => {
