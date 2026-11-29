@@ -102,9 +102,9 @@ export default function MessagesPage() {
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!active) return;
-        setNexiAvailability(data.ready === true ? "Assistente de IA · disponível" : "Assistente de IA · indisponível no momento");
+        setNexiAvailability(data.ready === true ? "Modelos encontrados · geração pendente" : "Modelos indisponíveis no momento");
       })
-      .catch(() => { if (active) setNexiAvailability("Assistente de IA · status indisponível"); });
+      .catch(() => { if (active) setNexiAvailability("Status dos modelos indisponível"); });
     return () => { active = false; };
   }, []);
 
