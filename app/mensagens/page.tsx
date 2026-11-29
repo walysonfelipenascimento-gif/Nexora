@@ -71,6 +71,7 @@ export default function MessagesPage() {
   const [nexiSending, setNexiSending] = useState(false);
   const [nexiError, setNexiError] = useState("");
   const [nexiLastRequest, setNexiLastRequest] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [nexiAvailability, setNexiAvailability] = useState("Verificando disponibilidade...");
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -94,6 +95,18 @@ export default function MessagesPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const chatHistoryRef = useRef<HTMLDivElement>(null);
   const active = chats.find((chat) => chat.id === activeId) || chats[0];
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/nexi/status", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!active) return;
+        setNexiAvailability(data.ready === true ? "Assistente de IA · disponível" : "Assistente de IA · indisponível no momento");
+      })
+      .catch(() => { if (active) setNexiAvailability("Assistente de IA · status indisponível"); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (view !== "chat") return;
@@ -397,7 +410,7 @@ export default function MessagesPage() {
           <section className="msg-chat">
             <div className={"msg-chat-profile " + (active.id === "nexi" ? "msg-chat-profile-nexi" : "")}>
               <span className={"msg-avatar msg-chat-avatar " + (active.id === "nexi" ? "msg-nexi-avatar" : "")}>{active.id === "nexi" ? <span>N</span> : <img src={active.avatar} alt=""/>}{active.online && <i/>}</span>
-              <span className="msg-contact-name"><strong>{active.name}</strong><small>{active.id === "nexi" ? "Assistente de IA · disponível" : active.online ? "Online" : "Active recently"}</small></span>
+              <span className="msg-contact-name"><strong>{active.name}</strong><small>{active.id === "nexi" ? nexiAvailability : active.online ? "Online" : "Active recently"}</small></span>
               {active.id !== "nexi" && <>
                 <button className="msg-call-btn" onClick={() => startCall("video")} aria-label="Videochamada"><Icon name="video"/></button>
                 <button className="msg-call-btn" onClick={() => startCall("voice")} aria-label="Chamada de voz"><Icon name="phone"/></button>
