@@ -128,7 +128,7 @@ export default function Home() {
   ];
   const [commentsOpen, setCommentsOpen] = useState<number | null>(null);
   const [comments, setComments] = useState<Record<number, string[]>>({});
-  useEffect(() => { const params = new URLSearchParams(window.location.search); const postId = Number(params.get("commentPost")); if (Number.isInteger(postId) && postId > 0) { setCommentsOpen(postId); } }, []);
+  useEffect(() => { const params = new URLSearchParams(window.location.search); const postId = Number(params.get("commentPost")); if (Number.isInteger(postId) && postId > 0) { setCommentsOpen(postId); const timer = window.setTimeout(() => document.getElementById(`feed-post-${postId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250); return () => window.clearTimeout(timer); } }, []);
   useEffect(() => { try { const stored = localStorage.getItem("nexora-comments-v1"); if (stored) { const all = JSON.parse(stored); const feed: Record<number,string[]> = {}; Object.entries(all).forEach(([key,value]) => { if (key.startsWith("feed-") && Array.isArray(value)) feed[Number(key.slice(5))] = value as string[]; }); setComments(feed); } } catch {} const sync = (event: StorageEvent) => { if (event.key !== "nexora-comments-v1" || !event.newValue) return; try { const all = JSON.parse(event.newValue); const feed: Record<number,string[]> = {}; Object.entries(all).forEach(([key,value]) => { if (key.startsWith("feed-") && Array.isArray(value)) feed[Number(key.slice(5))] = value as string[]; }); setComments(feed); } catch {} }; window.addEventListener("storage",sync); return () => window.removeEventListener("storage",sync); }, []);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [composerOpen, setComposerOpen] = useState(false);
@@ -1126,7 +1126,7 @@ export default function Home() {
       <section className="feed" aria-label={t("socialFeed")}>
         {posts.map((post, index) => (
           <>
-          <article className="post-card nx-immersive-post" key={post.id}>
+          <article id={`feed-post-${post.id}`} className="post-card nx-immersive-post" key={post.id}>
             <header className="post-header nx-immersive-header">
               <img className="avatar" src={post.avatar} alt="" />
               <div className="post-author">
