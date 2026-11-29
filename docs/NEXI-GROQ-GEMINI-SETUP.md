@@ -17,7 +17,8 @@ Configure ao menos um provedor. Para redundância, configure os dois. A Nexi ten
 
 ## Observações operacionais
 
-- Os IDs de modelo devem ser conferidos no painel/documentação de cada provedor antes da configuração; os padrões no código são apenas valores iniciais substituíveis.
+- Modelos padrão atuais: Groq `openai/gpt-oss-120b` e Gemini `gemini-3.5-flash-lite`. Os IDs anteriores foram descontinuados/restritos. Confirme a disponibilidade de ambos na conta antes de interpretar o status de catálogo como geração funcional.
+- O adaptador Groq usa `max_completion_tokens`, compatível com GPT-OSS; o adaptador Gemini evita parâmetros de amostragem removidos na geração 3.5.
 - A rota de chat valida o tipo e o tamanho do corpo antes de processar, limita mensagens e memória, e aplica um limitador em memória por IP (10 solicitações válidas por minuto). É proteção básica, não uma cota persistente por usuário; reinícios e múltiplas instâncias exigirão armazenamento compartilhado.
 - O endpoint de status verifica se as credenciais estão aceitas para listar modelos e se o ID selecionado aparece com suporte a geração. Isso não garante que o modelo tenha cota ou que uma geração real será aceita.
 - Para Gemini, informe o ID sem o prefixo `models/`; o backend normaliza esse prefixo automaticamente para evitar caminhos inválidos.

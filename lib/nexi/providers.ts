@@ -26,7 +26,7 @@ function providerOrder(): NexiProvider[] {
 }
 
 function configuredGeminiModel() {
-  return (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
+  return (process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite").replace(/^models\//, "");
 }
 
 function providerConfigured(provider: NexiProvider) {
@@ -65,12 +65,12 @@ async function generateGroq(system: string, messages: NexiChatMessage[]): Promis
       method: "POST",
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile",
+        model: process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
         messages: [
           { role: "system", content: system },
           ...messages.map((message) => ({ role: message.role === "assistant" ? "assistant" : "user", content: message.content })),
         ],
-        max_tokens: outputLimit(),
+        max_completion_tokens: outputLimit(),
         temperature: 0.7,
       }),
       signal: AbortSignal.timeout(30000),
@@ -109,7 +109,7 @@ async function generateGemini(system: string, messages: NexiChatMessage[]): Prom
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
-          generationConfig: { maxOutputTokens: outputLimit(), temperature: 0.7 },
+          generationConfig: { maxOutputTokens: outputLimit() },
         }),
         signal: AbortSignal.timeout(30000),
         cache: "no-store",
