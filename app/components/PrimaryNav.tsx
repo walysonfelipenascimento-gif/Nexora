@@ -29,8 +29,20 @@ export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "m
     else if (delta >= 18) { gestureHandled.current = true; setExpanded(false); }
   };
   useEffect(() => {
-    const collapseHint = window.setTimeout(() => setExpanded(false), 5000);
-    return () => window.clearTimeout(collapseHint);
+    let collapseTimer: number | undefined;
+    const collapseAfterHint = () => {
+      if (collapseTimer !== undefined) window.clearTimeout(collapseTimer);
+      collapseTimer = window.setTimeout(() => setExpanded(false), 5000);
+    };
+    const onIntroFinished = () => collapseAfterHint();
+    let introActive = false;
+    try { introActive = window.sessionStorage.getItem("nexora-intro-active") === "1"; } catch {}
+    if (introActive) window.addEventListener("nexora:intro-finished", onIntroFinished, { once: true });
+    else collapseAfterHint();
+    return () => {
+      if (collapseTimer !== undefined) window.clearTimeout(collapseTimer);
+      window.removeEventListener("nexora:intro-finished", onIntroFinished);
+    };
   }, []);
   useEffect(() => {
     setLanguage(getSavedLanguage());
