@@ -5,14 +5,14 @@ export const dynamic = "force-dynamic";
 
 async function checkGroq() {
   const key = process.env.GROQ_API_KEY?.trim();
-  if (!key) return { configured: false, reachable: false, model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile" };
+  if (!key) return { configured: false, reachable: false, model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" };
   try {
     const response = await fetch("https://api.groq.com/openai/v1/models", {
       headers: { Authorization: "Bearer " + key },
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
-    const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+    const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
     const payload = response.ok ? await response.json().catch(() => null) : null;
     const modelAvailable = Array.isArray(payload?.data) && payload.data.some((item: { id?: string }) => item.id === model);
     return {
@@ -23,20 +23,20 @@ async function checkGroq() {
       status: response.status,
     };
   } catch {
-    return { configured: true, reachable: false, model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile" };
+    return { configured: true, reachable: false, model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" };
   }
 }
 
 async function checkGemini() {
   const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) return { configured: false, reachable: false, model: process.env.GEMINI_MODEL || "gemini-2.5-flash" };
+  if (!key) return { configured: false, reachable: false, model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite" };
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
       headers: { "x-goog-api-key": key },
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
-    const model = (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
+    const model = (process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite").replace(/^models\//, "");
     const payload = response.ok ? await response.json().catch(() => null) : null;
     const modelAvailable = Array.isArray(payload?.models) && payload.models.some((item: { name?: string; supportedGenerationMethods?: string[] }) => item.name === "models/" + model && item.supportedGenerationMethods?.includes("generateContent"));
     return {
@@ -47,7 +47,7 @@ async function checkGemini() {
       status: response.status,
     };
   } catch {
-    return { configured: true, reachable: false, model: process.env.GEMINI_MODEL || "gemini-2.5-flash" };
+    return { configured: true, reachable: false, model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite" };
   }
 }
 
