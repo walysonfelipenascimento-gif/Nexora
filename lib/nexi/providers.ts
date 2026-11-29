@@ -26,7 +26,7 @@ function providerOrder(): NexiProvider[] {
 }
 
 function configuredGeminiModel() {
-  return (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\\//, "");
+  return (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
 }
 
 function providerConfigured(provider: NexiProvider) {
