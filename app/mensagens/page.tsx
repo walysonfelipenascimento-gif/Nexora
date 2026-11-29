@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { readNexiLocalHistory, writeNexiLocalHistory } from "../../lib/nexi/local-history";
 
 type Message = { id: number; from: "me" | "them"; type: "text" | "image" | "audio"; text?: string; time: string; duration?: string; image?: string };
 type Chat = { id: string; name: string; handle: string; avatar: string; online?: boolean; unread: number; preview: string; time: string; messages: Message[] };
@@ -72,6 +73,7 @@ export default function MessagesPage() {
   const [nexiError, setNexiError] = useState("");
   const [nexiLastRequest, setNexiLastRequest] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
   const [nexiAvailability, setNexiAvailability] = useState("Verificando disponibilidade...");
+  const [nexiHistoryReady, setNexiHistoryReady] = useState(false);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -126,12 +128,41 @@ export default function MessagesPage() {
           setChats([savedNexi || defaultNexi, ...parsed.filter((chat: Chat) => chat.id !== "nexi")]);
         }
       }
+      const sharedHistory = readNexiLocalHistory();
+      if (sharedHistory.length) {
+        setChats((current) => current.map((chat) => chat.id === "nexi" ? {
+          ...chat,
+          messages: sharedHistory.map((item, index) => ({
+            id: Date.now() + index,
+            from: item.role === "user" ? "me" as const : "them" as const,
+            type: "text" as const,
+            text: item.content,
+            time: new Date(item.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+          })),
+          preview: sharedHistory[sharedHistory.length - 1].content.slice(0, 90),
+          time: "Agora",
+        } : chat));
+      }
+      setNexiHistoryReady(true);
       setNote(localStorage.getItem("nexora-chat-note-v1") || "");
       setNoteColor(localStorage.getItem("nexora-note-color-v1") || "#173452");
       setNoteMusic(localStorage.getItem("nexora-note-music-v1") || "");
       setNoteFont(localStorage.getItem("nexora-note-font-v1") || "classic");
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (!nexiHistoryReady) return;
+    const nexiChat = chats.find((chat) => chat.id === "nexi");
+    if (!nexiChat) return;
+    writeNexiLocalHistory(nexiChat.messages
+      .filter((message) => message.type === "text" && typeof message.text === "string" && message.text.trim())
+      .map((message) => ({
+        role: message.from === "me" ? "user" as const : "assistant" as const,
+        content: message.text!,
+        createdAt: new Date().toISOString(),
+      })));
+  }, [chats, nexiHistoryReady]);
 
   useEffect(() => {
     try {
