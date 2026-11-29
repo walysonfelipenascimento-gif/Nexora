@@ -38,15 +38,31 @@ export async function POST(request: NextRequest) {
     return jsonError("A solicitação excede o tamanho permitido.", 413);
   }
 
-  let rawBody: string;
+  const reader = request.body?.getReader();
+  if (!reader) return jsonError("A solicitação está vazia.", 400);
+  const chunks: Uint8Array[] = [];
+  let receivedBytes = 0;
   try {
-    rawBody = await request.text();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      receivedBytes += value.byteLength;
+      if (receivedBytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return jsonError("A solicitação excede o tamanho permitido.", 413);
+      }
+      chunks.push(value);
+    }
   } catch {
     return jsonError("Não consegui ler sua mensagem. Confira o texto e tente novamente.", 400);
   }
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return jsonError("A solicitação excede o tamanho permitido.", 413);
+  const bodyBytes = new Uint8Array(receivedBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
+  const rawBody = new TextDecoder().decode(bodyBytes);
 
   let body: { messages?: unknown; webSearch?: unknown; memory?: unknown };
   try {
@@ -101,7 +117,7 @@ export async function POST(request: NextRequest) {
 
   const now = Date.now();
   const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean);
-  const clientKey = request.headers.get("x-real-ip")?.trim() || forwarded?.[0] || "unknown";
+  const clientKey = request.headers.get("x-real-ip")?.trim() || forwarded?.[forwarded.length - 1] || "unknown";
   const windowState = requestWindows.get(clientKey);
   if (windowState && now - windowState.startedAt < WINDOW_MS && windowState.count >= MAX_REQUESTS_PER_WINDOW) {
     return jsonError("Você enviou muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente.", 429, {
