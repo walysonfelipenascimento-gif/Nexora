@@ -16,7 +16,7 @@ const items: NavItem[] = [
 
 export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "mensagens" | "perfil" | "loja" | "pulse" | "global" | "nexi" }) {
   const [language, setLanguage] = useState<NexoraLanguage>("pt-BR");
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const touchStartY = useRef<number | null>(null);
   const gestureHandled = useRef(false);
   const handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>) => {
@@ -28,6 +28,10 @@ export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "m
     if (delta <= -18) { gestureHandled.current = true; setExpanded(true); }
     else if (delta >= 18) { gestureHandled.current = true; setExpanded(false); }
   };
+  useEffect(() => {
+    const collapseHint = window.setTimeout(() => setExpanded(false), 5000);
+    return () => window.clearTimeout(collapseHint);
+  }, []);
   useEffect(() => {
     setLanguage(getSavedLanguage());
     const updateLanguage = () => {
