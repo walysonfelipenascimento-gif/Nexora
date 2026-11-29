@@ -116,6 +116,19 @@ export default function Home() {
   }, []);
   const [posts, setPosts] = useState(initialPosts);
   const [feedMuted, setFeedMuted] = useState(true);
+  const [soundControlVisible, setSoundControlVisible] = useState(true);
+  const soundControlTimer = useRef<number | null>(null);
+  const revealSoundControl = () => {
+    setSoundControlVisible(true);
+    if (soundControlTimer.current !== null) window.clearTimeout(soundControlTimer.current);
+    soundControlTimer.current = window.setTimeout(() => setSoundControlVisible(false), 2600);
+  };
+  useEffect(() => {
+    soundControlTimer.current = window.setTimeout(() => setSoundControlVisible(false), 3200);
+    return () => {
+      if (soundControlTimer.current !== null) window.clearTimeout(soundControlTimer.current);
+    };
+  }, []);
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll<HTMLVideoElement>(".nx-post-video"));
     if (!videos.length) return;
@@ -1153,19 +1166,18 @@ export default function Home() {
               <button className="more-button" aria-label={t("moreOptions")} onClick={() => setNotice("Mais opções de publicação serão adicionadas.")}>⋮</button>
             </header>
             {post.image ? (post.mediaType === "video" ? (
-              <div className="nx-video-frame">
+              <div className="nx-video-frame" onPointerDown={revealSoundControl} onPointerMove={revealSoundControl}>
                 <video className="post-image nx-post-video" src={post.image} autoPlay muted={feedMuted} loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`}
-                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
+                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); revealSoundControl(); }}
                 />
-                <button type="button" className={`nx-video-sound-toggle ${feedMuted ? "is-muted" : "is-audible"}`}
-                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
+                <button type="button" tabIndex={soundControlVisible ? 0 : -1} className={`nx-video-sound-toggle ${feedMuted ? "is-muted" : "is-audible"} ${soundControlVisible ? "is-visible" : "is-hidden"}`}
+                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); revealSoundControl(); }}
                   aria-label={feedMuted ? "Ativar som em todos os vídeos" : "Desativar som em todos os vídeos"}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     {feedMuted
                       ? <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></>
                       : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></>}
                   </svg>
-                  <span>{feedMuted ? "Som desligado" : "Som ligado"}</span>
                 </button>
               </div>
             ) : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
