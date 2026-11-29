@@ -36,7 +36,7 @@ async function readProviderError(response: Response, provider: NexiProvider): Pr
   const retryable = response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
   const detail = typeof payload?.error?.message === "string" ? payload.error.message.slice(0, 240) : "";
   // Keep upstream diagnostics out of the public response; never include credentials or prompts.
-  console.warn("[Nexi] Provider request failed", { provider, status: response.status, retryable });
+  console.warn("[Nexi] Provider request failed", { provider, status: response.status, retryable, upstreamMessage: detail || "no upstream detail" });
   return new NexiProviderError(
     detail || "O provedor não conseguiu processar a solicitação.",
     provider,
