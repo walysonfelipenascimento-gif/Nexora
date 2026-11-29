@@ -7,7 +7,9 @@ import { getSupabaseBrowserClient } from "../../lib/supabase";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
 type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string };
-type Kind = "todos" | "pessoas" | "posts" | "reels";
+type Kind = "todos" | "pessoas" | "posts" | "reels" | "comentarios" | "musicas" | "hashtags";
+type MusicResult = { title: string; artist: string; sourceUrl: string; imageUrl?: string | null; notice?: string };
+type LocalComment = { postId: number; text: string };
 
 
 function Magnifier({ size = 20 }: { size?: number }) {
@@ -26,6 +28,9 @@ export default function PesquisarPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [postAuthors, setPostAuthors] = useState<Record<string, Profile>>({});
+  const [musicResults, setMusicResults] = useState<MusicResult[]>([]);
+  const [musicNotice, setMusicNotice] = useState("");
+  const [localComments, setLocalComments] = useState<LocalComment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
@@ -33,30 +38,59 @@ export default function PesquisarPage() {
 
   useEffect(() => {
     setSupabase(getSupabaseBrowserClient());
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+    if (initialQuery) setQuery(initialQuery.slice(0, 100));
   }, []);
 
   useEffect(() => {
     let active = true;
-    if (!supabase || query.trim().length < 2) {
-      setProfiles([]); setPosts([]); setPostAuthors({}); setLoading(false); setError(""); setSearched(false);
+    if (query.trim().length < 2) {
+      setProfiles([]); setPosts([]); setPostAuthors({}); setMusicResults([]); setLocalComments([]); setMusicNotice(""); setLoading(false); setError(""); setSearched(false);
       return () => { active = false; };
     }
     const timer = window.setTimeout(async () => {
       setLoading(true); setError(""); setSearched(true);
       try {
         const term = query.trim().replace(/[,%()]/g, " ");
+        const profileTerm = term.replace(/^@/, "");
         const shouldFindPeople = kind === "todos" || kind === "pessoas";
-        const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels";
+        const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
+        const shouldFindMusic = kind === "todos" || kind === "musicas";
+        const shouldFindComments = kind === "todos" || kind === "comentarios";
         const [profileResult, postResult] = await Promise.all([
-          shouldFindPeople ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
-          shouldFindPosts ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
+          shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
+          shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
         ]);
         if (!active) return;
         if (profileResult.error || postResult.error) throw new Error("Não foi possível consultar os resultados agora. Verifique a conexão e as permissões públicas de leitura.");
         const foundPosts = (postResult.data || []) as Post[];
+        let foundMusic: MusicResult[] = [];
+        let foundMusicNotice = "";
+        if (shouldFindMusic) {
+          try {
+            const musicResponse = await fetch(`/api/musicas/jamendo?q=${encodeURIComponent(query.trim())}`, { cache: "no-store" });
+            const musicPayload = await musicResponse.json().catch(() => ({}));
+            if (musicResponse.ok && Array.isArray(musicPayload.tracks)) foundMusic = musicPayload.tracks as MusicResult[];
+            else foundMusicNotice = musicPayload.message || "O catálogo musical não está disponível neste momento.";
+          } catch { foundMusicNotice = "Não foi possível consultar o catálogo musical agora."; }
+        }
+        let foundComments: LocalComment[] = [];
+        if (shouldFindComments) {
+          try {
+            const stored = JSON.parse(window.localStorage.getItem("nexora-comments-v1") || "{}");
+            if (stored && typeof stored === "object") {
+              foundComments = Object.entries(stored).flatMap(([key, value]) => {
+                if (!key.startsWith("feed-") || !Array.isArray(value)) return [];
+                const postId = Number(key.slice(5));
+                return (value as unknown[]).filter((comment): comment is string => typeof comment === "string" && comment.toLowerCase().includes(query.trim().toLowerCase())).map(text => ({ postId, text }));
+              }).slice(0, 30);
+            }
+          } catch { foundComments = []; }
+        }
         const authorIds = [...new Set(foundPosts.map(post => post.user_id))];
         let authorMap: Record<string, Profile> = {};
-        if (authorIds.length) {
+        if (authorIds.length && supabase) {
           const authors = await supabase.from("profiles").select("id,username,display_name,bio,avatar_url").in("id", authorIds);
           if (authors.error) throw new Error("Não foi possível carregar os perfis das publicações.");
           authorMap = Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile]));
@@ -64,6 +98,9 @@ export default function PesquisarPage() {
         setProfiles((profileResult.data || []) as Profile[]);
         setPosts(kind === "reels" ? foundPosts.filter(post => Boolean(post.image_url)) : foundPosts);
         setPostAuthors(authorMap);
+        setMusicResults(foundMusic);
+        setMusicNotice(foundMusicNotice);
+        setLocalComments(foundComments);
       } catch (caught) {
         if (active) { setError(caught instanceof Error ? caught.message : "Ocorreu um erro na pesquisa."); setProfiles([]); setPosts([]); }
       } finally { if (active) setLoading(false); }
@@ -72,8 +109,11 @@ export default function PesquisarPage() {
   }, [query, kind, supabase]);
 
   const showPeople = kind === "todos" || kind === "pessoas";
-  const showPosts = kind === "todos" || kind === "posts" || kind === "reels";
-  const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0);
+  const showPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
+  const showMusic = kind === "todos" || kind === "musicas";
+  const showComments = kind === "todos" || kind === "comentarios";
+  const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
+  const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || ((kind === "hashtags" || kind === "todos") && hashtags.length > 0);
   const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra a Nexora", [query]);
 
   return <main className="discover-page">
@@ -84,21 +124,25 @@ export default function PesquisarPage() {
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Pesquise pessoas, posts e Reels" aria-label="Pesquisar pessoas, posts e Reels" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
+      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setQuery(value); } }} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
       <p className="discover-hint">Encontre criadores, perfis e publicações em um só lugar.</p>
     </section>
 
     <div className="discover-tabs" role="tablist" aria-label="Tipo de resultado">
-      {([{id:"todos",label:"Tudo"},{id:"pessoas",label:"Pessoas"},{id:"posts",label:"Posts"},{id:"reels",label:"Reels"}] as {id:Kind;label:string}[]).map(tab =>
+      {([{id:"todos",label:"Tudo"},{id:"pessoas",label:"Pessoas"},{id:"posts",label:"Posts"},{id:"reels",label:"Reels"},{id:"comentarios",label:"Comentários"},{id:"musicas",label:"Músicas"},{id:"hashtags",label:"Hashtags"}] as {id:Kind;label:string}[]).map(tab =>
         <button key={tab.id} role="tab" aria-selected={kind === tab.id} className={kind === tab.id ? "selected" : ""} onClick={() => setKind(tab.id)}>{tab.label}</button>
       )}
     </div>
 
     <section className="discover-content">
       <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
-      {!supabase && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
+      {!supabase && (kind === "todos" || kind === "pessoas" || kind === "posts" || kind === "reels" || kind === "hashtags") && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
       {supabase && query.trim().length < 2 && <div className="discover-welcome"><div className="discover-orbit"><Magnifier size={34}/></div><h3>O que você quer descobrir?</h3><p>Digite pelo menos 2 caracteres para pesquisar perfis e publicações da Nexora.</p><div className="discover-shortcuts"><span>✦ Criadores</span><span>▣ Publicações</span><span>▶ Reels</span></div></div>}
-      {loading && <div className="discover-loading"><span/><span/><span/></div>}
+{showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
+      {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
+      {showMusic && musicNotice && <p className="discover-note">{musicNotice}</p>}
+      {(kind === "hashtags" || kind === "todos") && hashtags.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Hashtags encontradas <span>{hashtags.length}</span></h3><div className="discover-shortcuts">{hashtags.map(tag => <Link key={tag} href={"/pesquisar?q=" + encodeURIComponent(tag)} className="discover-hashtag">{tag}</Link>)}</div></section>}
+            {loading && <div className="discover-loading"><span/><span/><span/></div>}
       {error && <div className="discover-state"><h3>Não conseguimos pesquisar</h3><p>{error}</p></div>}
       {supabase && searched && !loading && !error && !hasResults && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>Nenhum resultado por enquanto</h3><p>Tente outro nome, @usuário ou palavra da publicação.</p></div>}
 
@@ -138,6 +182,8 @@ export default function PesquisarPage() {
       .discover-shortcuts span{padding:8px 10px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;font-size:11px}
       .discover-state-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:#221032;color:#d5a0ff;font-size:31px}
       .discover-results-section{margin:20px 0 28px}
+      .discover-note{margin:0 0 12px;color:#ad9cbd;font-size:11px;line-height:1.5}
+      .discover-hashtag{padding:9px 12px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;text-decoration:none;font-size:12px;font-weight:700}
       .discover-subheading{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15px;font-weight:800}
       .discover-subheading span{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#291039;color:#d9a8ff;font-size:11px}
       .discover-people-list{display:grid;gap:10px}
