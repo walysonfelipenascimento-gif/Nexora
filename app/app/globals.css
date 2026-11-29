@@ -2430,3 +2430,12 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .nx-immersive-post .post-action:first-child{margin-right:auto!important}
 .nx-immersive-post .post-action.bookmark-action{margin-left:auto!important}
 @media(prefers-reduced-motion:reduce){.nexora-primary-nav{transition:none!important}}
+
+
+/* Nexora feed — global audio state and adaptive video framing */
+.nx-video-frame{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:clamp(190px,42vw,320px);max-height:78svh;overflow:hidden;background:#000}
+.nx-video-frame>.nx-post-video{display:block;width:100%!important;height:auto!important;max-height:78svh!important;object-fit:contain!important;object-position:center;background:#000!important}
+.nx-video-sound-toggle{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:14px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid rgba(255,255,255,.32);border-radius:999px;color:#fff;background:rgba(8,10,20,.78);box-shadow:0 5px 22px rgba(0,0,0,.28),0 0 18px rgba(78,113,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:12px;font-weight:650;letter-spacing:.01em;cursor:pointer}
+.nx-video-sound-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx-video-sound-toggle.is-audible{border-color:rgba(91,222,255,.72);background:linear-gradient(110deg,rgba(8,105,170,.88),rgba(103,55,185,.88));box-shadow:0 0 20px rgba(0,205,255,.2)}
+@media(max-width:600px){.nx-video-frame{min-height:190px;max-height:78svh}.nx-video-sound-toggle{right:12px;bottom:12px;min-height:34px;padding:7px 10px;font-size:11px}}
