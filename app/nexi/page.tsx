@@ -268,14 +268,14 @@ export default function NexiPage() {
                 <p>{message.content}</p>
               </article>
             ))}
-            {sending && <div className="nexi-thinking"><span /> {webSearch ? "A Nexi está pesquisando e pensando..." : "A Nexi está pensando..."}</div>}
+            {sending && <div className="nexi-thinking"><span /> A Nexi está pensando...</div>}
             {citations.length > 0 && <aside className="nexi-citations" aria-label="Fontes consultadas"><strong>Fontes consultadas</strong>{citations.map((citation) => <a href={citation.url} key={citation.url} target="_blank" rel="noreferrer">{citation.title} <span aria-hidden="true">↗</span></a>)}</aside>}
           </section>
         )}
 
         <form className="nexi-composer" onSubmit={submitPrompt}>
           <label htmlFor="nexi-prompt">O que você quer fazer hoje?</label>
-          <button className={"nexi-search-toggle" + (webSearch ? " active" : "")} type="button" onClick={() => setWebSearch(value => !value)} aria-pressed={webSearch} disabled={sending}><span aria-hidden="true">⌕</span> {webSearch ? "Pesquisa na internet ativada" : "Ativar pesquisa na internet"} <small>{webSearch ? "A Nexi poderá buscar fontes atuais" : "Opcional · pesquisar na web"}</small></button>
+          <button className="nexi-search-toggle" type="button" disabled aria-disabled="true"><span aria-hidden="true">⌕</span> Pesquisa na internet em breve <small>O serviço de pesquisa será conectado em uma etapa posterior</small></button>
           <textarea id="nexi-prompt" value={prompt} onChange={(event) => { setPrompt(event.target.value); setNotice(""); }} placeholder="Escreva uma ideia, uma dúvida ou algo que queira criar..." maxLength={2000} rows={3} disabled={sending} />
           <div className="nexi-composer-footer">
             <span>{prompt.length}/2.000 caracteres</span>
