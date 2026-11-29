@@ -148,7 +148,9 @@ export default function MessagesPage() {
       setNoteColor(localStorage.getItem("nexora-note-color-v1") || "#173452");
       setNoteMusic(localStorage.getItem("nexora-note-music-v1") || "");
       setNoteFont(localStorage.getItem("nexora-note-font-v1") || "classic");
-    } catch {}
+    } catch {
+      setNexiHistoryReady(true);
+    }
   }, []);
 
   useEffect(() => {
