@@ -53,12 +53,13 @@ export default function PesquisarPage() {
       setLoading(true); setError(""); setSearched(true);
       try {
         const term = query.trim().replace(/[,%()]/g, " ");
+        const profileTerm = term.replace(/^@/, "");
         const shouldFindPeople = kind === "todos" || kind === "pessoas";
         const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
         const shouldFindMusic = kind === "todos" || kind === "musicas";
         const shouldFindComments = kind === "todos" || kind === "comentarios";
         const [profileResult, postResult] = await Promise.all([
-          shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
+          shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
           shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
         ]);
         if (!active) return;
@@ -123,7 +124,7 @@ export default function PesquisarPage() {
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value.slice(1)); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setKind("todos"); setQuery(value); } }} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
+      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setQuery(value); } }} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
       <p className="discover-hint">Encontre criadores, perfis e publicações em um só lugar.</p>
     </section>
 
