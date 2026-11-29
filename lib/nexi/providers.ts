@@ -25,6 +25,10 @@ function providerOrder(): NexiProvider[] {
   return [primary, fallback];
 }
 
+function configuredGeminiModel() {
+  return (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
+}
+
 function providerConfigured(provider: NexiProvider) {
   return provider === "groq"
     ? Boolean(process.env.GROQ_API_KEY?.trim())
@@ -34,11 +38,17 @@ function providerConfigured(provider: NexiProvider) {
 async function readProviderError(response: Response, provider: NexiProvider): Promise<NexiProviderError> {
   const payload = await response.json().catch(() => ({}));
   const retryable = response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
-  const detail = typeof payload?.error?.message === "string" ? payload.error.message.slice(0, 240) : "";
-  // Keep upstream diagnostics out of the public response; never include credentials or prompts.
-  console.warn("[Nexi] Provider request failed", { provider, status: response.status, retryable, upstreamMessage: detail || "no upstream detail" });
+  const upstreamCode = typeof payload?.error?.status === "string" ? payload.error.status.slice(0, 80) : undefined;
+  // Log only provider metadata; never log prompts, upstream bodies, or credentials.
+  console.warn("[Nexi] Provider request failed", { provider, status: response.status, retryable, upstreamCode });
   return new NexiProviderError(
-    detail || "O provedor não conseguiu processar a solicitação.",
+    response.status === 404
+      ? "O modelo configurado não foi encontrado pelo provedor."
+      : response.status === 401 || response.status === 403
+        ? "O provedor recusou a autenticação."
+        : response.status === 429
+          ? "O provedor atingiu um limite de utilização."
+          : "O provedor não conseguiu processar a solicitação.",
     provider,
     response.status,
     retryable,
@@ -83,7 +93,7 @@ async function generateGemini(system: string, messages: NexiChatMessage[]): Prom
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) throw new NexiProviderError("Gemini não configurado.", "gemini", 503, false, "NOT_CONFIGURED");
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = configuredGeminiModel();
   const contents = messages.map((message) => ({
     role: message.role === "assistant" ? "model" : "user",
     parts: [{ text: message.content }],

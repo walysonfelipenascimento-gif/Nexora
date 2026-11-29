@@ -36,7 +36,7 @@ async function checkGemini() {
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
-    const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    const model = (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
     const payload = response.ok ? await response.json().catch(() => null) : null;
     const modelAvailable = Array.isArray(payload?.models) && payload.models.some((item: { name?: string; supportedGenerationMethods?: string[] }) => item.name === "models/" + model && item.supportedGenerationMethods?.includes("generateContent"));
     return {
@@ -60,6 +60,7 @@ export async function GET() {
     primary,
     ready,
     providers: { groq, gemini },
+    checkedAt: new Date().toISOString(),
     message: ready
       ? "Pelo menos um provedor tem chave válida e modelo listado com suporte a geração."
       : "Nenhum modelo configurado foi confirmado como disponível para geração. Verifique as variáveis de modelo no Render.",
