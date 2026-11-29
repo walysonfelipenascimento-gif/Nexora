@@ -36,7 +36,7 @@ async function checkGemini() {
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });
-    const model = (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\\//, "");
+    const model = (process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash").replace(/^models\//, "");
     const payload = response.ok ? await response.json().catch(() => null) : null;
     const modelAvailable = Array.isArray(payload?.models) && payload.models.some((item: { name?: string; supportedGenerationMethods?: string[] }) => item.name === "models/" + model && item.supportedGenerationMethods?.includes("generateContent"));
     return {
