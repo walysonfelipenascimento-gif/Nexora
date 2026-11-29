@@ -22,8 +22,8 @@ Configure ao menos um provedor. Para redundância, configure os dois. A Nexi ten
 - O endpoint de status verifica se as credenciais estão aceitas para listar modelos e se o ID selecionado aparece com suporte a geração. Isso não garante que o modelo tenha cota ou que uma geração real será aceita.
 - Para Gemini, informe o ID sem o prefixo `models/`; o backend normaliza esse prefixo automaticamente para evitar caminhos inválidos.
 - A pesquisa na internet fica temporariamente desativada na interface até existir um serviço de pesquisa e uma camada de citações testados.
-- O histórico continua usando os mecanismos já existentes em cada interface. A unificação e a persistência entre dispositivos dependem da etapa Supabase autorizada; esta alteração não cria nem aplica migrações.
-- A rota de chat ainda não exige sessão autenticada no servidor. Não liberar o endpoint para uso amplo até integrar a sessão confiável da Nexora e cotas persistentes por conta.
+- A conversa de texto da Nexi nas duas entradas compartilha um histórico local do navegador. Isso unifica a experiência no mesmo navegador, mas não sincroniza entre dispositivos, navegadores ou contas; a persistência definitiva depende da etapa Supabase autorizada. Esta alteração não cria nem aplica migrações.
+- A rota de chat ainda não exige sessão autenticada no servidor. O limitador atual é temporário e em memória. Não liberar o endpoint para uso amplo até integrar a sessão confiável da Nexora e cotas persistentes por conta.
 - A rota de análise de denúncias existente continua sem aplicar punições automáticas. Sinais automatizados não determinam culpa.
 
 ## Antes de publicar
