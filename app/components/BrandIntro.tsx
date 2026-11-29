@@ -45,6 +45,7 @@ export default function BrandIntro() {
         .intro-welcome{font-size:clamp(15px,4vw,21px);font-weight:650;letter-spacing:.01em;color:#f7f8ff;text-shadow:0 0 22px #5f80ff55;opacity:0;animation:welcomeReveal 1.2s 6.25s ease forwards}
         .intro-welcome strong{font-weight:850;background:linear-gradient(100deg,#64eaff,#a18aff 58%,#f17ce1);background-clip:text;-webkit-background-clip:text;color:transparent}
         .intro-caption{font-size:10px;letter-spacing:2px;color:#9ca8cf;margin-top:19px;text-transform:uppercase;opacity:0;animation:welcomeReveal 1.2s 6.7s ease forwards}
+        .intro-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:24px;opacity:0;animation:welcomeReveal 1s 7s ease forwards}.intro-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid #8c7cff88;border-radius:999px;color:#f8f8ff;text-decoration:none;font-size:11px;font-weight:850;background:#10152bdd;backdrop-filter:blur(12px)}.intro-actions a.primary{border:0;color:#080b18;background:linear-gradient(100deg,#b72aff,#7045ff 55%,#087bff);box-shadow:0 0 22px #7045ff66}.intro-actions a.guest{border-color:#ffffff30;color:#c5d3ee}
         .intro-skip{position:absolute;z-index:4;right:16px;bottom:18px;border:1px solid #ffffff35;background:#0b0c1bd9;color:#e8eaff;border-radius:999px;padding:10px 15px;font-size:11px;cursor:pointer;backdrop-filter:blur(12px);opacity:0;animation:welcomeReveal .7s 2s ease forwards}
         @keyframes spaceDrift{0%{transform:scale(1.18)}100%{transform:scale(1)}}
         @keyframes starTravel{0%{transform:scale(.72);opacity:.15}45%{opacity:.8}100%{transform:scale(1.5) translate3d(0,5%,0);opacity:.55}}
@@ -78,6 +79,7 @@ export default function BrandIntro() {
         <div className="intro-rule" />
         <div className="intro-welcome">Olá, seja bem-vindo à <strong>Nexora</strong>.</div>
         <div className="intro-caption">Seu universo de conexões começa aqui</div>
+        <div className="intro-actions"><a className="primary" href="/cadastro" onClick={() => setVisible(false)}>Criar uma conta</a><a href="/entrar" onClick={() => setVisible(false)}>Entrar</a><a className="guest" href="/" onClick={() => setVisible(false)}>Explorar sem conta</a></div>
       </div>
       <button className="intro-skip" onClick={() => setVisible(false)}>Entrar na Nexora ↗</button>
     </div>
