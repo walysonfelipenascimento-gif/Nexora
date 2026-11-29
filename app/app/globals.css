@@ -2439,3 +2439,60 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .nx-video-sound-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nx-video-sound-toggle.is-audible{border-color:rgba(91,222,255,.72);background:linear-gradient(110deg,rgba(8,105,170,.88),rgba(103,55,185,.88));box-shadow:0 0 20px rgba(0,205,255,.2)}
 @media(max-width:600px){.nx-video-frame{min-height:190px;max-height:78svh}.nx-video-sound-toggle{right:12px;bottom:12px;min-height:34px;padding:7px 10px;font-size:11px}}
+
+
+/* Nexora feed refinement — scale each video from its real aspect ratio */
+.nx-video-frame{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:78svh!important;
+  overflow:hidden!important;
+  background:#000!important;
+}
+.nx-video-frame>.nx-post-video{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:78svh!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:#000!important;
+}
+.nx-video-sound-toggle{
+  position:absolute!important;
+  right:max(13px,env(safe-area-inset-right))!important;
+  bottom:13px!important;
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  border-radius:50%!important;
+  color:#fff!important;
+  background:rgba(10,13,27,.72)!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.28),0 0 15px rgba(80,153,255,.18)!important;
+  opacity:1;
+  transform:translateY(0);
+  transition:opacity .24s ease,transform .24s ease,background .2s ease!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.nx-video-sound-toggle svg{width:19px!important;height:19px!important;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nx-video-sound-toggle.is-hidden{opacity:0!important;transform:translateY(7px)!important;pointer-events:none!important}
+.nx-video-sound-toggle.is-hidden:focus-visible,.nx-video-frame:focus-within .nx-video-sound-toggle{opacity:1!important;transform:translateY(0)!important;pointer-events:auto!important}
+.nx-video-sound-toggle.is-audible{border-color:rgba(91,222,255,.72)!important;background:linear-gradient(130deg,rgba(8,105,170,.9),rgba(103,55,185,.9))!important}
+@media(max-width:600px){
+  .nx-video-frame{max-height:78svh!important}
+  .nx-video-frame>.nx-post-video{max-height:78svh!important}
+}
+@media(prefers-reduced-motion:reduce){.nx-video-sound-toggle{transition:none!important}}
