@@ -90,7 +90,15 @@ export default function MessagesPage() {
   const [callNotice, setCallNotice] = useState(false);
   const [recording, setRecording] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const chatHistoryRef = useRef<HTMLDivElement>(null);
   const active = chats.find((chat) => chat.id === activeId) || chats[0];
+
+  useEffect(() => {
+    if (view !== "chat") return;
+    const history = chatHistoryRef.current;
+    if (!history) return;
+    history.scrollTo({ top: history.scrollHeight, behavior: "smooth" });
+  }, [view, activeId, active?.messages.length, nexiSending]);
 
   useEffect(() => {
     try {
@@ -390,7 +398,7 @@ export default function MessagesPage() {
                 <button className="msg-call-btn" onClick={() => startCall("voice")} aria-label="Chamada de voz"><Icon name="phone"/></button>
               </>}
             </div>
-            <div className="msg-chat-history">
+            <div className="msg-chat-history" ref={chatHistoryRef}>
               {active.messages.map((message) => (
                 <div className={"msg-bubble-row " + (message.from === "me" ? "mine" : "theirs")} key={message.id}>
                   {message.from === "them" && (active.id === "nexi" ? <span className="msg-bubble-avatar msg-nexi-bubble-avatar">N</span> : <img className="msg-bubble-avatar" src={active.avatar} alt=""/>)}
@@ -406,11 +414,11 @@ export default function MessagesPage() {
             </div>
             <div className={"msg-chat-composer " + (active.id === "nexi" ? "msg-nexi-composer" : "")}>
               {active.id !== "nexi" && <button className="msg-compose-plus" onClick={() => fileRef.current?.click()} aria-label="New attachment"><Icon name="plus" size={15}/><span>New</span></button>}
-              <div className="msg-input-wrap"><input value={draft} disabled={nexiSending} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={active.id === "nexi" ? "Escreva para a Nexi..." : "Type Message..."}/>{active.id !== "nexi" && <button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button>}</div>
-              <button className="msg-send" onClick={() => recording ? sendMessage("Voice message", "audio") : sendMessage()} disabled={nexiSending || !draft.trim()} aria-label="Enviar">{nexiSending ? <span className="msg-nexi-loader"/> : <Icon name="send" size={18}/>}</button>
+              <div className="msg-input-wrap"><input value={draft} disabled={active.id === "nexi" && nexiSending} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={active.id === "nexi" ? "Escreva para a Nexi..." : "Type Message..."}/>{active.id !== "nexi" && <button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button>}</div>
+              <button className="msg-send" onClick={() => recording ? sendMessage("Voice message", "audio") : sendMessage()} disabled={(active.id === "nexi" && nexiSending) || (!recording && !draft.trim())} aria-label="Enviar">{nexiSending ? <span className="msg-nexi-loader"/> : <Icon name="send" size={18}/>}</button>
               {active.id !== "nexi" && <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { attachImage(event.target.files?.[0]); event.currentTarget.value = ""; }}/>}
             </div>
-            {nexiSending && <div className="msg-nexi-thinking"><span/> A Nexi está preparando uma resposta...</div>}
+            {active.id === "nexi" && nexiSending && <div className="msg-nexi-thinking"><span/> A Nexi está preparando uma resposta...</div>}
             {recording && active.id !== "nexi" && <div className="msg-recording">Recording preview · tap send to add a voice message</div>}
           </section>
         )}
