@@ -273,8 +273,7 @@ export default function Home() {
     const title = params.get("title") || "Uma novidade na Nexora";
     const description = params.get("description") || "Confira esta novidade";
     const link = params.get("link") || window.location.origin;
-    const caption = [title, description, link].filter(Boolean).join("
-");
+    const caption = [title, description, link].filter(Boolean).join("\n");
     if (shareMode === "story") {
       window.sessionStorage.setItem("nexora-story-share-draft-v1", JSON.stringify({
         title,
