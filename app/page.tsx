@@ -1156,13 +1156,6 @@ export default function Home() {
               <div className="nx-video-frame">
                 <video className="post-image nx-post-video" src={post.image} autoPlay muted={feedMuted} loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`}
                   onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
-                  onTimeUpdate={event => {
-                    const video = event.currentTarget as HTMLVideoElement & { audioTracks?: { length: number }; webkitAudioDecodedByteCount?: number };
-                    if (video.dataset.audioChecked === "1" || video.currentTime < 1.2) return;
-                    video.dataset.audioChecked = "1";
-                    const hasNoAudio = video.audioTracks ? video.audioTracks.length === 0 : typeof video.webkitAudioDecodedByteCount === "number" && video.webkitAudioDecodedByteCount === 0;
-                    if (hasNoAudio) setPosts(current => current.filter(item => item.id !== post.id));
-                  }}
                 />
                 <button type="button" className={`nx-video-sound-toggle ${feedMuted ? "is-muted" : "is-audible"}`}
                   onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
