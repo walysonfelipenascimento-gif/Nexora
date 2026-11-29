@@ -112,7 +112,7 @@ export default function PesquisarPage() {
   const showMusic = kind === "todos" || kind === "musicas";
   const showComments = kind === "todos" || kind === "comentarios";
   const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
-  const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || (kind === "hashtags" && hashtags.length > 0);
+  const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || ((kind === "hashtags" || kind === "todos") && hashtags.length > 0);
   const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra a Nexora", [query]);
 
   return <main className="discover-page">
@@ -123,7 +123,7 @@ export default function PesquisarPage() {
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Pesquise pessoas, posts e Reels" aria-label="Pesquisar pessoas, posts e Reels" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
+      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
       <p className="discover-hint">Encontre criadores, perfis e publicações em um só lugar.</p>
     </section>
 
@@ -140,7 +140,7 @@ export default function PesquisarPage() {
 {showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
       {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
       {showMusic && musicNotice && <p className="discover-note">{musicNotice}</p>}
-      {kind === "hashtags" && hashtags.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Hashtags encontradas <span>{hashtags.length}</span></h3><div className="discover-shortcuts">{hashtags.map(tag => <Link key={tag} href={"/pesquisar?q=" + encodeURIComponent(tag)} className="discover-hashtag">{tag}</Link>)}</div></section>}
+      {(kind === "hashtags" || kind === "todos") && hashtags.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Hashtags encontradas <span>{hashtags.length}</span></h3><div className="discover-shortcuts">{hashtags.map(tag => <Link key={tag} href={"/pesquisar?q=" + encodeURIComponent(tag)} className="discover-hashtag">{tag}</Link>)}</div></section>}
             {loading && <div className="discover-loading"><span/><span/><span/></div>}
       {error && <div className="discover-state"><h3>Não conseguimos pesquisar</h3><p>{error}</p></div>}
       {supabase && searched && !loading && !error && !hasResults && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>Nenhum resultado por enquanto</h3><p>Tente outro nome, @usuário ou palavra da publicação.</p></div>}
