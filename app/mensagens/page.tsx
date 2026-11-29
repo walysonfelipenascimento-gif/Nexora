@@ -220,7 +220,7 @@ export default function MessagesPage() {
     setNexiSending(true);
     const conversation = [...active.messages, message]
       .filter((item) => item.type === "text" && item.text?.trim())
-      .slice(-12)
+      .slice(-6)
       .map((item) => ({ role: item.from === "me" ? "user" : "assistant", content: item.text!.slice(0, 2000) }));
 
     try {
@@ -408,7 +408,7 @@ export default function MessagesPage() {
               {active.id !== "nexi" && <button className="msg-compose-plus" onClick={() => fileRef.current?.click()} aria-label="New attachment"><Icon name="plus" size={15}/><span>New</span></button>}
               <div className="msg-input-wrap"><input value={draft} disabled={nexiSending} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={active.id === "nexi" ? "Escreva para a Nexi..." : "Type Message..."}/>{active.id !== "nexi" && <button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button>}</div>
               <button className="msg-send" onClick={() => recording ? sendMessage("Voice message", "audio") : sendMessage()} disabled={nexiSending || !draft.trim()} aria-label="Enviar">{nexiSending ? <span className="msg-nexi-loader"/> : <Icon name="send" size={18}/>}</button>
-              {active.id !== "nexi" && <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { attachImage(event.target.files?.[0]); event.currentTarget.value = ""; }}/ >}
+              {active.id !== "nexi" && <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { attachImage(event.target.files?.[0]); event.currentTarget.value = ""; }}/>}
             </div>
             {nexiSending && <div className="msg-nexi-thinking"><span/> A Nexi está preparando uma resposta...</div>}
             {recording && active.id !== "nexi" && <div className="msg-recording">Recording preview · tap send to add a voice message</div>}
