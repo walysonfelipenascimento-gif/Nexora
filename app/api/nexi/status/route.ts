@@ -59,6 +59,8 @@ export async function GET() {
     provider: "multi-provider",
     primary,
     ready,
+    generationVerified: false,
+    readiness: "model_catalog_only",
     providers: { groq, gemini },
     checkedAt: new Date().toISOString(),
     message: ready
