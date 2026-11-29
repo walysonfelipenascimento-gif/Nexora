@@ -18,11 +18,12 @@ Configure ao menos um provedor. Para redundância, configure os dois. A Nexi ten
 ## Observações operacionais
 
 - Os IDs de modelo devem ser conferidos no painel/documentação de cada provedor antes da configuração; os padrões no código são apenas valores iniciais substituíveis.
-- A rota de chat mantém um limitador simples em memória por IP (10 requisições por minuto). Ele é proteção básica, não uma cota diária persistente por usuário; reinícios e múltiplas instâncias exigirão armazenamento compartilhado.
+- A rota de chat valida o tipo e o tamanho do corpo antes de processar, limita mensagens e memória, e aplica um limitador em memória por IP (10 solicitações válidas por minuto). É proteção básica, não uma cota persistente por usuário; reinícios e múltiplas instâncias exigirão armazenamento compartilhado.
 - O endpoint de status verifica se as credenciais estão aceitas para listar modelos e se o ID selecionado aparece com suporte a geração. Isso não garante que o modelo tenha cota ou que uma geração real será aceita.
 - Para Gemini, informe o ID sem o prefixo `models/`; o backend normaliza esse prefixo automaticamente para evitar caminhos inválidos.
 - A pesquisa na internet fica temporariamente desativada na interface até existir um serviço de pesquisa e uma camada de citações testados.
-- O histórico continua usando a estrutura de conversas Nexi existente. Nenhuma migração Supabase é criada ou aplicada por esta alteração.
+- O histórico continua usando os mecanismos já existentes em cada interface. A unificação e a persistência entre dispositivos dependem da etapa Supabase autorizada; esta alteração não cria nem aplica migrações.
+- A rota de chat ainda não exige sessão autenticada no servidor. Não liberar o endpoint para uso amplo até integrar a sessão confiável da Nexora e cotas persistentes por conta.
 - A rota de análise de denúncias existente continua sem aplicar punições automáticas. Sinais automatizados não determinam culpa.
 
 ## Antes de publicar
