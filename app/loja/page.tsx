@@ -127,7 +127,8 @@ export default function LojaPage(){
  const [couponApplied,setCouponApplied]=useState(false);
  const count=cart.length;
  const filtered=useMemo(()=>products.filter(p=>(activeCategory==="Todos"||p.category===activeCategory)&&(!onlyDeals||p.old>p.price)&&(`${p.name} ${p.category} ${p.seller} ${p.description}`).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="Menor preço"?a.price-b.price:sort==="Maior preço"?b.price-a.price:0),[activeCategory,onlyDeals,query,sort]);
- const filteredStores=useMemo(()=>stores.filter(s=>`${s.name} ${s.category} ${s.tagline}`.toLowerCase().includes(query.toLowerCase())).slice(0,12),[query]);\n const openProduct=(p:Product)=>{setSelected(p);setScreen("product");setNotice("")};
+ const filteredStores=useMemo(()=>query.trim()?stores.filter(s=>`${s.name} ${s.category} ${s.tagline}`.toLowerCase().includes(query.toLowerCase())).slice(0,12):[],[query]);
+ const openProduct=(p:Product)=>{setSelected(p);setScreen("product");setNotice("")};
  const openStore=(name:string)=>{const found=stores.find(s=>s.name===name)||stores[0];setSelectedStore(found);setSellerTab("Início");setFollowing(false);setFavorited(false);setScreen("seller")};
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("nexora-profile-v1")||"{}");if(saved.commercialProfile&&typeof saved.commercialProfile==="object")setMyCommercialProfile(current=>({...current,...saved.commercialProfile}));const posts=JSON.parse(localStorage.getItem("nexora-my-store-posts-v1")||"[]");if(Array.isArray(posts))setMyStorePosts(posts.filter(post=>post&&typeof post.caption==="string"));}catch{}const params=new URLSearchParams(window.location.search);if(params.get("minha")==="1")setScreen("my-store");const storeParam=params.get("store");if(storeParam){const found=stores.find(s=>s.name===storeParam);if(found){setSelectedStore(found);setScreen("seller");}}},[]);
  const shareStore=async()=>{const url=typeof window!=="undefined"?window.location.origin+"/loja?store="+encodeURIComponent(selectedStore.name):"";const shareData={title:selectedStore.name,text:"Conheça a loja "+selectedStore.name+" na Nexora.",url};try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);setNotice("Link da loja copiado.");}else setNotice("Compartilhamento indisponível neste navegador.");}catch(error){if(error instanceof Error&&error.name!=="AbortError")setNotice("Não foi possível compartilhar agora.");}};
@@ -184,7 +185,7 @@ export default function LojaPage(){
  <div className="nx-wrap">
  <header className="nx-header">
  {screen==="home"?<div className="nx-brand"><span className="nx-symbol">N</span>Nexora</div>:<button className="nx-back" onClick={()=>nav("home")}>← Voltar</button>}
- <label className="nx-search"><span>⌕</span><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value) setScreen("search")}} onFocus={()=>{if(screen==="home")setScreen("search")}} placeholder="Buscar na Nexora..."/></label>
+ <label className="nx-search"><span>⌕</span><input value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value) setScreen("search")}} onFocus={()=>{if(screen==="home")setScreen("search")}} placeholder="Buscar produtos, lojas, marcas..."/></label>
  <button className="nx-icon-btn" aria-label="Carrinho" onClick={()=>nav("cart")}>🛒{count>0&&<span className="nx-count">{count}</span>}</button>
  </header>
  {screen==="home"&&<>
