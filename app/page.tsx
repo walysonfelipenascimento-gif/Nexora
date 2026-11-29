@@ -97,7 +97,7 @@ const initialPosts: FeedPost[] = GABRIEL_MEMORIAL_POSTS.map((item) => ({
   comments: 0,
   shares: 0,
   saved: 0,
-}));
+})).sort((a, b) => Number(b.id === 90006) - Number(a.id === 90006));
 
 function Verified() {
   return <span className="verified" aria-label="Verificado">✓</span>;
@@ -115,12 +115,14 @@ export default function Home() {
     return () => { window.removeEventListener("nexora-language-change", syncLanguage); window.removeEventListener("storage", syncLanguage); };
   }, []);
   const [posts, setPosts] = useState(initialPosts);
+  const [feedMuted, setFeedMuted] = useState(true);
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll<HTMLVideoElement>(".nx-post-video"));
     if (!videos.length) return;
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
+        video.muted = feedMuted;
         if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
           video.play().catch(() => undefined);
         } else {
@@ -128,9 +130,9 @@ export default function Home() {
         }
       });
     }, { threshold: [0, 0.25, 0.55, 0.8] });
-    videos.forEach((video) => observer.observe(video));
+    videos.forEach((video) => { video.muted = feedMuted; observer.observe(video); });
     return () => { observer.disconnect(); videos.forEach((video) => video.pause()); };
-  }, []);
+  }, [feedMuted, posts]);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [reposted, setReposted] = useState<number[]>([]);
@@ -1150,7 +1152,23 @@ export default function Home() {
               <button type="button" className="nx-creator-follow" onClick={() => setFollowing(current => current.includes(post.username) ? current.filter(name => name !== post.username) : [...current, post.username])}>{following.includes(post.username) ? "Seguindo" : "Seguir"}</button>
               <button className="more-button" aria-label={t("moreOptions")} onClick={() => setNotice("Mais opções de publicação serão adicionadas.")}>⋮</button>
             </header>
-            {post.image ? (post.mediaType === "video" ? <video className="post-image nx-post-video" src={post.image} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`} onClick={event => { event.currentTarget.muted = !event.currentTarget.muted; }} /> : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
+            {post.image ? (post.mediaType === "video" ? (
+              <div className="nx-video-frame">
+                <video className="post-image nx-post-video" src={post.image} autoPlay muted={feedMuted} loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`}
+                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
+                />
+                <button type="button" className={`nx-video-sound-toggle ${feedMuted ? "is-muted" : "is-audible"}`}
+                  onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); }}
+                  aria-label={feedMuted ? "Ativar som em todos os vídeos" : "Desativar som em todos os vídeos"}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {feedMuted
+                      ? <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></>
+                      : <><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></>}
+                  </svg>
+                  <span>{feedMuted ? "Som desligado" : "Som ligado"}</span>
+                </button>
+              </div>
+            ) : <img className="post-image" src={post.image} alt={`Publicação de ${post.name}`} />) : <div className="text-post-visual"><span>NEXORA ✦</span><p>{post.caption}</p></div>}
             <div className="post-bottom nx-immersive-bottom">
               <div className="post-actions">
                 <button className={`post-action ${liked.includes(post.id) ? "is-liked" : ""}`} aria-label={t("like")} onClick={() => setLiked(current => current.includes(post.id) ? current.filter(id => id !== post.id) : [...current, post.id])}>
