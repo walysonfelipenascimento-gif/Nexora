@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PrimaryNav from "../components/PrimaryNav";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { readNexiLocalHistory, writeNexiLocalHistory } from "../../lib/nexi/local-history";
 
-type NexiMessage = { role: "user" | "assistant"; content: string };
+type NexiMessage = { role: "user" | "assistant"; content: string; createdAt?: string };
 
 const suggestions = [
   { icon: "✦", title: "Criar conteúdo", detail: "Legendas, memes e ideias para Reels", prompt: "Me ajude a criar uma ideia original para um Reel." },
@@ -27,6 +28,7 @@ export default function NexiPage() {
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoryReady, setMemoryReady] = useState(false);
   const [memoryOwnerId, setMemoryOwnerId] = useState<string | null>(null);
+  const [historyReady, setHistoryReady] = useState(false);
 
   useEffect(() => {
     setMemoryReady(false);
@@ -56,6 +58,23 @@ export default function NexiPage() {
       setNotice("Não foi possível guardar a memória neste navegador.");
     }
   }, [memory, memoryReady, memoryOwnerId, signedInUserId]);
+
+  useEffect(() => {
+    const storedHistory = readNexiLocalHistory();
+    if (storedHistory.length) {
+      setMessages(storedHistory.map(({ role, content, createdAt }) => ({ role, content, createdAt })));
+    }
+    setHistoryReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!historyReady) return;
+    writeNexiLocalHistory(messages.map((message) => ({
+      role: message.role,
+      content: message.content,
+      createdAt: message.createdAt || new Date().toISOString(),
+    })));
+  }, [messages, historyReady]);
 
   useEffect(() => {
     let active = true;
@@ -132,7 +151,7 @@ export default function NexiPage() {
     const text = prompt.trim();
     if (!text || sending) return;
 
-    const nextMessages: NexiMessage[] = [...messages, { role: "user", content: text }];
+    const nextMessages: NexiMessage[] = [...messages, { role: "user", content: text, createdAt: new Date().toISOString() }];
     setMessages(nextMessages);
     setPrompt("");
     setNotice("");
@@ -164,7 +183,7 @@ export default function NexiPage() {
         return;
       }
 
-      const assistantMessage: NexiMessage = { role: "assistant", content: data.reply.trim() };
+      const assistantMessage: NexiMessage = { role: "assistant", content: data.reply.trim(), createdAt: new Date().toISOString() };
       setMessages(current => [...current, assistantMessage]);
 
       // Persist only after the model has returned a valid answer, avoiding orphaned user messages on provider errors.
