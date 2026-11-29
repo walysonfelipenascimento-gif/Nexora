@@ -2342,3 +2342,61 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   .nx-immersive-post .post-actions{gap:clamp(10px,3vw,16px)}
   .nx-immersive-post .post-action:first-child{margin-right:clamp(5px,2vw,12px)}
 }
+
+
+/* Nexora — feed amplo e navegação recolhível por gesto */
+.nexora-app{padding-bottom:28px!important}
+.feed{padding-left:1.5vw!important;padding-right:1.5vw!important}
+.nx-immersive-post{width:100%;border-radius:17px}
+.nx-immersive-post>.post-image{
+  width:100%;height:auto;max-height:76svh;aspect-ratio:auto;
+  margin:0;object-fit:contain;object-position:center;background:#000;
+}
+.nx-immersive-post>.nx-post-video{
+  width:100%;height:auto;max-height:76svh;aspect-ratio:auto;
+  object-fit:contain;background:#000;
+}
+.nx-immersive-post .post-actions{gap:clamp(9px,2.7vw,18px);justify-content:flex-start}
+.nx-immersive-post .post-action{flex:0 0 auto}
+.nx-immersive-post .post-action:first-child{margin-right:auto}
+.nx-immersive-post .post-action.bookmark-action{margin-left:auto}
+.nx-immersive-post .post-action svg{width:23px;height:23px;flex-basis:23px}
+.nexora-primary-nav{
+  position:fixed;z-index:90;left:50%;right:auto;bottom:max(7px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-around;gap:4px;
+  width:56px;min-height:14px;height:14px;padding:0;
+  overflow:visible;border:0;border-radius:999px;
+  background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  transform:translateX(-50%);
+  transition:width .24s ease,height .24s ease,bottom .24s ease,background .24s ease,border-color .24s ease,box-shadow .24s ease;
+}
+.nexora-primary-nav.is-collapsed .nexora-nav-item{opacity:0;pointer-events:none;transform:translateY(8px)}
+.nexora-primary-nav.is-expanded{
+  bottom:max(10px,env(safe-area-inset-bottom));width:min(90%,480px);height:66px;min-height:66px;
+  padding:8px 10px 6px;border:1px solid rgba(165,43,255,.72);border-radius:999px;
+  background:linear-gradient(110deg,rgba(29,11,44,.94),rgba(17,7,31,.94));
+  box-shadow:0 12px 32px #0008,0 0 20px #8c00ff20,inset 0 1px #ffffff24;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.nexora-primary-nav.is-expanded .nexora-nav-item{opacity:1;pointer-events:auto;transform:translateY(0)}
+.nexora-nav-item{transition:opacity .18s ease,transform .18s ease}
+.nexora-nav-handle{
+  position:absolute;z-index:3;top:-3px;left:50%;display:grid;place-items:center;
+  width:54px;height:16px;padding:0;border:0;border-radius:999px;
+  background:transparent;transform:translateX(-50%);cursor:pointer;touch-action:pan-y;
+}
+.nexora-nav-handle span{display:block;width:34px;height:4px;border-radius:999px;background:linear-gradient(90deg,#50dcff,#a77bff 55%,#e65bd8);box-shadow:0 0 9px rgba(80,220,255,.45)}
+.nexora-primary-nav.is-expanded .nexora-nav-handle{top:-10px;width:60px;height:14px}
+.nexora-primary-nav.is-expanded .nexora-nav-handle span{width:30px;height:3px;opacity:.75}
+@media(min-width:700px){
+  .nexora-primary-nav{left:50%;right:auto;transform:translateX(-50%)}
+  .nexora-primary-nav.is-expanded{width:min(460px,calc(100% - 40px))}
+}
+@media(max-width:600px){
+  .feed{padding-left:1.5vw!important;padding-right:1.5vw!important}
+  .nx-immersive-post{border-radius:15px}
+  .nx-immersive-post>.post-image,.nx-immersive-post>.nx-post-video{max-height:76svh}
+  .nx-immersive-post .post-actions{gap:clamp(8px,2.3vw,13px)}
+  .nx-immersive-post .post-action{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.nexora-primary-nav,.nexora-nav-item{transition:none!important}}
