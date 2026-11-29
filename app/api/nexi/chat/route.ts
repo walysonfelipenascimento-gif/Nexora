@@ -98,6 +98,12 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     if (error instanceof NexiProviderError) {
+      if (error.code === "NOT_CONFIGURED") {
+        return jsonError("Nenhum provedor de IA está configurado no ambiente ativo do Render.", 503, {
+          code: "PROVIDER_NOT_CONFIGURED",
+          retryable: false,
+        });
+      }
       if (error.status === 429) {
         return jsonError("Os provedores de IA estão limitando solicitações. Aguarde um pouco e tente novamente.", 429, {
           code: "PROVIDER_RATE_LIMIT",
@@ -106,17 +112,17 @@ export async function POST(request: NextRequest) {
         });
       }
       if (error.status === 401 || error.status === 403) {
-        return jsonError("A configuração segura de um provedor precisa ser revisada no Render. Nenhuma chave é exibida aqui.", 503, {
+        return jsonError("Um provedor recusou a autenticação. O outro provedor também foi testado; revise as credenciais no Render se o problema continuar. Nenhuma chave é exibida aqui.", 503, {
           code: "PROVIDER_CONFIGURATION_ERROR",
           retryable: false,
         });
       }
       return jsonError(
         error.retryable
-          ? "Os provedores de IA estão temporariamente indisponíveis. Tente novamente em instantes."
-          : "A Nexi ainda não está configurada. O responsável técnico precisa adicionar pelo menos uma chave de provedor no Render.",
-        error.retryable ? 503 : 503,
-        { code: error.retryable ? "PROVIDERS_UNAVAILABLE" : "PROVIDER_NOT_CONFIGURED", retryable: error.retryable },
+          ? "A Nexi não conseguiu gerar uma resposta agora. Os provedores foram tentados; aguarde um instante e tente novamente."
+          : "Os provedores configurados recusaram esta solicitação. A conexão existe, mas a geração precisa ser revisada.",
+        503,
+        { code: "PROVIDER_GENERATION_FAILED", retryable: error.retryable },
       );
     }
     console.error("[Nexi] Unexpected chat handler failure");

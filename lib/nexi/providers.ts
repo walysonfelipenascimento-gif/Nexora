@@ -7,6 +7,7 @@ export class NexiProviderError extends Error {
     public readonly provider: NexiProvider,
     public readonly status: number,
     public readonly retryable: boolean,
+    public readonly code: "NOT_CONFIGURED" | "UPSTREAM_ERROR" = "UPSTREAM_ERROR",
   ) {
     super(message);
     this.name = "NexiProviderError";
@@ -46,7 +47,7 @@ async function readProviderError(response: Response, provider: NexiProvider): Pr
 
 async function generateGroq(system: string, messages: NexiChatMessage[]): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) throw new NexiProviderError("Groq não configurado.", "groq", 503, false);
+  if (!apiKey) throw new NexiProviderError("Groq não configurado.", "groq", 503, false, "NOT_CONFIGURED");
 
   let response: Response;
   try {
@@ -80,7 +81,7 @@ async function generateGroq(system: string, messages: NexiChatMessage[]): Promis
 
 async function generateGemini(system: string, messages: NexiChatMessage[]): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new NexiProviderError("Gemini não configurado.", "gemini", 503, false);
+  if (!apiKey) throw new NexiProviderError("Gemini não configurado.", "gemini", 503, false, "NOT_CONFIGURED");
 
   const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   const contents = messages.map((message) => ({
@@ -123,7 +124,7 @@ async function generateGemini(system: string, messages: NexiChatMessage[]): Prom
 export async function generateNexiReply(system: string, messages: NexiChatMessage[]) {
   const configured = providerOrder().filter(providerConfigured);
   if (configured.length === 0) {
-    throw new NexiProviderError("Configure GROQ_API_KEY ou GEMINI_API_KEY nas variáveis privadas do Render.", "groq", 503, false);
+    throw new NexiProviderError("Configure GROQ_API_KEY ou GEMINI_API_KEY nas variáveis privadas do Render.", "groq", 503, false, "NOT_CONFIGURED");
   }
 
   let lastError: NexiProviderError | null = null;
@@ -138,7 +139,8 @@ export async function generateNexiReply(system: string, messages: NexiChatMessag
         ? error
         : new NexiProviderError("Falha inesperada no provedor.", provider, 502, true);
       lastError = normalized;
-      if (!normalized.retryable) break;
+      // Always try the other configured provider. A non-retryable error can
+      // still be specific to one provider (invalid model, permissions, quota, etc.).
     }
   }
 
