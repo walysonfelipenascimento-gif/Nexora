@@ -2400,3 +2400,33 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   .nx-immersive-post .post-action{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.nexora-primary-nav,.nexora-nav-item{transition:none!important}}
+
+
+/* Nexora feed: full-bleed posts and scroll-driven video playback */
+.feed{
+  width:100vw!important;max-width:none!important;position:relative;left:50%;
+  transform:translateX(-50%);padding:0!important;gap:0!important;
+}
+.nx-immersive-post{
+  width:100%!important;min-height:0!important;height:auto!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  margin:0!important;background:#000!important;
+}
+.nx-immersive-post+.nx-immersive-post{border-top:1px solid rgba(255,255,255,.08)!important}
+.nx-immersive-post>.nx-immersive-header{
+  padding-left:max(14px,env(safe-area-inset-left))!important;
+  padding-right:max(14px,env(safe-area-inset-right))!important;
+}
+.nx-immersive-post>.post-image,.nx-immersive-post>.nx-post-video{
+  width:100%!important;max-height:78svh!important;height:auto!important;
+  margin:0!important;border-radius:0!important;object-fit:contain!important;background:#000!important;
+}
+.nx-immersive-post>.nx-post-video{aspect-ratio:auto!important}
+.nx-immersive-post>.nx-immersive-bottom{
+  padding-left:max(14px,env(safe-area-inset-left))!important;
+  padding-right:max(14px,env(safe-area-inset-right))!important;
+}
+.nx-immersive-post .post-actions{gap:clamp(9px,2.7vw,18px)!important}
+.nx-immersive-post .post-action:first-child{margin-right:auto!important}
+.nx-immersive-post .post-action.bookmark-action{margin-left:auto!important}
+@media(prefers-reduced-motion:reduce){.nexora-primary-nav{transition:none!important}}
