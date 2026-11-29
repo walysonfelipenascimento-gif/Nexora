@@ -18,6 +18,9 @@ const people = [
 ];
 
 const initialChats: Chat[] = [
+  { id: "nexi", name: "Nexi IA", handle: "@nexi", avatar: "", online: true, unread: 0, preview: "Olá! Estou aqui para ajudar você.", time: "IA", messages: [
+    { id: 9001, from: "them", type: "text", text: "Olá! Eu sou a Nexi, a assistente de IA da Nexora. ✨ Posso ajudar com ideias, criação de conteúdo, dúvidas e recursos da plataforma. O que vamos fazer hoje?", time: "Agora" }
+  ]},
   { id: "jenny", name: "Jenny Wilson", handle: "@jennywilson", avatar: people[0].avatar, online: true, unread: 2, preview: "Sure, I'll be there in a few minutes", time: "2mins ago", messages: [
     { id: 1, from: "them", type: "text", text: "Hey! How are you today?", time: "09:38" },
     { id: 2, from: "me", type: "text", text: "I'm good. How about you?", time: "09:40" },
@@ -65,6 +68,7 @@ export default function MessagesPage() {
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const [nexiSending, setNexiSending] = useState(false);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -93,7 +97,11 @@ export default function MessagesPage() {
       const saved = localStorage.getItem("nexora-reference-messages-v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setChats(parsed);
+        if (Array.isArray(parsed)) {
+          const savedNexi = parsed.find((chat: Chat) => chat.id === "nexi");
+          const defaultNexi = initialChats.find((chat) => chat.id === "nexi")!;
+          setChats([savedNexi || defaultNexi, ...parsed.filter((chat: Chat) => chat.id !== "nexi")]);
+        }
       }
       setNote(localStorage.getItem("nexora-chat-note-v1") || "");
       setNoteColor(localStorage.getItem("nexora-note-color-v1") || "#173452");
@@ -197,14 +205,54 @@ export default function MessagesPage() {
     setView("chat");
   }
 
-  function sendMessage(text?: string, type: "text" | "audio" = "text") {
-    if (!active) return;
+  async function sendMessage(text?: string, type: "text" | "audio" = "text") {
+    if (!active || (active.id === "nexi" && nexiSending)) return;
     const value = (text ?? draft).trim();
     if (type === "text" && !value) return;
-    const message: Message = { id: Date.now(), from: "me", type, text: value, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), duration: type === "audio" ? "0:08" : undefined };
-    setChats((current) => current.map((chat) => chat.id === active.id ? { ...chat, preview: type === "audio" ? "Voice message" : value, time: "now", messages: [...chat.messages, message] } : chat));
+    const sentAt = new Date();
+    const message: Message = { id: Date.now(), from: "me", type, text: value, time: sentAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), duration: type === "audio" ? "0:08" : undefined };
+    setChats((current) => current.map((chat) => chat.id === active.id ? { ...chat, preview: type === "audio" ? "Mensagem de voz" : value, time: "Agora", messages: [...chat.messages, message] } : chat));
     setDraft("");
     setRecording(false);
+
+    if (active.id !== "nexi" || type !== "text") return;
+
+    setNexiSending(true);
+    const conversation = [...active.messages, message]
+      .filter((item) => item.type === "text" && item.text?.trim())
+      .slice(-6)
+      .map((item) => ({ role: item.from === "me" ? "user" : "assistant", content: item.text!.slice(0, 2000) }));
+
+    try {
+      const response = await fetch("/api/nexi/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: conversation })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.reply !== "string") {
+        throw new Error(typeof data.error === "string" ? data.error : "Não consegui falar com os provedores agora. Tente novamente em instantes.");
+      }
+      const reply: Message = {
+        id: Date.now() + 1,
+        from: "them",
+        type: "text",
+        text: data.reply,
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      };
+      setChats((current) => current.map((chat) => chat.id === "nexi" ? { ...chat, preview: data.reply.slice(0, 90), time: "Agora", messages: [...chat.messages, reply] } : chat));
+    } catch (error) {
+      const notice: Message = {
+        id: Date.now() + 2,
+        from: "them",
+        type: "text",
+        text: error instanceof Error ? error.message : "Não foi possível obter uma resposta agora. Tente novamente.",
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      };
+      setChats((current) => current.map((chat) => chat.id === "nexi" ? { ...chat, preview: "Aguardando nova tentativa", time: "Agora", messages: [...chat.messages, notice] } : chat));
+    } finally {
+      setNexiSending(false);
+    }
   }
 
   function attachImage(file?: File) {
@@ -316,8 +364,8 @@ export default function MessagesPage() {
             {searchOpen && <div className="msg-search"><Icon name="search" size={17}/><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"/></div>}
             <div className="msg-list">
               {filtered.map((chat) => (
-                <button className="msg-row" key={chat.id} onClick={() => openChat(chat.id)}>
-                  <span className="msg-avatar"><img src={chat.avatar} alt=""/>{chat.online && <i/>}</span>
+                <button className={"msg-row " + (chat.id === "nexi" ? "msg-row-nexi" : "")} key={chat.id} onClick={() => openChat(chat.id)}>
+                  <span className={"msg-avatar " + (chat.id === "nexi" ? "msg-nexi-avatar" : "")}>{chat.id === "nexi" ? <span>N</span> : <img src={chat.avatar} alt=""/>}{chat.online && <i/>}</span>
                   <span className="msg-row-copy"><strong>{chat.name}</strong><small>{chat.preview}</small></span>
                   <span className="msg-row-meta"><small>{chat.time}</small>{chat.unread > 0 && <i>{chat.unread}</i>}</span>
                 </button>
@@ -334,16 +382,18 @@ export default function MessagesPage() {
 
         {view === "chat" && active && (
           <section className="msg-chat">
-            <div className="msg-chat-profile">
-              <span className="msg-avatar msg-chat-avatar"><img src={active.avatar} alt=""/>{active.online && <i/>}</span>
-              <span className="msg-contact-name"><strong>{active.name}</strong><small>{active.online ? "Online" : "Active recently"}</small></span>
-              <button className="msg-call-btn" onClick={() => startCall("video")} aria-label="Videochamada"><Icon name="video"/></button>
-              <button className="msg-call-btn" onClick={() => startCall("voice")} aria-label="Chamada de voz"><Icon name="phone"/></button>
+            <div className={"msg-chat-profile " + (active.id === "nexi" ? "msg-chat-profile-nexi" : "")}>
+              <span className={"msg-avatar msg-chat-avatar " + (active.id === "nexi" ? "msg-nexi-avatar" : "")}>{active.id === "nexi" ? <span>N</span> : <img src={active.avatar} alt=""/>}{active.online && <i/>}</span>
+              <span className="msg-contact-name"><strong>{active.name}</strong><small>{active.id === "nexi" ? "Assistente de IA · disponível" : active.online ? "Online" : "Active recently"}</small></span>
+              {active.id !== "nexi" && <>
+                <button className="msg-call-btn" onClick={() => startCall("video")} aria-label="Videochamada"><Icon name="video"/></button>
+                <button className="msg-call-btn" onClick={() => startCall("voice")} aria-label="Chamada de voz"><Icon name="phone"/></button>
+              </>}
             </div>
             <div className="msg-chat-history">
               {active.messages.map((message) => (
                 <div className={"msg-bubble-row " + (message.from === "me" ? "mine" : "theirs")} key={message.id}>
-                  {message.from === "them" && <img className="msg-bubble-avatar" src={active.avatar} alt=""/>}
+                  {message.from === "them" && (active.id === "nexi" ? <span className="msg-bubble-avatar msg-nexi-bubble-avatar">N</span> : <img className="msg-bubble-avatar" src={active.avatar} alt=""/>)}
                   <div className={"msg-bubble " + (message.type === "image" ? "image-bubble" : "")}>
                     {message.type === "text" && <span>{message.text}</span>}
                     {message.type === "image" && (message.image === "art" ? <div className="msg-art-image"/> : <img className="msg-sent-image" src={message.image} alt="Imagem enviada"/>)}
@@ -354,13 +404,14 @@ export default function MessagesPage() {
                 </div>
               ))}
             </div>
-            <div className="msg-chat-composer">
-              <button className="msg-compose-plus" onClick={() => fileRef.current?.click()} aria-label="New attachment"><Icon name="plus" size={15}/><span>New</span></button>
-              <div className="msg-input-wrap"><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") sendMessage(); }} placeholder="Type Message..."/><button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button></div>
-              <button className="msg-send" onClick={() => recording ? sendMessage("Voice message", "audio") : sendMessage()} aria-label="Enviar"><Icon name="send" size={18}/></button>
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { attachImage(event.target.files?.[0]); event.currentTarget.value = ""; }}/>
+            <div className={"msg-chat-composer " + (active.id === "nexi" ? "msg-nexi-composer" : "")}>
+              {active.id !== "nexi" && <button className="msg-compose-plus" onClick={() => fileRef.current?.click()} aria-label="New attachment"><Icon name="plus" size={15}/><span>New</span></button>}
+              <div className="msg-input-wrap"><input value={draft} disabled={nexiSending} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder={active.id === "nexi" ? "Escreva para a Nexi..." : "Type Message..."}/>{active.id !== "nexi" && <button onClick={() => setRecording((value) => !value)} aria-label="Microfone"><Icon name="mic" size={18}/></button>}</div>
+              <button className="msg-send" onClick={() => recording ? sendMessage("Voice message", "audio") : sendMessage()} disabled={nexiSending || !draft.trim()} aria-label="Enviar">{nexiSending ? <span className="msg-nexi-loader"/> : <Icon name="send" size={18}/>}</button>
+              {active.id !== "nexi" && <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { attachImage(event.target.files?.[0]); event.currentTarget.value = ""; }}/>}
             </div>
-            {recording && <div className="msg-recording">Recording preview · tap send to add a voice message</div>}
+            {nexiSending && <div className="msg-nexi-thinking"><span/> A Nexi está preparando uma resposta...</div>}
+            {recording && active.id !== "nexi" && <div className="msg-recording">Recording preview · tap send to add a voice message</div>}
           </section>
         )}
 
@@ -663,6 +714,30 @@ const styles = `
 .msg-note-glass-music button{border:0;background:transparent;color:white;font-size:17px}
 .msg-note-glass-music small{flex-basis:100%;color:rgba(232,245,255,.62);font-size:9px}
 @media(max-width:430px){.msg-note-glass-workspace{padding-inline:14px}.msg-note-glass-tools{gap:5px}.msg-note-glass-tools>button:not(.msg-note-glass-publish){width:33px;height:33px}.msg-note-glass-publish{padding-inline:12px}}
+
+/* Nexi IA — first-class conversation in the inbox */
+.msg-row-nexi{position:relative;margin:5px 0 8px;padding:12px 9px;border:1px solid rgba(132,174,255,.22);border-radius:16px;background:linear-gradient(105deg,rgba(50,72,143,.19),rgba(28,164,193,.10) 55%,rgba(119,79,190,.13));box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 24px rgba(22,65,133,.08)}
+.msg-row-nexi:after{content:"IA";margin-left:auto;padding:4px 7px;border:1px solid rgba(125,222,255,.28);border-radius:20px;background:rgba(57,166,207,.12);color:#9cecff;font-size:8px;font-weight:850;letter-spacing:.8px}
+.msg-row-nexi .msg-row-copy strong{color:#e9e7ff}
+.msg-row-nexi .msg-row-copy small{color:#a9b8d7}
+.msg-nexi-avatar{display:grid;place-items:center;overflow:visible;background:linear-gradient(135deg,#64eaff,#7d7bff 54%,#e2a1ff);box-shadow:0 0 0 1px rgba(190,225,255,.6),0 0 0 4px rgba(106,173,255,.12),0 0 24px rgba(117,139,255,.32)}
+.msg-nexi-avatar>span{display:grid;place-items:center;width:100%;height:100%;border:2px solid #0a1427;border-radius:50%;background:radial-gradient(circle at 28% 20%,#354c83,#171b3c 62%,#101528);color:#baf7ff;font-size:22px;font-weight:850;letter-spacing:-2px;text-shadow:0 0 13px rgba(99,226,255,.7)}
+.msg-nexi-avatar i{border-color:#071426;background:#63edbd}
+.msg-chat-profile-nexi{background:linear-gradient(100deg,rgba(55,81,155,.20),rgba(38,164,194,.10),rgba(135,92,201,.13));border-bottom-color:rgba(132,205,255,.24)}
+.msg-chat-profile-nexi .msg-contact-name small{color:#85eaff}
+.msg-nexi-bubble-avatar{display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#61e8ff,#8177ff 60%,#dfa4ff);color:#10172c;font-size:14px;font-weight:900;letter-spacing:-1px}
+.msg-nexi-composer{background:linear-gradient(180deg,rgba(17,30,55,.96),rgba(7,13,29,.99));border-top-color:rgba(123,207,255,.24)}
+.msg-nexi-composer .msg-input-wrap{border-color:rgba(126,205,255,.23);background:linear-gradient(100deg,rgba(29,44,77,.95),rgba(20,34,57,.95))}
+.msg-nexi-composer .msg-input-wrap:focus-within{border-color:rgba(111,228,255,.72);box-shadow:0 0 0 3px rgba(99,210,255,.10),0 0 22px rgba(94,169,255,.12)}
+.msg-nexi-composer .msg-send{width:44px;height:44px;border:1px solid rgba(186,231,255,.28);box-shadow:0 5px 20px rgba(59,135,230,.2)}
+.msg-nexi-composer .msg-send:disabled{opacity:.48;cursor:wait}
+.msg-nexi-thinking{display:flex;align-items:center;gap:9px;flex:none;padding:0 17px 10px;background:#071326;color:#a6d9ee;font-size:9px}
+.msg-nexi-thinking>span{width:7px;height:7px;border-radius:50%;background:#73edff;box-shadow:0 0 12px #73edff;animation:msgNexiPulse .85s ease-in-out infinite alternate}
+.msg-nexi-loader{width:15px;height:15px;border:2px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:msgNexiSpin .7s linear infinite}
+@keyframes msgNexiSpin{to{transform:rotate(360deg)}}
+@keyframes msgNexiPulse{to{opacity:.3;transform:scale(.72)}}
+@media(prefers-reduced-motion:reduce){.msg-nexi-thinking>span,.msg-nexi-loader{animation:none}}
+@media(max-width:430px){.msg-row-nexi{margin-top:7px;padding:12px 9px}.msg-nexi-composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 
 `;
 
