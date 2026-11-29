@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSavedLanguage, translate, type NexoraLanguage } from "../../lib/i18n";
 
 type NavItem = { id: string; label: string; href: string; icon: React.ReactNode };
@@ -16,6 +16,17 @@ const items: NavItem[] = [
 
 export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "mensagens" | "perfil" | "loja" | "pulse" | "global" | "nexi" }) {
   const [language, setLanguage] = useState<NexoraLanguage>("pt-BR");
+  const [expanded, setExpanded] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+  const handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>) => {
+    const start = touchStartY.current;
+    const end = event.changedTouches[0]?.clientY;
+    touchStartY.current = null;
+    if (start === null || end === undefined) return;
+    const delta = end - start;
+    if (delta <= -18) setExpanded(true);
+    else if (delta >= 18) setExpanded(false);
+  };
   useEffect(() => {
     setLanguage(getSavedLanguage());
     const updateLanguage = () => {
@@ -29,7 +40,8 @@ export default function PrimaryNav({ active }: { active: "inicio" | "reels" | "m
     };
   }, []);
   const labels: Record<string, string> = { inicio: "home", reels: "reels", criar: "create", loja: "store", perfil: "profile", pulse: "pulse", nexi: "nexi" };
-  return <nav className="nexora-primary-nav" aria-label={translate(language, "mainNavigation")}>
+  return <nav className={`nexora-primary-nav ${expanded ? "is-expanded" : "is-collapsed"}`} aria-label={translate(language, "mainNavigation")}>
+    <button type="button" className="nexora-nav-handle" aria-label={expanded ? "Recolher navegação" : "Expandir navegação"} aria-expanded={expanded} onClick={() => setExpanded(current => !current)} onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={handleTouchEnd} onKeyDown={event => { if (event.key === "ArrowUp") setExpanded(true); if (event.key === "ArrowDown" || event.key === "Escape") setExpanded(false); }}><span /></button>
     {items.map((item) => {
       const label = translate(language, labels[item.id] || item.id);
       return <Link key={item.id} href={item.href} className={`nexora-nav-item ${item.id === active ? "active" : ""} ${item.id === "criar" ? "create" : ""}`} aria-current={item.id === active ? "page" : undefined} aria-label={label}>
