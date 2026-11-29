@@ -50,13 +50,6 @@ export const GABRIEL_MEMORIAL_POSTS = [
     "title": "Lembranças"
   },
   {
-    "id": 90007,
-    "type": "video",
-    "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3MI5ygmPzDojCam6kLfbEScZRJM/dd8b3dea-4b8b-4788-a560-a002c40cdcbc.mp4",
-    "caption": "A vida é feita de momentos que ficam.",
-    "title": "Momentos"
-  },
-  {
     "id": 90008,
     "type": "video",
     "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3MI5ygmPzDojCam6kLfbEScZRJM/70f3e48d-e442-4788-bfc7-717bd47d2cbf.mp4",
