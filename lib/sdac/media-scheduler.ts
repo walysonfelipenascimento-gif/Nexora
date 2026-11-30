@@ -10,10 +10,24 @@ type WaitingRequest = {
 let active = 0;
 const waiting: WaitingRequest[] = [];
 let currentLimit = 2;
+let profileLimit = 2;
+let performancePressure = false;
+
+function recalculateCapacity(): void {
+  currentLimit = Math.max(1, profileLimit - (performancePressure ? 1 : 0));
+  drain();
+}
 
 export function updateMediaCapacity(profile: SDACRuntimeProfile): void {
-  currentLimit = getMediaPolicy(profile).maxConcurrentMedia;
-  drain();
+  profileLimit = getMediaPolicy(profile).maxConcurrentMedia;
+  recalculateCapacity();
+}
+
+/** Reduce new concurrent playback while the main thread is under sustained pressure. */
+export function setPerformancePressure(underPressure: boolean): void {
+  if (performancePressure === underPressure) return;
+  performancePressure = underPressure;
+  recalculateCapacity();
 }
 
 function createRelease(): () => void {
