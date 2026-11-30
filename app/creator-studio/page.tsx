@@ -51,6 +51,8 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
   const [cameraError, setCameraError] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+  const [cameraQuality, setCameraQuality] = useState<"maximum" | "1080p" | "720p">("maximum");
+  const [cameraResolution, setCameraResolution] = useState("Preparando câmera");
   const [torchEnabled, setTorchEnabled] = useState(false);
   const [cameraSettingsOpen, setCameraSettingsOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -121,7 +123,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     setStage("preview");
     setEditorTool(null);
   }
-  async function startCamera(requestedFacing: "environment" | "user" = facingMode) {
+  async function startCamera(requestedFacing: "environment" | "user" = facingMode, requestedQuality: "maximum" | "1080p" | "720p" = cameraQuality) {
     setCameraError("");
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError("Este navegador ou contexto não oferece acesso à câmera. Use a galeria para importar uma mídia.");
@@ -131,9 +133,9 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     try {
       let stream: MediaStream;
       try {
-        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: true });
+        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: true, quality: requestedQuality });
       } catch {
-        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: false });
+        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: false, quality: requestedQuality });
         setCameraError("Microfone indisponível: a câmera funcionará sem áudio.");
       }
       if (!mountedRef.current) {
@@ -141,6 +143,8 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
         return;
       }
       cameraStreamRef.current = stream;
+      const negotiated = stream.getVideoTracks()[0]?.getSettings();
+      setCameraResolution(negotiated?.width && negotiated?.height ? `${negotiated.width} × ${negotiated.height}` : "Resolução automática");
       setCameraActive(true);
     } catch (error) {
       if (!mountedRef.current) return;
@@ -662,7 +666,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
               </button>
             )}
             {showGrid && <div className="cs-story-camera-grid" aria-hidden="true"><i/><i/><i/><i/></div>}
-            {cameraSettingsOpen && <div className="cs-story-camera-settings"><b>Configurações da câmera</b><button type="button" onClick={switchCamera}>Alternar câmera · {facingMode === "environment" ? "Traseira" : "Frontal"}</button><button type="button" onClick={() => setShowGrid(value => !value)}>{showGrid ? "Ocultar grade" : "Mostrar grade"}</button><button type="button" onClick={() => void toggleTorch()}>{torchEnabled ? "Desligar flash" : "Ligar flash"}</button></div>}
+            {cameraSettingsOpen && <div className="cs-story-camera-settings"><b>Configurações da câmera</b><small>Qualidade real negociada: {cameraResolution}</small><button type="button" onClick={switchCamera}>Alternar câmera · {facingMode === "environment" ? "Traseira" : "Frontal"}</button><button type="button" aria-pressed={cameraQuality === "maximum"} onClick={() => { setCameraQuality("maximum"); if (cameraActive) void startCamera(facingMode, "maximum"); }}>Máxima disponível</button><button type="button" aria-pressed={cameraQuality === "1080p"} onClick={() => { setCameraQuality("1080p"); if (cameraActive) void startCamera(facingMode, "1080p"); }}>Alta · 1080p</button><button type="button" aria-pressed={cameraQuality === "720p"} onClick={() => { setCameraQuality("720p"); if (cameraActive) void startCamera(facingMode, "720p"); }}>Econômica · 720p</button><button type="button" onClick={() => setShowGrid(value => !value)}>{showGrid ? "Ocultar grade" : "Mostrar grade"}</button><button type="button" onClick={() => void toggleTorch()}>{torchEnabled ? "Desligar flash" : "Ligar flash"}</button></div>}
             <div className="cs-story-vertical-tools">
               <button type="button" aria-label="Texto após captura" onClick={() => setCameraError("Capture uma foto ou escolha uma mídia para abrir as ferramentas de texto.")}>Aa</button>
               <button type="button" aria-label="Ativar modo Loop" aria-pressed={loopMode} onClick={() => { setLoopMode(value => !value); setCameraError(loopMode ? "Modo Loop desativado." : "Modo Loop ativado: grave um clipe curto para repetir a sequência."); }}>∞</button>
