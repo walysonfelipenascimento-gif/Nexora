@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { acquireMediaSlot } from "../../lib/sdac/media-scheduler";
 import "./reels-studio.css";
 
 type Clip = { id: string; file: File; url: string; duration: number; kind: "video" | "image" };
@@ -48,6 +49,19 @@ export default function ReelsStudio() {
   useEffect(()=>()=>{urls.current.forEach(URL.revokeObjectURL);},[]);
   useEffect(()=>{if(audioRef.current)audioRef.current.volume=volume/100;},[volume,audioUrl]);
   useEffect(()=>{if(videoRef.current)videoRef.current.playbackRate=speed;},[speed,selectedId]);
+  useEffect(()=>{
+    const video=videoRef.current;
+    if(!playing||!video||selected?.kind!=="video"){video?.pause();return;}
+    const controller=new AbortController();
+    let release:(()=>void)|null=null;
+    void acquireMediaSlot(controller.signal).then(slot=>{
+      if(!slot)return;
+      if(controller.signal.aborted||videoRef.current!==video||!video.isConnected){slot();return;}
+      release=slot;
+      void video.play().catch(()=>{release?.();release=null;setPlaying(false);setNotice("Não foi possível reproduzir este vídeo.");});
+    });
+    return ()=>{controller.abort();video.pause();release?.();release=null;};
+  },[playing,selectedId,selected?.url,selected?.kind]);
   function makeUrl(file:File){const url=URL.createObjectURL(file);urls.current.push(url);return url;}
   async function addMedia(files:FileList|null){
     if(!files?.length)return;
@@ -66,7 +80,7 @@ export default function ReelsStudio() {
   function removeClip(){if(!selected)return;const rest=clips.filter(c=>c.id!==selected.id);setClips(rest);setSelectedId(rest[0]?.id??"");setPlaying(false);setNotice("Clipe removido.");}
   function splitClip(){if(!selected||selected.kind!=="video"){setNotice("A divisão está disponível para clipes de vídeo.");return;}if(playhead<=0.2||playhead>=selected.duration-0.2){setNotice("Posicione o indicador dentro do clipe para dividir.");return;}const a={...selected,id:uid(),duration:playhead},b={...selected,id:uid(),duration:selected.duration-playhead};setClips(old=>{const i=old.findIndex(c=>c.id===selected.id);return [...old.slice(0,i),a,b,...old.slice(i+1)];});setSelectedId(b.id);setNotice("Clipe dividido em dois segmentos na timeline.");}
   function moveClip(dir:number){if(!selected)return;setClips(old=>{const i=old.findIndex(c=>c.id===selected.id),j=i+dir;if(j<0||j>=old.length)return old;const a=[...old];[a[i],a[j]]=[a[j],a[i]];return a;});}
-  function togglePlayback(){if(!selected)return;if(selected.kind==="video"&&videoRef.current){if(playing){videoRef.current.pause();setPlaying(false);}else{void videoRef.current.play().then(()=>setPlaying(true)).catch(()=>setNotice("Não foi possível reproduzir este vídeo."));}}else{setPlaying(v=>!v);}}
+  function togglePlayback(){if(!selected)return;if(selected.kind==="video"){setPlaying(value=>!value);}else{setPlaying(value=>!value);}}
   function addAudio(file:File|null){if(!file)return;setAudio(file);setAudioUrl(makeUrl(file));setNotice("Faixa de áudio adicionada. Ajuste o volume na aba Áudio.");}
   async function exportVideo(){
     if(!clips.length||exporting)return;
