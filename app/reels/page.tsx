@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { getSavedLanguage, translate, type NexoraLanguage } from "../../lib/i18n";
 import { useRouter } from "next/navigation";
 import { resolveProfileMedia } from "../../lib/profileMedia";
+import { acquireMediaSlot } from "../../lib/sdac/media-scheduler";
 import AuthGateModal from "../components/AuthGateModal";
 import { addStoredComment, fetchStoredComments, fetchStoredReels, getCurrentNexoraUser, getStoredUserRelations, recordStoredShare, recordStoredView, toggleStoredLike, toggleStoredRelation } from "../../lib/reelsRepository";
 
@@ -257,10 +258,40 @@ export default function ReelsPage() {
   useEffect(() => {
     setVideoFailed(false);
     setVideoSourceIndex(0);
-    if (!videoRef.current) return;
-    if (paused) videoRef.current.pause();
-    else { videoRef.current.currentTime = 0; videoRef.current.play().catch(() => undefined); }
-  }, [paused, index]);
+  }, [index]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || paused || commentsOpen || creatorTools || videoFailed) {
+      video?.pause();
+      return;
+    }
+
+    const controller = new AbortController();
+    let release: (() => void) | null = null;
+
+    void acquireMediaSlot(controller.signal).then((releaseSlot) => {
+      if (!releaseSlot) return;
+      if (controller.signal.aborted || videoRef.current !== video || !video.isConnected) {
+        releaseSlot();
+        return;
+      }
+
+      release = releaseSlot;
+      video.currentTime = 0;
+      video.play().catch(() => {
+        release?.();
+        release = null;
+      });
+    });
+
+    return () => {
+      controller.abort();
+      video.pause();
+      release?.();
+      release = null;
+    };
+  }, [paused, index, videoSourceIndex, activeVideoSource, videoFailed, commentsOpen, creatorTools]);
 
   useEffect(() => {
     const handleKeys = (event: KeyboardEvent) => {
@@ -444,7 +475,7 @@ export default function ReelsPage() {
           if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.2) move(dy < 0 ? 1 : -1);
           touchStart.current = null;
         }}>
-        {!videoFailed ? <video key={`${reel.id}-${videoSourceIndex}`} ref={videoRef} className="reel-video" src={activeVideoSource} playsInline loop preload="auto" muted={muted} autoPlay onPlay={() => { if (!viewedReels.current.has(reel.id)) { viewedReels.current.add(reel.id); if (reel.databaseId && signedIn) { void recordStoredView(reel.databaseId).then((counted) => { if (counted) setPublishedReels((current) => current.map((item) => item.id === reel.id ? { ...item, views: Number(item.views || 0) + 1 } : item)); }).catch(() => undefined); } else { syncProfileReel("view", reel.id); } } }} onClick={() => setPaused((v) => !v)} onError={() => { if (videoSourceIndex < availableVideoSources.length - 1) setVideoSourceIndex((current) => current + 1); else { setVideoFailed(true); setPaused(true); } }} /> : <div className="reel-video-error"><strong>Esse vídeo não carregou 😕</strong><span>Não vamos fingir que é um vídeo mostrando uma foto. Tente passar para o próximo Reel.</span><button className="reels-primary" onClick={() => move(1)}>Próximo vídeo →</button></div>}
+        {!videoFailed ? <video key={`${reel.id}-${videoSourceIndex}`} ref={videoRef} className="reel-video" src={activeVideoSource} playsInline loop preload="none" muted={muted} onPlay={() => { if (!viewedReels.current.has(reel.id)) { viewedReels.current.add(reel.id); if (reel.databaseId && signedIn) { void recordStoredView(reel.databaseId).then((counted) => { if (counted) setPublishedReels((current) => current.map((item) => item.id === reel.id ? { ...item, views: Number(item.views || 0) + 1 } : item)); }).catch(() => undefined); } else { syncProfileReel("view", reel.id); } } }} onClick={() => setPaused((v) => !v)} onError={() => { if (videoSourceIndex < availableVideoSources.length - 1) setVideoSourceIndex((current) => current + 1); else { setVideoFailed(true); setPaused(true); } }} /> : <div className="reel-video-error"><strong>Esse vídeo não carregou 😕</strong><span>Não vamos fingir que é um vídeo mostrando uma foto. Tente passar para o próximo Reel.</span><button className="reels-primary" onClick={() => move(1)}>Próximo vídeo →</button></div>}
         {!isPublishedReel && !isLuxuryAdReel && (reel.id === 1 ? <div className="reel-nature-label" key="nature-reel-label"><span>✦ NATUREZA EM MOVIMENTO</span><strong>Um momento de beleza natural</strong></div> : <div className="reel-meme-hook" key={`caption-${reel.id}`}><em>POV · SITUAÇÃO REAL 😂</em>{reel.caption}</div>)}
         {!isPublishedReel && reel.id !== 1 && !isLuxuryAdReel && <div className="reel-meme-sticker" key={`sticker-${reel.id}`}><img src={reel.image || imageForCaption(reel.caption)} alt="Imagem temática do meme" /><span>😂 MEME</span></div>}
         <div className="reel-vignette" />

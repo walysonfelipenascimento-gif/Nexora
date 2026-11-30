@@ -1,0 +1,26 @@
+name: SDAC quality checks
+
+on:
+  pull_request:
+    branches:
+      - nexora/primeira-etapa-base-segura
+  push:
+    branches:
+      - feat/sdac-adaptive-performance-system
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Production build (includes Next.js type validation)
+        run: npm run build

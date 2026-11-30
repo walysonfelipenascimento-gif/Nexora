@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import "./creator-studio.css";
 import { isIndexedProfileMedia, resolveProfileMedia, saveProfileMedia } from "../../lib/profileMedia";
 import { captureNexoraPhoto, getNexoraCameraStream, getNexoraRecorderOptions } from "../../lib/nexora/camera";
+import { acquireMediaSlot } from "../../lib/sdac/media-scheduler";
 
 type StudioSection = "story" | "post" | "reels" | "insights" | "calendar" | "comments";
 type Metric = { label: string; value: string; change: string };
@@ -61,6 +62,8 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
   const audioInputRef = useRef<HTMLInputElement>(null);
   const cameraVideoRef = useRef<HTMLVideoElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
+  const storyPreviewControllerRef = useRef<AbortController | null>(null);
+  const storyPreviewReleaseRef = useRef<(() => void) | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordHoldTimerRef = useRef<number | null>(null);
   const loopCaptureTimerRef = useRef<number | null>(null);
@@ -76,6 +79,36 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     cameraStreamRef.current = null;
     if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
     setCameraActive(false);
+  }
+  function stopStoryPreviewPlayback() {
+    storyPreviewControllerRef.current?.abort();
+    storyPreviewControllerRef.current = null;
+    storyPreviewReleaseRef.current?.();
+    storyPreviewReleaseRef.current = null;
+  }
+  function requestStoryPreviewPlayback(video: HTMLVideoElement) {
+    if (storyPreviewReleaseRef.current) return;
+    if (storyPreviewControllerRef.current) { video.pause(); return; }
+    const controller = new AbortController();
+    storyPreviewControllerRef.current = controller;
+    video.pause();
+    void acquireMediaSlot(controller.signal).then(slot => {
+      if (storyPreviewControllerRef.current === controller) storyPreviewControllerRef.current = null;
+      if (!slot) return;
+      if (controller.signal.aborted || !video.isConnected || !mountedRef.current) {
+        slot();
+        return;
+      }
+      storyPreviewReleaseRef.current = slot;
+      void video.play().catch(() => {
+        storyPreviewReleaseRef.current?.();
+        storyPreviewReleaseRef.current = null;
+      });
+    });
+  }
+  function handleStoryPreviewPause() {
+    if (storyPreviewControllerRef.current && !storyPreviewReleaseRef.current) return;
+    stopStoryPreviewPlayback();
   }
   function setLocalMedia(file: File) {
     if (mediaUrlRef.current) URL.revokeObjectURL(mediaUrlRef.current);
@@ -585,6 +618,9 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     cameraVideoRef.current.srcObject = cameraStreamRef.current;
     cameraVideoRef.current.play().catch(() => setCameraError("A câmera foi ativada, mas a prévia não iniciou. Tente novamente."));
   }, [cameraActive]);
+  useEffect(() => {
+    if (stage !== "preview" || !mediaType.startsWith("video/")) stopStoryPreviewPlayback();
+  }, [stage, mediaType, mediaUrl]);
 
   useEffect(() => {
     if (!audioFile) { setAudioUrl(""); return; }
@@ -597,6 +633,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      stopStoryPreviewPlayback();
       if (recordHoldTimerRef.current !== null) window.clearTimeout(recordHoldTimerRef.current);
       if (loopCaptureTimerRef.current !== null) window.clearTimeout(loopCaptureTimerRef.current);
       cameraStreamRef.current?.getTracks().forEach(track => track.stop());
@@ -659,7 +696,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
             </div>
           </div>
           <div className="cs-story-edit-canvas">
-            {mediaUrl ? (mediaType.startsWith("video/") ? <video className="cs-story-edit-media" src={mediaUrl} controls playsInline style={{ filter }} /> : <img className="cs-story-edit-media" src={mediaUrl} alt="Prévia do Story" style={{ filter }} />) : null}
+            {mediaUrl ? (mediaType.startsWith("video/") ? <video className="cs-story-edit-media" src={mediaUrl} controls playsInline preload="none" onPlay={event => requestStoryPreviewPlayback(event.currentTarget)} onPause={handleStoryPreviewPause} onEnded={stopStoryPreviewPlayback} style={{ filter }} /> : <img className="cs-story-edit-media" src={mediaUrl} alt="Prévia do Story" style={{ filter }} />) : null}
             {caption && <span className="cs-story-caption-overlay">{caption}</span>}
             {sticker && <span className="cs-story-sticker-overlay">{sticker}</span>}
           </div>
@@ -722,6 +759,35 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
     objectUrlsRef.current.clear();
   }, []);
   const selected = clips.find(clip => clip.id === selectedId) ?? clips[0];
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!playing || !selected || !selected.file.type.startsWith("video/") || !video) {
+      video?.pause();
+      return;
+    }
+    const controller = new AbortController();
+    let release: (() => void) | null = null;
+    void acquireMediaSlot(controller.signal).then(slot => {
+      if (!slot) return;
+      if (controller.signal.aborted || videoRef.current !== video || !video.isConnected) {
+        slot();
+        return;
+      }
+      release = slot;
+      void video.play().catch(() => {
+        release?.();
+        release = null;
+        setPlaying(false);
+        setNotice("Não foi possível reproduzir este vídeo.");
+      });
+    });
+    return () => {
+      controller.abort();
+      video.pause();
+      release?.();
+      release = null;
+    };
+  }, [playing, selected?.id, selected?.url]);
   const filterStyle = filter === "P&B" ? "grayscale(1)" : filter === "Quente" ? "sepia(.35) saturate(1.25)" : filter === "Frio" ? "hue-rotate(12deg) saturate(.85)" : filter === "Contraste" ? "contrast(1.3) saturate(1.1)" : "none";
   function importMedia(files: FileList | null) {
     if (!files?.length) return;
@@ -744,7 +810,7 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
       <section className="cs-real-preview-panel"><div className={"cs-real-preview "+(format==="REELS"?"vertical":"post")}>
         {selected ? (selectedIsVideo ? <video ref={videoRef} key={selected.id} src={selected.url} playsInline style={{filter:filterStyle}} onLoadedMetadata={event=>{const video=event.currentTarget;const end=selected.end||video.duration;setDuration(end-selected.start);updateClip(selected.id,{end});video.currentTime=selected.start;video.volume=volume;video.playbackRate=speed;}} onTimeUpdate={event=>{const video=event.currentTarget;setPlayhead(video.currentTime);if(selected.end&&video.currentTime>=selected.end){video.pause();setPlaying(false);}}}/> : <img src={selected.url} alt={selected.file.name} style={{filter:filterStyle}}/>) : <div className="cs-empty-preview"><span>＋</span><b>Sua prévia aparecerá aqui</b><small>Adicione fotos ou vídeos para começar</small></div>}
         {overlayText&&selected&&<span className="cs-preview-overlay">{overlayText}</span>}</div>
-      <div className="cs-real-playbar"><span>{selected?selected.file.name:"Nenhuma mídia selecionada"}</span>{selectedIsVideo&&<><input aria-label="Posição do vídeo" type="range" min={selected?.start??0} max={selected?.end||duration||1} step=".05" value={Math.min(playhead,selected?.end||duration||1)} onChange={event=>{const value=Number(event.target.value);setPlayhead(value);if(videoRef.current)videoRef.current.currentTime=value;}}/><button onClick={async()=>{if(!videoRef.current)return;if(playing){videoRef.current.pause();setPlaying(false);}else{try{await videoRef.current.play();setPlaying(true);}catch{setNotice("Não foi possível reproduzir este vídeo.");}}}}>{playing?"Pausar":"Reproduzir"}</button></>}</div>
+      <div className="cs-real-playbar"><span>{selected?selected.file.name:"Nenhuma mídia selecionada"}</span>{selectedIsVideo&&<><input aria-label="Posição do vídeo" type="range" min={selected?.start??0} max={selected?.end||duration||1} step=".05" value={Math.min(playhead,selected?.end||duration||1)} onChange={event=>{const value=Number(event.target.value);setPlayhead(value);if(videoRef.current)videoRef.current.currentTime=value;}}/><button onClick={()=>{if(!videoRef.current)return;setPlaying(value=>!value);}}>{playing?"Pausar":"Reproduzir"}</button></>}</div>
       <div className="cs-real-timeline-head"><b>Linha do tempo</b><small>{clips.length} clipe(s)</small></div><div className="cs-real-timeline">{clips.map((clip,index)=><button key={clip.id} className={clip.id===selected?.id?"selected":""} onClick={()=>{setSelectedId(clip.id);setPlayhead(clip.start);setPlaying(false);}}><b>{index+1}. {clip.file.name}</b><small>{clip.file.type.startsWith("video/")?"Vídeo":"Imagem"}{clip.end>clip.start?" · "+(clip.end-clip.start).toFixed(1)+"s":""}</small></button>)}</div></section>
       <section className="cs-real-tools-panel"><label className="cs-media-picker">＋ Importar fotos e vídeos<input type="file" accept="image/*,video/*" multiple onChange={event=>importMedia(event.target.files)}/></label>
         <div className="cs-tool-group"><b>Clipe selecionado</b><div className="cs-tool-buttons"><button disabled={!selected} onClick={duplicateSelected}>Duplicar</button><button disabled={!selected||!selectedIsVideo} onClick={splitSelected}>Dividir no cursor</button><button disabled={!selected} onClick={()=>moveSelected(-1)}>Mover ←</button><button disabled={!selected} onClick={()=>moveSelected(1)}>Mover →</button><button disabled={!selected} className="danger" onClick={removeSelected}>Excluir</button></div></div>
