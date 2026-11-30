@@ -44,5 +44,6 @@ export function applyRuntimeProfile(profile: SDACRuntimeProfile): void {
 
 export function getCurrentRuntimeProfile(): SDACRuntimeProfile | null {
   if (typeof navigator === "undefined" || typeof window === "undefined") return null;
-  return createRuntimeProfile(navigator as NavigatorHints, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return createRuntimeProfile(navigator as NavigatorHints, reducedMotion);
 }
