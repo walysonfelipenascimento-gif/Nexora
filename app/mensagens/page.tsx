@@ -399,14 +399,14 @@ export default function MessagesPage() {
                           setNoteDraft(note);
                           setNoteOpen(true);
                         }} aria-label={note ? "Editar sua nota" : "Adicionar sua nota"}>
-                          <img src={entry.person.avatar} alt="Seu perfil"/>
+                          <img src={entry.person.avatar} alt="Seu perfil" decoding="async"/>
                           {!note && <span className="msg-own-plus"><Icon name="plus" size={13}/></span>}
                         </button>
                       ) : (
                         <button className="msg-orbit-avatar" onClick={() => {
                           if (!orbitSuppressClickRef.current) openChat(entry.chatId);
                         }} aria-label={"Abrir conversa com " + entry.person.name}>
-                          <img src={entry.person.avatar} alt={entry.person.name}/>
+                          <img src={entry.person.avatar} alt={entry.person.name} decoding="async"/>
                         </button>
                       )}
                       <span className="msg-orbit-label">{entry.own ? "Você" : entry.person.name.split(" ")[0]}</span>
@@ -424,7 +424,7 @@ export default function MessagesPage() {
             <div className="msg-list">
               {filtered.map((chat) => (
                 <button className={"msg-row " + (chat.id === "nexi" ? "msg-row-nexi" : "")} key={chat.id} onClick={() => openChat(chat.id)}>
-                  <span className={"msg-avatar " + (chat.id === "nexi" ? "msg-nexi-avatar" : "")}>{chat.id === "nexi" ? <span>N</span> : <img src={chat.avatar} alt=""/>}{chat.online && <i/>}</span>
+                  <span className={"msg-avatar " + (chat.id === "nexi" ? "msg-nexi-avatar" : "")}>{chat.id === "nexi" ? <span>N</span> : <img src={chat.avatar} alt="" decoding="async"/>}{chat.online && <i/>}</span>
                   <span className="msg-row-copy"><strong>{chat.name}</strong><small>{chat.preview}</small></span>
                   <span className="msg-row-meta"><small>{chat.time}</small>{chat.unread > 0 && <i>{chat.unread}</i>}</span>
                 </button>
@@ -442,7 +442,7 @@ export default function MessagesPage() {
         {view === "chat" && active && (
           <section className="msg-chat">
             <div className={"msg-chat-profile " + (active.id === "nexi" ? "msg-chat-profile-nexi" : "")}>
-              <span className={"msg-avatar msg-chat-avatar " + (active.id === "nexi" ? "msg-nexi-avatar" : "")}>{active.id === "nexi" ? <span>N</span> : <img src={active.avatar} alt=""/>}{active.online && <i/>}</span>
+              <span className={"msg-avatar msg-chat-avatar " + (active.id === "nexi" ? "msg-nexi-avatar" : "")}>{active.id === "nexi" ? <span>N</span> : <img src={active.avatar} alt="" decoding="async"/>}{active.online && <i/>}</span>
               <span className="msg-contact-name"><strong>{active.name}</strong><small>{active.id === "nexi" ? nexiAvailability : active.online ? "Online" : "Active recently"}</small></span>
               {active.id !== "nexi" && <>
                 <button className="msg-call-btn" onClick={() => startCall("video")} aria-label="Videochamada"><Icon name="video"/></button>
@@ -452,14 +452,14 @@ export default function MessagesPage() {
             <div className="msg-chat-history" ref={chatHistoryRef}>
               {active.messages.map((message) => (
                 <div className={"msg-bubble-row " + (message.from === "me" ? "mine" : "theirs")} key={message.id}>
-                  {message.from === "them" && (active.id === "nexi" ? <span className="msg-bubble-avatar msg-nexi-bubble-avatar">N</span> : <img className="msg-bubble-avatar" src={active.avatar} alt=""/>)}
+                  {message.from === "them" && (active.id === "nexi" ? <span className="msg-bubble-avatar msg-nexi-bubble-avatar">N</span> : <img className="msg-bubble-avatar" src={active.avatar} alt="" decoding="async"/>)}
                   <div className={"msg-bubble " + (message.type === "image" ? "image-bubble" : "")}>
                     {message.type === "text" && <span>{message.text}</span>}
                     {message.type === "image" && (message.image === "art" ? <div className="msg-art-image"/> : <img className="msg-sent-image" src={message.image} alt="Imagem enviada" loading="lazy" decoding="async"/>)}
                     {message.type === "audio" && <div className="msg-audio"><span className="msg-wave">{Array.from({ length: 25 }, (_, index) => <i key={index} style={{ height: (7 + ((index * 13) % 19)) + "px" }}/>)}</span><small>{message.duration || "0:24"}</small><button aria-label="Reproduzir áudio">▶</button></div>}
                     <small className="msg-time">{message.time}{message.from === "me" ? "  ✓✓" : ""}</small>
                   </div>
-                  {message.from === "me" && <img className="msg-bubble-avatar" src={people[4].avatar} alt=""/>}
+                  {message.from === "me" && <img className="msg-bubble-avatar" src={people[4].avatar} alt="" decoding="async"/>}
                 </div>
               ))}
             </div>
@@ -479,7 +479,7 @@ export default function MessagesPage() {
           <section className="msg-call-screen">
             <button className="msg-call-back" onClick={() => setView("chat")} aria-label="Voltar à conversa"><Icon name="back"/></button><div className="msg-call-time"><span/> 12:47</div>
             <div className="msg-call-grid">
-              {people.concat(people.slice(0, 4)).map((person, index) => <button className="msg-call-person" key={index}><img src={person.avatar} alt=""/><span>{["Oliver","Evelyn","Amelia","Sophie","Emma","NoahB","Isabella","Elijah","Lucas","Ava","Harry","Olivia"][index]}</span><i className={index % 3 === 0 ? "speaking" : ""}/></button>)}
+              {people.concat(people.slice(0, 4)).map((person, index) => <button className="msg-call-person" key={index}><img src={person.avatar} alt="" decoding="async"/><span>{["Oliver","Evelyn","Amelia","Sophie","Emma","NoahB","Isabella","Elijah","Lucas","Ava","Harry","Olivia"][index]}</span><i className={index % 3 === 0 ? "speaking" : ""}/></button>)}
             </div>
             <div className="msg-reactions">{["😮","😍","🙌","👏","💛"].map((emoji) => <button key={emoji} onClick={() => setCallNotice(true)}>{emoji}</button>)}<button onClick={() => setCallNotice(true)}>•••</button></div>
             <div className="msg-call-controls">
@@ -530,7 +530,7 @@ export default function MessagesPage() {
           </div>
         </section>
       </div>}
-      {newOpen && <div className="msg-modal-backdrop"><section className="msg-modal msg-new-modal"><button className="msg-modal-close" onClick={() => setNewOpen(false)}><Icon name="close"/></button><h2>New message</h2>{people.slice(0, 5).map((person, index) => <button className="msg-new-person" key={person.name} onClick={() => { const target = ["jenny","guy","kristin","arlene","daniel"][index]; setNewOpen(false); openChat(target); }}><img src={person.avatar} alt=""/><span>{person.name}</span><Icon name="back"/></button>)}</section></div>}
+      {newOpen && <div className="msg-modal-backdrop"><section className="msg-modal msg-new-modal"><button className="msg-modal-close" onClick={() => setNewOpen(false)}><Icon name="close"/></button><h2>New message</h2>{people.slice(0, 5).map((person, index) => <button className="msg-new-person" key={person.name} onClick={() => { const target = ["jenny","guy","kristin","arlene","daniel"][index]; setNewOpen(false); openChat(target); }}><img src={person.avatar} alt="" decoding="async"/><span>{person.name}</span><Icon name="back"/></button>)}</section></div>}
     </main>
     <MessagesStyles />
     </>
