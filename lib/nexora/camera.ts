@@ -1,3 +1,5 @@
+import { getCurrentRuntimeProfile } from "../sdac/runtime";
+
 export type NexoraCameraFacingMode = "user" | "environment";
 
 type NexoraCameraOptions = {
@@ -6,9 +8,9 @@ type NexoraCameraOptions = {
 };
 
 /**
- * Shared camera profile for every in-app Nexora capture surface.
- * Ideal constraints ask the browser for the best camera mode available;
- * they do not force unsupported resolutions on older devices.
+ * Shared adaptive camera profile for every in-app Nexora capture surface.
+ * A sensible 1080p/30fps ceiling preserves detail without asking every phone
+ * to process 4K/60fps. Lower-capacity devices use a 720p profile.
  */
 export async function getNexoraCameraStream({
   facingMode = "environment",
@@ -18,13 +20,24 @@ export async function getNexoraCameraStream({
     throw new Error("Este navegador não oferece acesso direto à câmera.");
   }
 
+  const profile = getCurrentRuntimeProfile();
+  const efficientDevice = profile?.deviceTier === "efficient";
+  const video = efficientDevice
+    ? {
+        facingMode: { ideal: facingMode },
+        width: { ideal: 1280, max: 1280 },
+        height: { ideal: 720, max: 720 },
+        frameRate: { ideal: 30, max: 30 },
+      }
+    : {
+        facingMode: { ideal: facingMode },
+        width: { ideal: 1920, max: 1920 },
+        height: { ideal: 1080, max: 1080 },
+        frameRate: { ideal: 30, max: 30 },
+      };
+
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode: { ideal: facingMode },
-      width: { ideal: 3840 },
-      height: { ideal: 2160 },
-      frameRate: { ideal: 60 },
-    },
+    video,
     audio: audio
       ? {
           echoCancellation: true,
@@ -36,7 +49,6 @@ export async function getNexoraCameraStream({
 
   const track = stream.getVideoTracks()[0];
   if (track) {
-    // Keep continuous autofocus/exposure when the device exposes those modes.
     try {
       const capabilities = track.getCapabilities() as MediaTrackCapabilities & {
         focusMode?: string[];
@@ -55,7 +67,7 @@ export async function getNexoraCameraStream({
       }
       if (advanced.length) await track.applyConstraints({ advanced });
     } catch {
-      // Unsupported optional camera controls must never prevent camera access.
+      // Optional camera controls must never prevent capture.
     }
   }
 
@@ -70,12 +82,12 @@ export function getNexoraRecorderOptions(
   const track = stream.getVideoTracks()[0];
   const settings = track?.getSettings();
   const pixels = (settings?.width ?? 1920) * (settings?.height ?? 1080);
-  const videoBitsPerSecond = pixels >= 7_000_000 ? 32_000_000 : pixels >= 2_000_000 ? 16_000_000 : 8_000_000;
+  const videoBitsPerSecond = pixels >= 2_000_000 ? 12_000_000 : pixels >= 900_000 ? 7_000_000 : 4_000_000;
 
   return {
     ...(mimeType ? { mimeType } : {}),
     videoBitsPerSecond,
-    audioBitsPerSecond: 192_000,
+    audioBitsPerSecond: 128_000,
   };
 }
 
