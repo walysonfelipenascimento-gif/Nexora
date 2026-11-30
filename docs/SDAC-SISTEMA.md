@@ -37,3 +37,14 @@ No caso de dispositivos capazes, 4K é solicitado sem ultrapassar 30fps para equ
 
 
 - **Imagens do Feed:** a primeira publicação recebe prioridade de carregamento; as demais usam carregamento sob demanda e decodificação assíncrona.
+
+
+## Expansão operacional — etapa 2
+
+- **Nexora Loja:** cartões do catálogo e produtos de vitrines públicas usam carregamento sob demanda e decodificação assíncrona; a imagem de destaque e a imagem do produto aberto recebem prioridade.
+- **Perfis:** imagens das galerias, publicações e republicações usam carregamento sob demanda e decodificação assíncrona. A reprodução do Reel aberto no perfil utiliza o agendador global e libera o slot ao pausar, fechar, trocar de Reel ou abrir comentários.
+- **Mensagens:** anexos de imagem são carregados sob demanda; avatares e imagens de conversa usam decodificação assíncrona.
+- **Notificações:** avatares usam carregamento sob demanda e decodificação assíncrona.
+- **Vitrines públicas:** o logotipo é decodificado em segundo plano e as imagens dos produtos são carregadas sob demanda.
+
+O sistema mantém o mesmo limite global de reprodução, sem impor uma alteração de dados ou de fluxo de autenticação.
