@@ -62,6 +62,8 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
   const audioInputRef = useRef<HTMLInputElement>(null);
   const cameraVideoRef = useRef<HTMLVideoElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
+  const storyPreviewControllerRef = useRef<AbortController | null>(null);
+  const storyPreviewReleaseRef = useRef<(() => void) | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordHoldTimerRef = useRef<number | null>(null);
   const loopCaptureTimerRef = useRef<number | null>(null);
@@ -77,6 +79,36 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     cameraStreamRef.current = null;
     if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
     setCameraActive(false);
+  }
+  function stopStoryPreviewPlayback() {
+    storyPreviewControllerRef.current?.abort();
+    storyPreviewControllerRef.current = null;
+    storyPreviewReleaseRef.current?.();
+    storyPreviewReleaseRef.current = null;
+  }
+  function requestStoryPreviewPlayback(video: HTMLVideoElement) {
+    if (storyPreviewReleaseRef.current) return;
+    if (storyPreviewControllerRef.current) { video.pause(); return; }
+    const controller = new AbortController();
+    storyPreviewControllerRef.current = controller;
+    video.pause();
+    void acquireMediaSlot(controller.signal).then(slot => {
+      if (storyPreviewControllerRef.current === controller) storyPreviewControllerRef.current = null;
+      if (!slot) return;
+      if (controller.signal.aborted || !video.isConnected || !mountedRef.current) {
+        slot();
+        return;
+      }
+      storyPreviewReleaseRef.current = slot;
+      void video.play().catch(() => {
+        storyPreviewReleaseRef.current?.();
+        storyPreviewReleaseRef.current = null;
+      });
+    });
+  }
+  function handleStoryPreviewPause() {
+    if (storyPreviewControllerRef.current && !storyPreviewReleaseRef.current) return;
+    stopStoryPreviewPlayback();
   }
   function setLocalMedia(file: File) {
     if (mediaUrlRef.current) URL.revokeObjectURL(mediaUrlRef.current);
@@ -598,6 +630,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      stopStoryPreviewPlayback();
       if (recordHoldTimerRef.current !== null) window.clearTimeout(recordHoldTimerRef.current);
       if (loopCaptureTimerRef.current !== null) window.clearTimeout(loopCaptureTimerRef.current);
       cameraStreamRef.current?.getTracks().forEach(track => track.stop());
@@ -660,7 +693,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
             </div>
           </div>
           <div className="cs-story-edit-canvas">
-            {mediaUrl ? (mediaType.startsWith("video/") ? <video className="cs-story-edit-media" src={mediaUrl} controls playsInline style={{ filter }} /> : <img className="cs-story-edit-media" src={mediaUrl} alt="Prévia do Story" style={{ filter }} />) : null}
+            {mediaUrl ? (mediaType.startsWith("video/") ? <video className="cs-story-edit-media" src={mediaUrl} controls playsInline preload="none" onPlay={event => requestStoryPreviewPlayback(event.currentTarget)} onPause={handleStoryPreviewPause} onEnded={stopStoryPreviewPlayback} style={{ filter }} /> : <img className="cs-story-edit-media" src={mediaUrl} alt="Prévia do Story" style={{ filter }} />) : null}
             {caption && <span className="cs-story-caption-overlay">{caption}</span>}
             {sticker && <span className="cs-story-sticker-overlay">{sticker}</span>}
           </div>
