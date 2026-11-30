@@ -618,6 +618,9 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     cameraVideoRef.current.srcObject = cameraStreamRef.current;
     cameraVideoRef.current.play().catch(() => setCameraError("A câmera foi ativada, mas a prévia não iniciou. Tente novamente."));
   }, [cameraActive]);
+  useEffect(() => {
+    if (stage !== "preview" || !mediaType.startsWith("video/")) stopStoryPreviewPlayback();
+  }, [stage, mediaType, mediaUrl]);
 
   useEffect(() => {
     if (!audioFile) { setAudioUrl(""); return; }
