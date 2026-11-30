@@ -1,0 +1,25 @@
+/* SDAC — shared adaptive performance foundation. */
+:root {
+  --sdac-motion-fast: 140ms;
+  --sdac-motion-standard: 200ms;
+  --sdac-motion-emphasis: 260ms;
+  --sdac-easing: cubic-bezier(.2, .75, .25, 1);
+}
+html[data-sdac-device="efficient"] {
+  --sdac-motion-fast: 110ms;
+  --sdac-motion-standard: 150ms;
+  --sdac-motion-emphasis: 190ms;
+}
+html[data-sdac-motion="reduced"] *,
+html[data-sdac-motion="reduced"] *::before,
+html[data-sdac-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+@media (hover: none) and (pointer: coarse) { :root { --sdac-motion-fast: 120ms; } }
+.sdac-motion { transition-timing-function: var(--sdac-easing); transition-duration: var(--sdac-motion-standard); }
+.sdac-lazy-content { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+html[data-sdac-main-thread="busy"] .sdac-decorative-motion { animation-play-state: paused; }
