@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import "./creator-studio.css";
 import { isIndexedProfileMedia, resolveProfileMedia, saveProfileMedia } from "../../lib/profileMedia";
 import { captureNexoraPhoto, getNexoraCameraStream, getNexoraRecorderOptions } from "../../lib/nexora/camera";
+import { acquireMediaSlot } from "../../lib/sdac/media-scheduler";
 
 type StudioSection = "story" | "post" | "reels" | "insights" | "calendar" | "comments";
 type Metric = { label: string; value: string; change: string };
@@ -721,6 +722,35 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
     objectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     objectUrlsRef.current.clear();
   }, []);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!playing || !selected || !selected.file.type.startsWith("video/") || !video) {
+      video?.pause();
+      return;
+    }
+    const controller = new AbortController();
+    let release: (() => void) | null = null;
+    void acquireMediaSlot(controller.signal).then(slot => {
+      if (!slot) return;
+      if (controller.signal.aborted || videoRef.current !== video || !video.isConnected) {
+        slot();
+        return;
+      }
+      release = slot;
+      void video.play().catch(() => {
+        release?.();
+        release = null;
+        setPlaying(false);
+        setNotice("Não foi possível reproduzir este vídeo.");
+      });
+    });
+    return () => {
+      controller.abort();
+      video.pause();
+      release?.();
+      release = null;
+    };
+  }, [playing, selected?.id, selected?.url]);
   const selected = clips.find(clip => clip.id === selectedId) ?? clips[0];
   const filterStyle = filter === "P&B" ? "grayscale(1)" : filter === "Quente" ? "sepia(.35) saturate(1.25)" : filter === "Frio" ? "hue-rotate(12deg) saturate(.85)" : filter === "Contraste" ? "contrast(1.3) saturate(1.1)" : "none";
   function importMedia(files: FileList | null) {
@@ -744,7 +774,7 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
       <section className="cs-real-preview-panel"><div className={"cs-real-preview "+(format==="REELS"?"vertical":"post")}>
         {selected ? (selectedIsVideo ? <video ref={videoRef} key={selected.id} src={selected.url} playsInline style={{filter:filterStyle}} onLoadedMetadata={event=>{const video=event.currentTarget;const end=selected.end||video.duration;setDuration(end-selected.start);updateClip(selected.id,{end});video.currentTime=selected.start;video.volume=volume;video.playbackRate=speed;}} onTimeUpdate={event=>{const video=event.currentTarget;setPlayhead(video.currentTime);if(selected.end&&video.currentTime>=selected.end){video.pause();setPlaying(false);}}}/> : <img src={selected.url} alt={selected.file.name} style={{filter:filterStyle}}/>) : <div className="cs-empty-preview"><span>＋</span><b>Sua prévia aparecerá aqui</b><small>Adicione fotos ou vídeos para começar</small></div>}
         {overlayText&&selected&&<span className="cs-preview-overlay">{overlayText}</span>}</div>
-      <div className="cs-real-playbar"><span>{selected?selected.file.name:"Nenhuma mídia selecionada"}</span>{selectedIsVideo&&<><input aria-label="Posição do vídeo" type="range" min={selected?.start??0} max={selected?.end||duration||1} step=".05" value={Math.min(playhead,selected?.end||duration||1)} onChange={event=>{const value=Number(event.target.value);setPlayhead(value);if(videoRef.current)videoRef.current.currentTime=value;}}/><button onClick={async()=>{if(!videoRef.current)return;if(playing){videoRef.current.pause();setPlaying(false);}else{try{await videoRef.current.play();setPlaying(true);}catch{setNotice("Não foi possível reproduzir este vídeo.");}}}}>{playing?"Pausar":"Reproduzir"}</button></>}</div>
+      <div className="cs-real-playbar"><span>{selected?selected.file.name:"Nenhuma mídia selecionada"}</span>{selectedIsVideo&&<><input aria-label="Posição do vídeo" type="range" min={selected?.start??0} max={selected?.end||duration||1} step=".05" value={Math.min(playhead,selected?.end||duration||1)} onChange={event=>{const value=Number(event.target.value);setPlayhead(value);if(videoRef.current)videoRef.current.currentTime=value;}}/><button onClick={()=>{if(!videoRef.current)return;setPlaying(value=>!value);}}>{playing?"Pausar":"Reproduzir"}</button></>}</div>
       <div className="cs-real-timeline-head"><b>Linha do tempo</b><small>{clips.length} clipe(s)</small></div><div className="cs-real-timeline">{clips.map((clip,index)=><button key={clip.id} className={clip.id===selected?.id?"selected":""} onClick={()=>{setSelectedId(clip.id);setPlayhead(clip.start);setPlaying(false);}}><b>{index+1}. {clip.file.name}</b><small>{clip.file.type.startsWith("video/")?"Vídeo":"Imagem"}{clip.end>clip.start?" · "+(clip.end-clip.start).toFixed(1)+"s":""}</small></button>)}</div></section>
       <section className="cs-real-tools-panel"><label className="cs-media-picker">＋ Importar fotos e vídeos<input type="file" accept="image/*,video/*" multiple onChange={event=>importMedia(event.target.files)}/></label>
         <div className="cs-tool-group"><b>Clipe selecionado</b><div className="cs-tool-buttons"><button disabled={!selected} onClick={duplicateSelected}>Duplicar</button><button disabled={!selected||!selectedIsVideo} onClick={splitSelected}>Dividir no cursor</button><button disabled={!selected} onClick={()=>moveSelected(-1)}>Mover ←</button><button disabled={!selected} onClick={()=>moveSelected(1)}>Mover →</button><button disabled={!selected} className="danger" onClick={removeSelected}>Excluir</button></div></div>
