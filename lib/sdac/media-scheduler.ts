@@ -28,7 +28,7 @@ function createRelease(): () => void {
 }
 
 function grant(request: WaitingRequest): void {
-  request.signal?.removeEventListener("abort", request.abort!);
+  if (request.abort) request.signal?.removeEventListener("abort", request.abort);
   if (request.signal?.aborted) {
     request.resolve(null);
     return;
