@@ -25,3 +25,12 @@ Os sinais são processados localmente. Esta versão não envia telemetria, conte
 
 ## Evolução
 Cada módulo será integrado gradualmente e validado de forma isolada. Regressões funcionais bloqueiam a integração. Mudanças devem ser documentadas e reversíveis.
+
+## Integrações operacionais da etapa 1
+
+- **Feed:** vídeos só solicitam reprodução quando pelo menos 55% do elemento está visível. Ao sair da área de leitura, o pedido em fila é cancelado, o vídeo pausa e o slot é liberado.
+- **Reels:** o vídeo em foco usa o mesmo agendador global; o pré-carregamento automático foi removido e a reprodução respeita pausa, troca de Reel e abertura de painéis.
+- **Editor de POST/Reels:** a prévia de vídeo compartilha o limite global de reprodução e libera recursos ao pausar ou trocar o clipe.
+- **Câmera:** captura usa perfil adaptativo por capacidade local. Dispositivos de menor capacidade solicitam até 720p/30fps; os demais até 1080p/30fps. A taxa de bits da gravação é calculada com base na resolução efetivamente negociada.
+
+Esses limites são valores de solicitação ao navegador, não garantia de resolução final. O dispositivo e a câmera continuam determinando os formatos realmente disponíveis.
