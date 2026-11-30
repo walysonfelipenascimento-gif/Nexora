@@ -936,10 +936,11 @@ export default function Home() {
     const video = storyVideoRef.current;
     if (!video || !activeStory || activeStory.mediaType !== "video") return;
 
-    const controller = new AbortController();
+    let controller: AbortController | null = null;
     let release: (() => void) | null = null;
     const stop = () => {
-      controller.abort();
+      controller?.abort();
+      controller = null;
       video.pause();
       release?.();
       release = null;
@@ -949,11 +950,17 @@ export default function Home() {
         stop();
         return;
       }
-      if (release || controller.signal.aborted) return;
-      void acquireMediaSlot(controller.signal).then((releaseSlot) => {
-        if (!releaseSlot) return;
-        if (controller.signal.aborted || !video.isConnected || document.visibilityState === "hidden") {
+      if (release || controller) return;
+      const requestController = new AbortController();
+      controller = requestController;
+      void acquireMediaSlot(requestController.signal).then((releaseSlot) => {
+        if (!releaseSlot) {
+          if (controller === requestController) controller = null;
+          return;
+        }
+        if (requestController.signal.aborted || controller !== requestController || !video.isConnected || document.visibilityState === "hidden") {
           releaseSlot();
+          if (controller === requestController) controller = null;
           return;
         }
         release = releaseSlot;
