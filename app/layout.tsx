@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./app/globals.css";
 import "./nexora-brand.css";
+import "./sdac.css";
 import BrandIntro from "./components/BrandIntro";
+import SDACRuntime from "./components/SDACRuntime";
 
 export const metadata: Metadata = {
   title: "Nexora — Conectando pessoas, marcas e oportunidades",
@@ -16,6 +18,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body>
+        <SDACRuntime />
         <BrandIntro />
         {children}
       </body>
