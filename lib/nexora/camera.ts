@@ -22,6 +22,7 @@ export async function getNexoraCameraStream({
 
   const profile = getCurrentRuntimeProfile();
   const efficientDevice = profile?.deviceTier === "efficient";
+  const capableDevice = profile?.deviceTier === "capable";
   const video = efficientDevice
     ? {
         facingMode: { ideal: facingMode },
@@ -29,12 +30,19 @@ export async function getNexoraCameraStream({
         height: { ideal: 720, max: 720 },
         frameRate: { ideal: 30, max: 30 },
       }
-    : {
-        facingMode: { ideal: facingMode },
-        width: { ideal: 1920, max: 1920 },
-        height: { ideal: 1080, max: 1080 },
-        frameRate: { ideal: 30, max: 30 },
-      };
+    : capableDevice
+      ? {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 3840, max: 3840 },
+          height: { ideal: 2160, max: 2160 },
+          frameRate: { ideal: 30, max: 30 },
+        }
+      : {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1920, max: 1920 },
+          height: { ideal: 1080, max: 1080 },
+          frameRate: { ideal: 30, max: 30 },
+        };
 
   const stream = await navigator.mediaDevices.getUserMedia({
     video,
@@ -82,7 +90,7 @@ export function getNexoraRecorderOptions(
   const track = stream.getVideoTracks()[0];
   const settings = track?.getSettings();
   const pixels = (settings?.width ?? 1920) * (settings?.height ?? 1080);
-  const videoBitsPerSecond = pixels >= 2_000_000 ? 12_000_000 : pixels >= 900_000 ? 7_000_000 : 4_000_000;
+  const videoBitsPerSecond = pixels >= 7_000_000 ? 28_000_000 : pixels >= 2_000_000 ? 12_000_000 : pixels >= 900_000 ? 7_000_000 : 4_000_000;
 
   return {
     ...(mimeType ? { mimeType } : {}),
