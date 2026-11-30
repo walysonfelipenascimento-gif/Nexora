@@ -246,3 +246,26 @@
   .cs-app-story .cs-story-device-share .cs-story-edit-top{position:relative;inset:auto;height:48px;flex:0 0 48px}
   .cs-app-story .cs-story-device-share .cs-story-home-indicator{display:none}
 }
+
+
+/* Camera quality selector: clear active state and negotiated resolution */
+.cs-story-camera-settings small{display:block;color:#aebbd4;font-size:9px;line-height:1.45;padding:2px 1px 5px}
+.cs-story-camera-settings button[aria-pressed="true"]{border-color:#8d7bff;background:linear-gradient(100deg,#37c8ef22,#9b70ff35);color:#fff;box-shadow:inset 0 0 0 1px #8d7bff35}
+.cs-story-camera-settings button:focus-visible,.cs-story-camera-top button:focus-visible,.cs-story-capture-controls button:focus-visible{outline:2px solid #75eaff;outline-offset:3px}
+
+
+/* Camera controls: tactile states, legible overlays and clear tool sheets */
+.cs-story-camera-top>div button.is-active,.cs-story-vertical-tools button.is-active{color:#b9a4ff;background:#9c7bff24;box-shadow:0 0 0 1px #a58aff55}
+.cs-story-vertical-tools button{border:1px solid #ffffff16;border-radius:11px;background:#080a0f66;backdrop-filter:blur(12px);transition:transform .18s ease,background .18s ease,color .18s ease}
+.cs-story-vertical-tools button:active,.cs-story-gallery:active,.cs-story-effects:active{transform:scale(.93)}
+.cs-story-effects-panel{position:absolute;z-index:7;left:12px;right:12px;bottom:12px;padding:13px;border:1px solid #ffffff2b;border-radius:17px;background:#10131df2;backdrop-filter:blur(22px);box-shadow:0 15px 45px #000b}
+.cs-story-effects-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cs-story-effects-panel b{font-size:12px;color:#fff}
+.cs-story-effects-panel>div:first-child button{width:28px;height:28px;border:0;border-radius:50%;background:#ffffff18;color:#fff;font-size:19px}
+.cs-story-effects-panel .cs-story-effect-picker{display:flex;gap:7px;overflow-x:auto}
+.cs-story-effects-panel .cs-story-effect-picker button{flex:1;min-width:0}
+.cs-story-countdown{position:absolute;z-index:5;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(90px,28vw,160px);font-weight:800;text-shadow:0 4px 35px #000b;pointer-events:none;animation:cs-camera-countdown .85s ease both}
+@keyframes cs-camera-countdown{0%{opacity:0;transform:scale(1.35)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+.cs-story-gallery,.cs-story-effects,.cs-story-shutter,.cs-story-camera-top button,.cs-story-mode-picker button{transition:transform .18s ease,background .18s ease,border-color .18s ease,opacity .18s ease}
+.cs-story-camera-settings{max-height:min(70%,520px);overflow:auto}
+.cs-story-camera-settings button:active{transform:scale(.985)}

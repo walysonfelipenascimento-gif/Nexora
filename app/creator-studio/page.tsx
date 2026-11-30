@@ -51,6 +51,12 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
   const [cameraError, setCameraError] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+  const [cameraQuality, setCameraQuality] = useState<"maximum" | "1080p" | "720p">("maximum");
+  const [cameraResolution, setCameraResolution] = useState("Preparando câmera");
+  const [nightMode, setNightMode] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const [countdown, setCountdown] = useState(0);
+  const [effectsOpen, setEffectsOpen] = useState(false);
   const [torchEnabled, setTorchEnabled] = useState(false);
   const [cameraSettingsOpen, setCameraSettingsOpen] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
@@ -121,7 +127,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     setStage("preview");
     setEditorTool(null);
   }
-  async function startCamera(requestedFacing: "environment" | "user" = facingMode) {
+  async function startCamera(requestedFacing: "environment" | "user" = facingMode, requestedQuality: "maximum" | "1080p" | "720p" = cameraQuality) {
     setCameraError("");
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError("Este navegador ou contexto não oferece acesso à câmera. Use a galeria para importar uma mídia.");
@@ -131,9 +137,9 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     try {
       let stream: MediaStream;
       try {
-        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: true });
+        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: true, quality: requestedQuality });
       } catch {
-        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: false });
+        stream = await getNexoraCameraStream({ facingMode: requestedFacing, audio: false, quality: requestedQuality });
         setCameraError("Microfone indisponível: a câmera funcionará sem áudio.");
       }
       if (!mountedRef.current) {
@@ -141,12 +147,28 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
         return;
       }
       cameraStreamRef.current = stream;
+      const negotiated = stream.getVideoTracks()[0]?.getSettings();
+      setCameraResolution(negotiated?.width && negotiated?.height ? `${negotiated.width} × ${negotiated.height}` : "Resolução automática");
       setCameraActive(true);
     } catch (error) {
       if (!mountedRef.current) return;
       const name = error instanceof DOMException ? error.name : "";
       setCameraError(name === "NotAllowedError" ? "A permissão da câmera foi negada. Autorize o acesso nas configurações do navegador ou escolha uma mídia da galeria." : name === "NotFoundError" ? "Nenhuma câmera foi encontrada neste dispositivo." : "Não foi possível iniciar a câmera. Verifique as permissões e tente novamente.");
     }
+  }
+  async function toggleNightMode() {
+    const track = cameraStreamRef.current?.getVideoTracks()[0];
+    if (!track) { setCameraError("Ative a câmera antes de usar o modo noturno."); return; }
+    const capabilities = track.getCapabilities() as MediaTrackCapabilities & { exposureCompensation?: { min: number; max: number; step?: number } };
+    const range = capabilities.exposureCompensation;
+    if (range) {
+      const target = nightMode ? 0 : Math.min(range.max, Math.max(range.min, 1.5));
+      try { await track.applyConstraints({ advanced: [{ exposureCompensation: target } as MediaTrackConstraintSet] }); }
+      catch { setCameraError("O controle de exposição noturna não é aceito por esta câmera. O modo visual continuará disponível."); }
+    } else if (!nightMode) {
+      setCameraError("Esta câmera não expõe controle manual de exposição. O modo noturno aplicará apenas um ajuste de visualização.");
+    }
+    setNightMode(value => !value);
   }
   async function toggleTorch() {
     const track = cameraStreamRef.current?.getVideoTracks()[0];
@@ -273,7 +295,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     capturePhoto();
   }
 
-  async function capturePhoto() {
+  async function capturePhoto(openTextAfter = false) {
     const video = cameraVideoRef.current;
     const stream = cameraStreamRef.current;
     if (!video || !stream || !video.videoWidth || !video.videoHeight) {
@@ -282,11 +304,21 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
     }
     setBusy(true);
     try {
+      if (timerSeconds > 0) {
+        for (let remaining = timerSeconds; remaining > 0; remaining -= 1) {
+          setCountdown(remaining);
+          setCameraError(`Foto em ${remaining}...`);
+          await new Promise(resolve => window.setTimeout(resolve, 1000));
+        }
+      }
+      setCountdown(0);
       const blob = await captureNexoraPhoto(video, stream);
       setLocalMedia(new File([blob], "nexora-story.jpg", { type: blob.type || "image/jpeg" }));
+      if (openTextAfter) setEditorTool("text");
     } catch (error) {
       setCameraError(error instanceof Error ? error.message : "A captura não pôde ser concluída.");
     } finally {
+      setCountdown(0);
       setBusy(false);
     }
   }
@@ -651,23 +683,25 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
             <button type="button" aria-label="Fechar câmera" onClick={() => { stopCamera(); window.location.assign("/"); }}>×</button>
             <div>
               <button type="button" aria-label="Alternar flash" aria-pressed={torchEnabled} onClick={() => void toggleTorch()}>ϟ</button>
-              <button type="button" aria-label="Modo noturno" onClick={() => setEffect(effect === "Frio" ? "Original" : "Frio")}>☾</button>
+              <button type="button" className={nightMode ? "is-active" : ""} aria-label="Modo noturno" aria-pressed={nightMode} onClick={() => void toggleNightMode()}>☾</button>
               <button type="button" aria-label="Configurações da câmera" aria-expanded={cameraSettingsOpen} onClick={() => setCameraSettingsOpen(value => !value)}>⚙</button>
             </div>
           </div>
           <div className="cs-story-camera-view">
-            {cameraActive ? <video ref={cameraVideoRef} className="cs-story-live-media" autoPlay muted playsInline style={{ filter }} /> : (
+            {cameraActive ? <video ref={cameraVideoRef} className="cs-story-live-media" autoPlay muted playsInline style={{ filter: nightMode ? `${filter} brightness(1.16) contrast(1.08)` : filter }} /> : (
               <button type="button" className="cs-story-camera-start" onClick={() => void startCamera()}>
                 <span>◎</span><b>Ativar câmera</b><small>Permita o acesso para visualizar a câmera em tempo real</small>
               </button>
             )}
             {showGrid && <div className="cs-story-camera-grid" aria-hidden="true"><i/><i/><i/><i/></div>}
-            {cameraSettingsOpen && <div className="cs-story-camera-settings"><b>Configurações da câmera</b><button type="button" onClick={switchCamera}>Alternar câmera · {facingMode === "environment" ? "Traseira" : "Frontal"}</button><button type="button" onClick={() => setShowGrid(value => !value)}>{showGrid ? "Ocultar grade" : "Mostrar grade"}</button><button type="button" onClick={() => void toggleTorch()}>{torchEnabled ? "Desligar flash" : "Ligar flash"}</button></div>}
+            {countdown > 0 && <div className="cs-story-countdown" aria-live="assertive">{countdown}</div>}
+            {effectsOpen && <div className="cs-story-effects-panel" role="dialog" aria-label="Efeitos de câmera"><div><b>Efeitos</b><button type="button" onClick={() => setEffectsOpen(false)} aria-label="Fechar efeitos">×</button></div><div className="cs-story-effect-picker">{["Original","P&B","Quente","Frio","Contraste"].map(item => <button type="button" key={item} className={effect === item ? "active" : ""} onClick={() => { setEffect(item); setEffectsOpen(false); }}>{item}</button>)}</div></div>}
+            {cameraSettingsOpen && <div className="cs-story-camera-settings"><b>Configurações da câmera</b><small>Qualidade real negociada: {cameraResolution}</small><button type="button" onClick={switchCamera}>Alternar câmera · {facingMode === "environment" ? "Traseira" : "Frontal"}</button><button type="button" aria-pressed={cameraQuality === "maximum"} onClick={() => { setCameraQuality("maximum"); if (cameraActive) void startCamera(facingMode, "maximum"); }}>Máxima disponível</button><button type="button" aria-pressed={cameraQuality === "1080p"} onClick={() => { setCameraQuality("1080p"); if (cameraActive) void startCamera(facingMode, "1080p"); }}>Alta · 1080p</button><button type="button" aria-pressed={cameraQuality === "720p"} onClick={() => { setCameraQuality("720p"); if (cameraActive) void startCamera(facingMode, "720p"); }}>Econômica · 720p</button><button type="button" onClick={() => setShowGrid(value => !value)}>{showGrid ? "Ocultar grade" : "Mostrar grade"}</button><button type="button" onClick={() => void toggleTorch()}>{torchEnabled ? "Desligar flash" : "Ligar flash"}</button><button type="button" onClick={() => setTimerSeconds(value => value === 0 ? 3 : value === 3 ? 5 : 0)}>Temporizador · {timerSeconds === 0 ? "Desligado" : `${timerSeconds}s`}</button><button type="button" onClick={switchCamera}>Trocar câmera</button><button type="button" onClick={() => setCameraSettingsOpen(false)}>Concluir</button></div>}
             <div className="cs-story-vertical-tools">
-              <button type="button" aria-label="Texto após captura" onClick={() => setCameraError("Capture uma foto ou escolha uma mídia para abrir as ferramentas de texto.")}>Aa</button>
-              <button type="button" aria-label="Ativar modo Loop" aria-pressed={loopMode} onClick={() => { setLoopMode(value => !value); setCameraError(loopMode ? "Modo Loop desativado." : "Modo Loop ativado: grave um clipe curto para repetir a sequência."); }}>∞</button>
-              <button type="button" aria-label="Layout com múltiplas fotos" onClick={() => layoutInputRef.current?.click()}>▦</button>
-              <button type="button" aria-label="Abrir galeria" onClick={() => galleryInputRef.current?.click()}>⌄</button>
+              <button type="button" aria-label="Capturar e adicionar texto" onClick={() => cameraActive ? void capturePhoto(true) : setCameraError("Ative a câmera para capturar uma foto e adicionar texto.")}>Aa</button>
+              <button type="button" className={loopMode ? "is-active" : ""} aria-label="Ativar modo Loop" aria-pressed={loopMode} onClick={() => { setLoopMode(value => !value); setCameraError(loopMode ? "Modo Loop desativado." : "Modo Loop ativado: o próximo vídeo será capturado em um clipe curto e repetido na edição."); }}>∞</button>
+              <button type="button" className={showGrid ? "is-active" : ""} aria-label="Grade de enquadramento" aria-pressed={showGrid} onClick={() => setShowGrid(value => !value)}>▦</button>
+              <button type="button" aria-label="Layout com múltiplas fotos" onClick={() => layoutInputRef.current?.click()}>▧</button>
             </div>
             <div className="cs-story-camera-hint">{recording ? "GRAVANDO" : loopMode ? "MODO LOOP" : cameraActive ? "CÂMERA ATIVA" : "CÂMERA NEXORA"} · {effect.toUpperCase()}</div>
           </div>
@@ -675,7 +709,7 @@ function StoryStudio({ onOpenEditor }: { onOpenEditor: (format: "POST" | "REELS"
           <div className="cs-story-capture-controls">
             <button type="button" className="cs-story-gallery" onClick={() => galleryInputRef.current?.click()} aria-label="Abrir galeria"><span>▧</span></button>
             <button type="button" className={"cs-story-shutter" + (recording ? " is-recording" : "")} onClick={handleShutterClick} onPointerDown={beginRecordHold} onPointerUp={endRecordHold} onPointerLeave={endRecordHold} onPointerCancel={endRecordHold} disabled={busy} aria-label={!cameraActive ? "Ativar câmera" : recording ? "Parar gravação" : "Capturar foto"}><i /></button>
-            <button type="button" className="cs-story-effects" onClick={() => setEffect(effect === "Contraste" ? "Original" : "Contraste")} aria-label="Efeitos"><span>✧</span></button>
+            <button type="button" className={"cs-story-effects" + (effectsOpen ? " is-active" : "")} onClick={() => setEffectsOpen(value => !value)} aria-label="Abrir efeitos" aria-expanded={effectsOpen}><span>✧</span></button>
           </div>
           <div className="cs-story-mode-picker">
             {["POST", "STORY", "REEL", "LIVE"].map(item => <button type="button" key={item} className={mode === item ? "active" : ""} onClick={() => {

@@ -1,51 +1,39 @@
-import { getCurrentRuntimeProfile } from "../sdac/runtime";
-
 export type NexoraCameraFacingMode = "user" | "environment";
+export type NexoraCameraQuality = "maximum" | "1080p" | "720p";
 
 type NexoraCameraOptions = {
   facingMode?: NexoraCameraFacingMode;
   audio?: boolean;
+  quality?: NexoraCameraQuality;
 };
 
 /**
- * Shared adaptive camera profile for every in-app Nexora capture surface.
- * A sensible 1080p/30fps ceiling preserves detail without asking every phone
- * to process 4K/60fps. Lower-capacity devices use a 720p profile.
+ * Captures with the best browser-exposed camera stream available.
+ * "maximum" asks for 4K/30 as an ideal, not a hard maximum: devices that
+ * cannot provide it negotiate their highest supported stream instead.
  */
 export async function getNexoraCameraStream({
   facingMode = "environment",
   audio = false,
+  quality = "maximum",
 }: NexoraCameraOptions = {}): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error("Este navegador não oferece acesso direto à câmera.");
   }
 
-  const profile = getCurrentRuntimeProfile();
-  const efficientDevice = profile?.deviceTier === "efficient";
-  const capableDevice = profile?.deviceTier === "capable";
-  const video = efficientDevice
-    ? {
-        facingMode: { ideal: facingMode },
-        width: { ideal: 1280, max: 1280 },
-        height: { ideal: 720, max: 720 },
-        frameRate: { ideal: 30, max: 30 },
-      }
-    : capableDevice
-      ? {
-          facingMode: { ideal: facingMode },
-          width: { ideal: 3840, max: 3840 },
-          height: { ideal: 2160, max: 2160 },
-          frameRate: { ideal: 30, max: 30 },
-        }
-      : {
-          facingMode: { ideal: facingMode },
-          width: { ideal: 1920, max: 1920 },
-          height: { ideal: 1080, max: 1080 },
-          frameRate: { ideal: 30, max: 30 },
-        };
+  const dimensions = quality === "720p"
+    ? { width: 1280, height: 720 }
+    : quality === "1080p"
+      ? { width: 1920, height: 1080 }
+      : { width: 3840, height: 2160 };
 
   const stream = await navigator.mediaDevices.getUserMedia({
-    video,
+    video: {
+      facingMode: { ideal: facingMode },
+      width: { ideal: dimensions.width },
+      height: { ideal: dimensions.height },
+      frameRate: { ideal: 30 },
+    },
     audio: audio
       ? {
           echoCancellation: true,
@@ -75,7 +63,7 @@ export async function getNexoraCameraStream({
       }
       if (advanced.length) await track.applyConstraints({ advanced });
     } catch {
-      // Optional camera controls must never prevent capture.
+      // Optional controls must never prevent camera capture.
     }
   }
 
@@ -104,16 +92,35 @@ export async function captureNexoraPhoto(
   stream: MediaStream,
 ): Promise<Blob> {
   const track = stream.getVideoTracks()[0];
+  type PhotoCapabilities = {
+    imageWidth?: { max?: number };
+    imageHeight?: { max?: number };
+  };
+  type ImageCaptureLike = {
+    getPhotoCapabilities?: () => Promise<PhotoCapabilities>;
+    takePhoto: (settings?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>;
+  };
   const ImageCaptureConstructor = typeof window !== "undefined"
-    ? (window as Window & { ImageCapture?: new (track: MediaStreamTrack) => { takePhoto(): Promise<Blob> } }).ImageCapture
+    ? (window as Window & { ImageCapture?: new (track: MediaStreamTrack) => ImageCaptureLike }).ImageCapture
     : undefined;
 
   if (track && ImageCaptureConstructor) {
     try {
-      const photo = await new ImageCaptureConstructor(track).takePhoto();
+      const capture = new ImageCaptureConstructor(track);
+      let photo: Blob;
+      try {
+        const capabilities = await capture.getPhotoCapabilities?.();
+        const imageWidth = capabilities?.imageWidth?.max;
+        const imageHeight = capabilities?.imageHeight?.max;
+        photo = imageWidth && imageHeight
+          ? await capture.takePhoto({ imageWidth, imageHeight })
+          : await capture.takePhoto();
+      } catch {
+        photo = await capture.takePhoto();
+      }
       if (photo.size) return photo;
     } catch {
-      // Fall through to a full-resolution frame capture.
+      // Fall through to the largest frame exposed by the live camera stream.
     }
   }
 
