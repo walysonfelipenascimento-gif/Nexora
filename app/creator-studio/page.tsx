@@ -722,6 +722,7 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
     objectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     objectUrlsRef.current.clear();
   }, []);
+  const selected = clips.find(clip => clip.id === selectedId) ?? clips[0];
   useEffect(() => {
     const video = videoRef.current;
     if (!playing || !selected || !selected.file.type.startsWith("video/") || !video) {
@@ -751,7 +752,6 @@ function MediaEditor({ initialFormat = "REELS" }: { initialFormat?: "POST" | "RE
       release = null;
     };
   }, [playing, selected?.id, selected?.url]);
-  const selected = clips.find(clip => clip.id === selectedId) ?? clips[0];
   const filterStyle = filter === "P&B" ? "grayscale(1)" : filter === "Quente" ? "sepia(.35) saturate(1.25)" : filter === "Frio" ? "hue-rotate(12deg) saturate(.85)" : filter === "Contraste" ? "contrast(1.3) saturate(1.1)" : "none";
   function importMedia(files: FileList | null) {
     if (!files?.length) return;
