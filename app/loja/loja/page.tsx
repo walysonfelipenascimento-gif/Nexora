@@ -88,7 +88,7 @@ export default function PublicStorePreviewPage() {
           <>
             <section className="public-store-card" style={{ marginTop: 18, padding: 22, background: "linear-gradient(125deg,#12304a,#17152d 68%,#32163c)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 15, flexWrap: "wrap" }}>
-                {data?.storeLogo ? <img src={data.storeLogo} alt={"Logo de " + storeName} style={{ width: 76, height: 76, objectFit: "cover", borderRadius: 20, border: "1px solid #ffffff30" }} /> : <div style={{ width: 76, height: 76, borderRadius: 20, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#4ddfff,#8667ff)", color: "#08111d", fontSize: 30, fontWeight: 900 }}>N</div>}
+                {data?.storeLogo ? <img src={data.storeLogo} alt={"Logo de " + storeName} loading="eager" decoding="async" style={{ width: 76, height: 76, objectFit: "cover", borderRadius: 20, border: "1px solid #ffffff30" }} /> : <div style={{ width: 76, height: 76, borderRadius: 20, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#4ddfff,#8667ff)", color: "#08111d", fontSize: 30, fontWeight: 900 }}>N</div>}
                 <div style={{ flex: 1, minWidth: 180 }}>
                   <div style={{ color: "#7deaff", fontSize: 10, letterSpacing: 2, fontWeight: 850 }}>VITRINE NEXORA</div>
                   <h1 style={{ fontSize: "clamp(25px,5vw,38px)", margin: "7px 0" }}>{storeName}</h1>
@@ -117,7 +117,7 @@ export default function PublicStorePreviewPage() {
             </div>
             {products.length ? <section className="public-store-grid">
               {products.map((item) => <article className="public-store-card" key={item.id}>
-                {item.image ? <img src={item.image} alt={item.name} style={{ width: "100%", height: 175, objectFit: "cover" }} /> : <div style={{ height: 145, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#172f48,#33204e)", fontSize: 42 }}>✦</div>}
+                {item.image ? <img src={item.image} alt={item.name} loading="lazy" decoding="async" style={{ width: "100%", height: 175, objectFit: "cover" }} /> : <div style={{ height: 145, display: "grid", placeItems: "center", background: "linear-gradient(135deg,#172f48,#33204e)", fontSize: 42 }}>✦</div>}
                 <div style={{ padding: 14 }}>
                   <div style={{ color: "#83e4ff", fontSize: 9, textTransform: "uppercase", letterSpacing: 1 }}>{item.category}</div>
                   <h3 style={{ fontSize: 15, margin: "8px 0" }}>{item.name}</h3>
