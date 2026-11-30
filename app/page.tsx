@@ -12,6 +12,7 @@ import LanguageWelcome from "./components/LanguageWelcome";
 import { getSavedLanguage, translate, type NexoraLanguage } from "../lib/i18n";
 import { ensureOwnProfile, getSupabaseBrowserClient, uploadNexoraMedia } from "../lib/supabase";
 import { isIndexedProfileMedia, resolveProfileMedia, saveProfileMedia } from "../lib/profileMedia";
+import { acquireMediaSlot } from "../lib/sdac/media-scheduler";
 
 type FeedPost = {
   id: number;
@@ -132,19 +133,70 @@ export default function Home() {
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll<HTMLVideoElement>(".nx-post-video"));
     if (!videos.length) return;
+
+    const requests = new Map<HTMLVideoElement, {
+      controller: AbortController;
+      release: (() => void) | null;
+      visible: boolean;
+    }>();
+
+    const stopVideo = (video: HTMLVideoElement) => {
+      const request = requests.get(video);
+      if (request) {
+        request.visible = false;
+        request.controller.abort();
+        request.release?.();
+        request.release = null;
+        requests.delete(video);
+      }
+      video.pause();
+    };
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
         video.muted = feedMuted;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
-          video.play().catch(() => undefined);
-        } else {
-          video.pause();
+        const shouldPlay = entry.isIntersecting && entry.intersectionRatio >= 0.55;
+
+        if (!shouldPlay) {
+          stopVideo(video);
+          return;
         }
+
+        if (requests.has(video)) return;
+        const controller = new AbortController();
+        const request = { controller, release: null as (() => void) | null, visible: true };
+        requests.set(video, request);
+
+        void acquireMediaSlot(controller.signal).then((release) => {
+          if (!release) {
+            if (requests.get(video) === request) requests.delete(video);
+            return;
+          }
+          if (controller.signal.aborted || !video.isConnected || requests.get(video) !== request || !request.visible) {
+            release();
+            if (requests.get(video) === request) requests.delete(video);
+            return;
+          }
+          request.release = release;
+          video.play().catch(() => {
+            request.release?.();
+            request.release = null;
+            if (requests.get(video) === request) requests.delete(video);
+          });
+        });
       });
     }, { threshold: [0, 0.25, 0.55, 0.8] });
-    videos.forEach((video) => { video.muted = feedMuted; observer.observe(video); });
-    return () => { observer.disconnect(); videos.forEach((video) => video.pause()); };
+
+    videos.forEach((video) => {
+      video.muted = feedMuted;
+      observer.observe(video);
+    });
+
+    return () => {
+      observer.disconnect();
+      videos.forEach(stopVideo);
+    };
   }, [feedMuted, posts]);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
@@ -1167,7 +1219,7 @@ export default function Home() {
             </header>
             {post.image ? (post.mediaType === "video" ? (
               <div className="nx-video-frame" onPointerDown={revealSoundControl} onPointerMove={revealSoundControl}>
-                <video className="post-image nx-post-video" src={post.image} autoPlay muted={feedMuted} loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`}
+                <video className="post-image nx-post-video" src={post.image} muted={feedMuted} loop playsInline preload="none" disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-label={`Vídeo de ${post.name}`}
                   onClick={() => { const nextMuted = !feedMuted; document.querySelectorAll<HTMLVideoElement>(".nx-post-video").forEach(video => { video.muted = nextMuted; }); setFeedMuted(nextMuted); revealSoundControl(); }}
                 />
                 <button type="button" tabIndex={soundControlVisible ? 0 : -1} className={`nx-video-sound-toggle ${feedMuted ? "is-muted" : "is-audible"} ${soundControlVisible ? "is-visible" : "is-hidden"}`}
