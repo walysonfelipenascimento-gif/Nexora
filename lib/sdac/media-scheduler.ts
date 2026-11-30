@@ -41,7 +41,7 @@ function drain(): void {
     const request = waiting.shift();
     if (!request) break;
     if (request.signal?.aborted) {
-      request.signal.removeEventListener("abort", request.abort!);
+      if (request.abort) request.signal?.removeEventListener("abort", request.abort);
       request.resolve(null);
       continue;
     }
@@ -67,7 +67,7 @@ export function acquireMediaSlot(signal?: AbortSignal): Promise<(() => void) | n
     request.abort = () => {
       const index = waiting.indexOf(request);
       if (index >= 0) waiting.splice(index, 1);
-      signal?.removeEventListener("abort", request.abort!);
+      if (request.abort) signal?.removeEventListener("abort", request.abort);
       resolve(null);
     };
     signal?.addEventListener("abort", request.abort, { once: true });
