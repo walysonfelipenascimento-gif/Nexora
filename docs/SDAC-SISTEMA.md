@@ -1,6 +1,6 @@
 # SDAC — Sistema de Desempenho Adaptativo e Contínuo
 
-**Versão:** 1.0 | **Aplicação inicial:** Nexora
+**Versão:** 1.1 | **Aplicação inicial:** Nexora
 
 ## Objetivo
 O SDAC é um sistema funcional e permanente de execução e otimização adaptativa. Ele observa sinais técnicos disponíveis no navegador, adapta políticas de mídia e movimento e fornece ferramentas compartilhadas para os módulos da plataforma.
@@ -48,3 +48,13 @@ No caso de dispositivos capazes, 4K é solicitado sem ultrapassar 30fps para equ
 - **Vitrines públicas:** o logotipo é decodificado em segundo plano e as imagens dos produtos são carregadas sob demanda.
 
 O sistema mantém o mesmo limite global de reprodução, sem impor uma alteração de dados ou de fluxo de autenticação.
+
+
+## Expansão de continuidade — versão 1.1
+
+- **Orquestração compartilhada:** Feed, Reels e visualização de Stories usam o mesmo orçamento global de reprodução de mídia; não criam limites concorrentes por tela.
+- **Stories:** a reprodução solicita uma vaga ao SDAC e libera a vaga ao pausar, fechar, trocar de Story, abrir interações ou deixar a aba em segundo plano. Ao retornar à aba, a solicitação é refeita com um novo sinal de cancelamento.
+- **Pressão sustentada:** o runtime observa tarefas longas em uma janela móvel de cinco segundos. Ao detectar três ou mais tarefas longas nessa janela, reduz em uma unidade o limite de novas reproduções simultâneas (sem cair abaixo de uma). Quando a janela volta a ficar estável, restaura automaticamente a capacidade calculada para o dispositivo e a rede.
+- **Recuperação contínua:** a pressão não é uma otimização temporária de cinco segundos. A janela móvel é reavaliada continuamente; o orçamento é mantido enquanto houver pressão e recuperado quando o navegador estabilizar.
+
+A adaptação de pressão restringe novas reproduções, sem reduzir a resolução ou alterar os arquivos originais. O comportamento final ainda depende do navegador, do dispositivo, da rede e da decodificação dos vídeos. A versão deve passar por build e teste real em dispositivos antes de ser considerada validada em produção.
