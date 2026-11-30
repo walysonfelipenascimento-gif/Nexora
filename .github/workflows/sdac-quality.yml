@@ -22,7 +22,5 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-package-lock
-      - name: TypeScript check
-        run: npx tsc --noEmit
-      - name: Production build
+      - name: Production build (includes Next.js type validation)
         run: npm run build
