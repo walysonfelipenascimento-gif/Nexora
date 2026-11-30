@@ -455,7 +455,7 @@ export default function MessagesPage() {
                   {message.from === "them" && (active.id === "nexi" ? <span className="msg-bubble-avatar msg-nexi-bubble-avatar">N</span> : <img className="msg-bubble-avatar" src={active.avatar} alt=""/>)}
                   <div className={"msg-bubble " + (message.type === "image" ? "image-bubble" : "")}>
                     {message.type === "text" && <span>{message.text}</span>}
-                    {message.type === "image" && (message.image === "art" ? <div className="msg-art-image"/> : <img className="msg-sent-image" src={message.image} alt="Imagem enviada"/>)}
+                    {message.type === "image" && (message.image === "art" ? <div className="msg-art-image"/> : <img className="msg-sent-image" src={message.image} alt="Imagem enviada" loading="lazy" decoding="async"/>)}
                     {message.type === "audio" && <div className="msg-audio"><span className="msg-wave">{Array.from({ length: 25 }, (_, index) => <i key={index} style={{ height: (7 + ((index * 13) % 19)) + "px" }}/>)}</span><small>{message.duration || "0:24"}</small><button aria-label="Reproduzir áudio">▶</button></div>}
                     <small className="msg-time">{message.time}{message.from === "me" ? "  ✓✓" : ""}</small>
                   </div>
