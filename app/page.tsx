@@ -918,13 +918,6 @@ export default function Home() {
   }, [activeStory, activeStoryIndex, isStoryPaused, storyCommentsOpen, showStoryReactions, stories]);
 
   useEffect(() => {
-    const video = storyVideoRef.current;
-    if (!video || !activeStory || activeStory.mediaType !== "video") return;
-    if (isStoryPaused || storyCommentsOpen || showStoryReactions) video.pause();
-    else void video.play().catch(() => undefined);
-  }, [activeStory, isStoryPaused, storyCommentsOpen, showStoryReactions]);
-
-  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!activeStory) return;
       if (event.key === "ArrowRight") { event.preventDefault(); goNextStory(); }
@@ -936,12 +929,52 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeStory, activeStoryIndex, stories]);
 
+  // Story playback uses the same global SDAC media budget as Feed and Reels.
+  // A single lease owns playback; pausing, hiding the tab or changing Story
+  // always releases the slot so another visible surface can continue smoothly.
   useEffect(() => {
     const video = storyVideoRef.current;
-    if (!video) return;
-    if (isStoryPaused) video.pause();
-    else if (activeStory?.mediaType === "video") void video.play().catch(() => undefined);
-  }, [activeStory, isStoryPaused]);
+    if (!video || !activeStory || activeStory.mediaType !== "video") return;
+
+    const controller = new AbortController();
+    let release: (() => void) | null = null;
+    const stop = () => {
+      controller.abort();
+      video.pause();
+      release?.();
+      release = null;
+    };
+    const start = () => {
+      if (document.visibilityState === "hidden" || isStoryPaused || storyCommentsOpen || showStoryReactions) {
+        stop();
+        return;
+      }
+      if (release || controller.signal.aborted) return;
+      void acquireMediaSlot(controller.signal).then((releaseSlot) => {
+        if (!releaseSlot) return;
+        if (controller.signal.aborted || !video.isConnected || document.visibilityState === "hidden") {
+          releaseSlot();
+          return;
+        }
+        release = releaseSlot;
+        void video.play().catch(() => {
+          release?.();
+          release = null;
+        });
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") stop();
+      else start();
+    };
+    if (isStoryPaused || storyCommentsOpen || showStoryReactions) video.pause();
+    else start();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      stop();
+    };
+  }, [activeStory, isStoryPaused, storyCommentsOpen, showStoryReactions]);
 
   function addComment(id: number) {
     const value = (drafts[id] || "").trim();
