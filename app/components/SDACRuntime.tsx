@@ -12,14 +12,14 @@ type NavigatorHints = Navigator & {
 export default function SDACRuntime() {
   useEffect(() => {
     const nav = navigator as NavigatorHints;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const refresh = () => {
-      const profile = createRuntimeProfile(nav, motion.matches);
+      const profile = createRuntimeProfile(nav, motion?.matches ?? false);
       applyRuntimeProfile(profile);
       updateMediaCapacity(profile);
     };
     refresh();
-    motion.addEventListener?.("change", refresh);
+    motion?.addEventListener?.("change", refresh);
     nav.connection?.addEventListener?.("change", refresh);
     let observer: PerformanceObserver | undefined;
     let longTasks = 0;
@@ -33,7 +33,7 @@ export default function SDACRuntime() {
       }
     } catch { /* PerformanceObserver is optional and browser-dependent. */ }
     return () => {
-      motion.removeEventListener?.("change", refresh);
+      motion?.removeEventListener?.("change", refresh);
       nav.connection?.removeEventListener?.("change", refresh);
       observer?.disconnect();
       for (const key of ["sdacDevice", "sdacNetwork", "sdacMotion", "sdacMediaLimit", "sdacPreload", "sdacMainThread"]) delete document.documentElement.dataset[key];
