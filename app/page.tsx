@@ -13,6 +13,7 @@ import { getSavedLanguage, translate, type NexoraLanguage } from "../lib/i18n";
 import { ensureOwnProfile, getSupabaseBrowserClient, uploadNexoraMedia } from "../lib/supabase";
 import { isIndexedProfileMedia, resolveProfileMedia, saveProfileMedia } from "../lib/profileMedia";
 import { acquireMediaSlot } from "../lib/sdac/media-scheduler";
+import { observeProgressiveMedia } from "../lib/sdac/progressive-media";
 
 type FeedPost = {
   id: number;
@@ -198,6 +199,11 @@ export default function Home() {
       videos.forEach(stopVideo);
     };
   }, [feedMuted, posts]);
+  useEffect(() => {
+    // Prepare only the next media close to the viewport. The observer is
+    // rebuilt when posts change, so newly inserted posts join the same pipeline.
+    return observeProgressiveMedia(document.querySelector(".feed") ?? document);
+  }, [posts]);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [reposted, setReposted] = useState<number[]>([]);
