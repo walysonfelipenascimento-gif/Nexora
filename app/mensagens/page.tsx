@@ -677,10 +677,6 @@ const styles = `
 @media(prefers-reduced-motion:reduce){.msg-nexi-thinking>span,.msg-nexi-loader{animation:none}}
 @media(max-width:430px){.msg-row-nexi{margin-top:7px;padding:12px 9px}.msg-nexi-composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 
-`;
-
-function MessagesStyles() {
-  return <style jsx global>{styles}
 .msg-inbox .messages-notes-orbit{display:flex;align-items:stretch;gap:9px;width:100%;margin:3px 0 12px;padding:5px 1px 9px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y}
 .msg-inbox .messages-notes-orbit::-webkit-scrollbar{display:none}
 .msg-inbox .note-orbit-person{position:relative;display:flex;flex:0 0 82px;width:82px;min-width:82px;min-height:0;flex-direction:column;align-items:center;gap:5px;padding:9px 6px 7px;border:1px solid rgba(130,174,255,.19);border-radius:17px;background:linear-gradient(155deg,rgba(22,39,67,.82),rgba(12,18,34,.78));box-shadow:inset 0 1px rgba(255,255,255,.055);scroll-snap-align:start}
@@ -695,5 +691,9 @@ function MessagesStyles() {
 .msg-inbox .note-orbit-profile-action{width:100%;padding:4px 2px;border:1px solid rgba(99,195,255,.2);border-radius:9px;background:rgba(77,145,255,.09);color:#9ddfff;font-size:8px;font-weight:750}
 @media(max-width:390px){.msg-inbox .messages-notes-orbit{gap:7px}.msg-inbox .note-orbit-person{flex-basis:76px;width:76px;min-width:76px;padding-inline:5px}}
 
+`;
+
+function MessagesStyles() {
+  return <style jsx global>{styles}
 </style>;
 }
