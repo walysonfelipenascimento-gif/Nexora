@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
 import { readNexiLocalHistory, writeNexiLocalHistory } from "../../lib/nexi/local-history";
-import NexoraInstants from "../components/NexoraInstants";
+import NotesOrbit from "../components/NotesOrbit";
 
 type Message = { id: number; from: "me" | "them"; type: "text" | "image" | "audio"; text?: string; time: string; duration?: string; image?: string };
 type Chat = { id: string; name: string; handle: string; avatar: string; online?: boolean; unread: number; preview: string; time: string; messages: Message[] };
@@ -82,13 +81,6 @@ export default function MessagesPage() {
   const [noteMusic, setNoteMusic] = useState("");
   const [noteFont, setNoteFont] = useState("classic");
   const [expandedNote, setExpandedNote] = useState<{ name: string; text: string; color: string } | null>(null);
-  const [rotationDegrees, setRotationDegrees] = useState(72);
-  const orbitDragRef = useRef<{ pointerId: number; startX: number; lastX: number; lastAt: number; moved: boolean; velocity: number } | null>(null);
-  const orbitFrameRef = useRef<number | null>(null);
-  const orbitSuppressClickRef = useRef(false);
-  const orbitSuppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const orbitPeople = [people[5], people[6], people[2], people[7]];
-  const orbitNotes = ["No melhor ritmo ✨", "Café e ideias ☕", "Dia de criar algo novo", "Uma música boa muda tudo"];
   const noteColors = ["#173452", "#512b75", "#7b304f", "#1c625c", "#7a5524", "#242b43"];
   const [newOpen, setNewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -176,78 +168,6 @@ export default function MessagesPage() {
       localStorage.setItem("nexora-note-font-v1", noteFont);
     } catch {}
   }, [chats, note]);
-
-  const stopOrbitInertia = () => {
-    if (orbitFrameRef.current !== null) {
-      window.cancelAnimationFrame(orbitFrameRef.current);
-      orbitFrameRef.current = null;
-    }
-  };
-
-  useEffect(() => () => {
-    stopOrbitInertia();
-    if (orbitSuppressTimerRef.current) clearTimeout(orbitSuppressTimerRef.current);
-  }, []);
-
-  const handleOrbitPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    stopOrbitInertia();
-    if (orbitSuppressTimerRef.current) clearTimeout(orbitSuppressTimerRef.current);
-    orbitSuppressClickRef.current = false;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    orbitDragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      lastX: event.clientX,
-      lastAt: performance.now(),
-      moved: false,
-      velocity: 0
-    };
-  };
-
-  const handleOrbitPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = orbitDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const now = performance.now();
-    const delta = event.clientX - drag.lastX;
-    if (Math.abs(event.clientX - drag.startX) > 5) drag.moved = true;
-    if (drag.moved) {
-      drag.velocity = delta / Math.max(1, now - drag.lastAt);
-      setRotationDegrees(value => value + delta * 0.72);
-    }
-    drag.lastX = event.clientX;
-    drag.lastAt = now;
-  };
-
-  const finishOrbitPointer = (event: PointerEvent<HTMLDivElement>, cancelled = false) => {
-    const drag = orbitDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    orbitDragRef.current = null;
-    if (!cancelled && drag.moved) {
-      orbitSuppressClickRef.current = true;
-      let velocity = Math.max(-22, Math.min(22, drag.velocity * 95));
-      let previousTime = 0;
-      const coast = (time: number) => {
-        if (!previousTime) previousTime = time;
-        const frameScale = Math.min(2, (time - previousTime) / 16.67);
-        previousTime = time;
-        setRotationDegrees(value => value + velocity * frameScale);
-        velocity *= Math.pow(0.88, frameScale);
-        if (Math.abs(velocity) > 0.12) orbitFrameRef.current = window.requestAnimationFrame(coast);
-        else orbitFrameRef.current = null;
-      };
-      if (Math.abs(velocity) > 0.12) orbitFrameRef.current = window.requestAnimationFrame(coast);
-      orbitSuppressTimerRef.current = setTimeout(() => {
-        orbitSuppressClickRef.current = false;
-        orbitSuppressTimerRef.current = null;
-      }, 280);
-    } else if (cancelled) {
-      stopOrbitInertia();
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
 
   const filtered = useMemo(() => chats.filter((chat) => {
     const matches = (chat.name + " " + chat.preview + " " + chat.handle).toLowerCase().includes(search.toLowerCase());
@@ -341,82 +261,35 @@ export default function MessagesPage() {
 
         {view === "inbox" && (
           <section className="msg-inbox">
-            <div className="msg-note-stage">
-              <button className="msg-add-note" onClick={() => { setNoteDraft(note); setNoteOpen(true); }}>Add note</button>
-              <div
-                className="msg-note-orbit"
-                aria-label="Notas dos contatos. Arraste horizontalmente para girar todos os perfis."
-                onPointerDown={handleOrbitPointerDown}
-                onPointerMove={handleOrbitPointerMove}
-                onPointerUp={event => finishOrbitPointer(event)}
-                onPointerCancel={event => finishOrbitPointer(event, true)}
-                onLostPointerCapture={event => {
-                  if (orbitDragRef.current?.pointerId === event.pointerId) orbitDragRef.current = null;
-                }}
-              >
-                {[
-                  ...orbitPeople.map((person, index) => ({
-                    id: ["jenny", "guy", "kristin", "arlene"][index],
-                    person,
-                    own: false,
-                    chatId: ["jenny", "guy", "kristin", "arlene"][index],
-                    noteText: orbitNotes[index],
-                    color: noteColors[index % noteColors.length]
-                  })),
-                  { id: "own", person: people[4], own: true, chatId: "", noteText: note, color: noteColor }
-                ].map((entry, index, entries) => {
-                  const rotationStep = Math.round(rotationDegrees / 72);
-                  const slotIndex = ((index + rotationStep) % entries.length + entries.length) % entries.length;
-                  // Five fixed visual slots preserve the reference composition:
-                  // one enlarged central profile and four surrounding profiles.
-                  const orbitSlots = [
-                    { x: 50, y: 67 },
-                    { x: 17, y: 28 },
-                    { x: 31, y: 56 },
-                    { x: 69, y: 56 },
-                    { x: 83, y: 28 }
-                  ];
-                  const slot = orbitSlots[slotIndex];
-                  const isFocus = slotIndex === 0;
-                  return (
-                    <div className={"msg-orbit-item " + (entry.own ? "is-own " : "") + (isFocus ? "is-orbit-focus" : "")} key={entry.id} style={{ left: slot.x + "%", top: slot.y + "%", zIndex: isFocus ? 30 : 10 }}>
-                      {entry.noteText && <button
-                        type="button"
-                        className="msg-orbit-note"
-                        style={{ background: entry.color }}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          if (!orbitSuppressClickRef.current) setExpandedNote({
-                            name: entry.own ? "Sua nota" : entry.person.name,
-                            text: entry.noteText,
-                            color: entry.color
-                          });
-                        }}
-                        aria-label={"Ampliar nota de " + (entry.own ? "seu perfil" : entry.person.name)}
-                      >{entry.noteText}</button>}
-                      {entry.own ? (
-                        <button className={"msg-own-note " + (note ? "has-note" : "")} onClick={() => {
-                          if (orbitSuppressClickRef.current) return;
-                          setNoteDraft(note);
-                          setNoteOpen(true);
-                        }} aria-label={note ? "Editar sua nota" : "Adicionar sua nota"}>
-                          <img src={entry.person.avatar} alt="Seu perfil" decoding="async"/>
-                          {!note && <span className="msg-own-plus"><Icon name="plus" size={13}/></span>}
-                        </button>
-                      ) : (
-                        <button className="msg-orbit-avatar" onClick={() => {
-                          if (!orbitSuppressClickRef.current) openChat(entry.chatId);
-                        }} aria-label={"Abrir conversa com " + entry.person.name}>
-                          <img src={entry.person.avatar} alt={entry.person.name} decoding="async"/>
-                        </button>
-                      )}
-                      <span className="msg-orbit-label">{entry.own ? "Você" : entry.person.name.split(" ")[0]}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <NexoraInstants />
+            <NotesOrbit
+              people={[
+                { id: "own", name: "Você", avatar: people[4].avatar, note, own: true, online: false },
+                ...[
+                  { id: "jenny", person: people[5], note: "No melhor ritmo ✨" },
+                  { id: "guy", person: people[6], note: "Café e ideias ☕" },
+                  { id: "kristin", person: people[2], note: "Dia de criar algo novo" },
+                  { id: "arlene", person: people[7], note: "Uma música boa muda tudo" }
+                ].map(({ id, person, note: noteText }) => ({
+                  id, name: person.name, avatar: person.avatar, note: noteText, own: false,
+                  online: Boolean(chats.find(chat => chat.id === id)?.online)
+                }))
+              ]}
+              ownLabel="Você"
+              emptyOwnNoteLabel="Adicione uma nota"
+              onOpenNote={(person) => setExpandedNote({
+                name: person.own ? "Sua nota" : person.name,
+                text: person.note,
+                color: person.own ? noteColor : "#173452"
+              })}
+              onOpenProfile={(person) => {
+                if (person.own) {
+                  setNoteDraft(note);
+                  setNoteOpen(true);
+                } else {
+                  openChat(person.id);
+                }
+              }}
+            />
             <div className="msg-tabs">
               <button className={tab === "inbox" ? "selected" : ""} onClick={() => setTab("inbox")}>Inbox <b>{chats.length + 21}</b></button>
               <button className={tab === "unread" ? "selected" : ""} onClick={() => setTab("unread")}>Unread</button>
@@ -807,5 +680,20 @@ const styles = `
 `;
 
 function MessagesStyles() {
-  return <style jsx global>{styles}</style>;
+  return <style jsx global>{styles}
+.msg-inbox .messages-notes-orbit{display:flex;align-items:stretch;gap:9px;width:100%;margin:3px 0 12px;padding:5px 1px 9px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y}
+.msg-inbox .messages-notes-orbit::-webkit-scrollbar{display:none}
+.msg-inbox .note-orbit-person{position:relative;display:flex;flex:0 0 82px;width:82px;min-width:82px;min-height:0;flex-direction:column;align-items:center;gap:5px;padding:9px 6px 7px;border:1px solid rgba(130,174,255,.19);border-radius:17px;background:linear-gradient(155deg,rgba(22,39,67,.82),rgba(12,18,34,.78));box-shadow:inset 0 1px rgba(255,255,255,.055);scroll-snap-align:start}
+.msg-inbox .note-orbit-person.own-note{border-color:rgba(75,220,255,.48);background:linear-gradient(150deg,rgba(25,74,104,.52),rgba(30,25,67,.76))}
+.msg-inbox .note-orbit-card{display:flex;width:100%;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:inherit}
+.msg-inbox .note-person-avatar{position:relative;display:block;width:43px;height:43px;flex:0 0 43px;padding:2px;border-radius:50%;background:linear-gradient(135deg,#4be7ff,#777aff,#d65cff)}
+.msg-inbox .note-person-avatar img{display:block;width:100%;height:100%;object-fit:cover;border:2px solid rgba(12,18,32,.82);border-radius:50%}
+.msg-inbox .note-person-avatar i{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:18px;height:18px;border:2px solid #10172a;border-radius:50%;background:linear-gradient(135deg,#51e6ff,#8b7aff);color:#07101d;font-size:12px;font-style:normal;font-weight:900}
+.msg-inbox .note-person-avatar .note-online-dot{width:9px;height:9px;right:0;bottom:0;background:#36e6b0}
+.msg-inbox .note-orbit-name{display:block;width:100%;overflow:hidden;color:#eef5ff;font-size:10px;font-weight:750;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.msg-inbox .note-orbit-preview{display:block;width:100%;overflow:hidden;color:rgba(190,207,232,.64);font-size:8px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.msg-inbox .note-orbit-profile-action{width:100%;padding:4px 2px;border:1px solid rgba(99,195,255,.2);border-radius:9px;background:rgba(77,145,255,.09);color:#9ddfff;font-size:8px;font-weight:750}
+@media(max-width:390px){.msg-inbox .messages-notes-orbit{gap:7px}.msg-inbox .note-orbit-person{flex-basis:76px;width:76px;min-width:76px;padding-inline:5px}}
+
+</style>;
 }
