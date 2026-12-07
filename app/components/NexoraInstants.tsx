@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 type Instant = {
   id: string;
@@ -118,7 +119,7 @@ export default function NexoraInstants() {
             </div>
             <div className="instants-section-title"><span>EXPLORE POR INTERESSE</span><button onClick={() => setActiveCategory("Todos")}>Ver tudo</button></div>
             <div className="instants-category-row">
-              {categories.map(category => <button key={category.name} className={"instants-category " + (activeCategory === category.name ? "active" : "")} style={{ "--category-color": category.color } as React.CSSProperties} onClick={() => setActiveCategory(activeCategory === category.name ? "Todos" : category.name)}><span>{category.icon}</span><b>{category.name}</b></button>)}
+              {categories.map(category => <button key={category.name} className={"instants-category " + (activeCategory === category.name ? "active" : "")} style={{ "--category-color": category.color } as CSSProperties} onClick={() => setActiveCategory(activeCategory === category.name ? "Todos" : category.name)}><span>{category.icon}</span><b>{category.name}</b></button>)}
             </div>
             <div className="instants-section-title"><span>{activeCategory === "Todos" ? "GRUPOS E MOMENTOS" : activeCategory.toUpperCase()}</span><button onClick={() => setComposerOpen(true)}>＋ Publicar</button></div>
             <div className="instants-cards-grid">
