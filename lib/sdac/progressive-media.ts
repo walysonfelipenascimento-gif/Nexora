@@ -5,6 +5,7 @@ type NetworkHints = Navigator & {
 type ProgressiveMediaOptions = {
   rootMargin?: string;
   constrainedRootMargin?: string;
+  selector?: string;
 };
 
 /**
@@ -51,7 +52,7 @@ export function observeProgressiveMedia(
     threshold: 0.01,
   });
 
-  const media = root.querySelectorAll("img.post-image, video.nx-post-video");
+  const media = root.querySelectorAll(options.selector ?? "img.post-image, video.nx-post-video");
   media.forEach((element) => observer.observe(element));
 
   return () => observer.disconnect();
