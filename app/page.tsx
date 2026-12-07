@@ -13,6 +13,7 @@ import { getSavedLanguage, translate, type NexoraLanguage } from "../lib/i18n";
 import { ensureOwnProfile, getSupabaseBrowserClient, uploadNexoraMedia } from "../lib/supabase";
 import { isIndexedProfileMedia, resolveProfileMedia, saveProfileMedia } from "../lib/profileMedia";
 import { acquireMediaSlot } from "../lib/sdac/media-scheduler";
+import { observeProgressiveMedia } from "../lib/sdac/progressive-media";
 
 type FeedPost = {
   id: number;
@@ -198,6 +199,11 @@ export default function Home() {
       videos.forEach(stopVideo);
     };
   }, [feedMuted, posts]);
+  useEffect(() => {
+    // Prepare only the next media close to the viewport. The observer is
+    // rebuilt when posts change, so newly inserted posts join the same pipeline.
+    return observeProgressiveMedia(document.querySelector(".feed") ?? document);
+  }, [posts]);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [reposted, setReposted] = useState<number[]>([]);
@@ -918,13 +924,6 @@ export default function Home() {
   }, [activeStory, activeStoryIndex, isStoryPaused, storyCommentsOpen, showStoryReactions, stories]);
 
   useEffect(() => {
-    const video = storyVideoRef.current;
-    if (!video || !activeStory || activeStory.mediaType !== "video") return;
-    if (isStoryPaused || storyCommentsOpen || showStoryReactions) video.pause();
-    else void video.play().catch(() => undefined);
-  }, [activeStory, isStoryPaused, storyCommentsOpen, showStoryReactions]);
-
-  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!activeStory) return;
       if (event.key === "ArrowRight") { event.preventDefault(); goNextStory(); }
@@ -936,12 +935,59 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeStory, activeStoryIndex, stories]);
 
+  // Story playback uses the same global SDAC media budget as Feed and Reels.
+  // A single lease owns playback; pausing, hiding the tab or changing Story
+  // always releases the slot so another visible surface can continue smoothly.
   useEffect(() => {
     const video = storyVideoRef.current;
-    if (!video) return;
-    if (isStoryPaused) video.pause();
-    else if (activeStory?.mediaType === "video") void video.play().catch(() => undefined);
-  }, [activeStory, isStoryPaused]);
+    if (!video || !activeStory || activeStory.mediaType !== "video") return;
+
+    let controller: AbortController | null = null;
+    let release: (() => void) | null = null;
+    const stop = () => {
+      controller?.abort();
+      controller = null;
+      video.pause();
+      release?.();
+      release = null;
+    };
+    const start = () => {
+      if (document.visibilityState === "hidden" || isStoryPaused || storyCommentsOpen || showStoryReactions) {
+        stop();
+        return;
+      }
+      if (release || controller) return;
+      const requestController = new AbortController();
+      controller = requestController;
+      void acquireMediaSlot(requestController.signal).then((releaseSlot) => {
+        if (!releaseSlot) {
+          if (controller === requestController) controller = null;
+          return;
+        }
+        if (requestController.signal.aborted || controller !== requestController || !video.isConnected || document.visibilityState === "hidden") {
+          releaseSlot();
+          if (controller === requestController) controller = null;
+          return;
+        }
+        release = releaseSlot;
+        void video.play().catch(() => {
+          release?.();
+          release = null;
+        });
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") stop();
+      else start();
+    };
+    if (isStoryPaused || storyCommentsOpen || showStoryReactions) video.pause();
+    else start();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      stop();
+    };
+  }, [activeStory, isStoryPaused, storyCommentsOpen, showStoryReactions]);
 
   function addComment(id: number) {
     const value = (drafts[id] || "").trim();
