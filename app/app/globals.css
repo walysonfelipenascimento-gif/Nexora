@@ -2496,3 +2496,24 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   .nx-video-frame>.nx-post-video{max-height:78svh!important}
 }
 @media(prefers-reduced-motion:reduce){.nx-video-sound-toggle{transition:none!important}}
+
+
+/* Instants compact carousel — horizontal, swipeable and space-saving. */
+.messages-app .messages-notes-head{margin:7px 0 2px;align-items:center}
+.messages-app .messages-notes-head strong{font-size:12px;letter-spacing:.01em}
+.messages-app .messages-notes-head span{font-size:9px}
+.messages-app .messages-notes-orbit{display:flex;align-items:stretch;gap:9px;width:100%;height:auto;min-height:0;margin:3px 0 12px;padding:5px 1px 9px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;cursor:grab;isolation:isolate}
+.messages-app .messages-notes-orbit::-webkit-scrollbar{display:none}
+.messages-app .note-orbit-person{position:relative;left:auto!important;top:auto!important;transform:none!important;flex:0 0 82px;width:82px;min-width:82px;min-height:0;padding:9px 6px 7px;display:flex;align-items:center;justify-content:flex-start;gap:5px;border:1px solid rgba(130,174,255,.19);border-radius:17px;background:linear-gradient(155deg,rgba(22,39,67,.82),rgba(12,18,34,.78));box-shadow:inset 0 1px rgba(255,255,255,.055);scroll-snap-align:start}
+.messages-app .note-orbit-person.own-note{border-color:rgba(75,220,255,.48);background:linear-gradient(150deg,rgba(25,74,104,.52),rgba(30,25,67,.76))}
+.messages-app .note-orbit-card{width:100%;min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:inherit;cursor:pointer;appearance:none}
+.messages-app .note-person-avatar{position:relative;display:block;width:43px;height:43px;flex:0 0 43px;padding:2px;border-radius:50%;background:linear-gradient(135deg,#4be7ff,#777aff,#d65cff);box-shadow:0 0 0 2px rgba(10,15,28,.76),0 0 13px rgba(81,166,255,.18)}
+.messages-app .note-person-avatar img{display:block;width:100%;height:100%;object-fit:cover;border:2px solid rgba(12,18,32,.82);border-radius:50%}
+.messages-app .note-person-avatar i{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:18px;height:18px;border:2px solid #10172a;border-radius:50%;background:linear-gradient(135deg,#51e6ff,#8b7aff);color:#07101d;font-size:12px;font-style:normal;font-weight:900}
+.messages-app .note-person-avatar .note-online-dot{width:9px;height:9px;right:0;bottom:0;background:#36e6b0}
+.messages-app .note-orbit-name{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eef5ff;font-size:10px;font-weight:750;text-align:center}
+.messages-app .note-orbit-preview{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(190,207,232,.64);font-size:8px;font-weight:500;text-align:center}
+.messages-app .note-orbit-profile-action{width:100%;padding:4px 2px;border:1px solid rgba(99,195,255,.2);border-radius:9px;background:rgba(77,145,255,.09);color:#9ddfff;font-size:8px;font-weight:750;cursor:pointer}
+.messages-app .note-orbit-card:focus-visible,.messages-app .note-orbit-profile-action:focus-visible{outline:2px solid rgba(103,220,255,.72);outline-offset:2px}
+@media(max-width:390px){.messages-app .messages-notes-orbit{gap:7px}.messages-app .note-orbit-person{flex-basis:76px;width:76px;min-width:76px;padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){.messages-app .messages-notes-orbit{scroll-behavior:auto}}
