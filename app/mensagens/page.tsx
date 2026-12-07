@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { readNexiLocalHistory, writeNexiLocalHistory } from "../../lib/nexi/local-history";
+import NexoraInstants from "../components/NexoraInstants";
 
 type Message = { id: number; from: "me" | "them"; type: "text" | "image" | "audio"; text?: string; time: string; duration?: string; image?: string };
 type Chat = { id: string; name: string; handle: string; avatar: string; online?: boolean; unread: number; preview: string; time: string; messages: Message[] };
@@ -415,6 +416,7 @@ export default function MessagesPage() {
                 })}
               </div>
             </div>
+            <NexoraInstants />
             <div className="msg-tabs">
               <button className={tab === "inbox" ? "selected" : ""} onClick={() => setTab("inbox")}>Inbox <b>{chats.length + 21}</b></button>
               <button className={tab === "unread" ? "selected" : ""} onClick={() => setTab("unread")}>Unread</button>
