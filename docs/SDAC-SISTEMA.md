@@ -58,3 +58,19 @@ O sistema mantém o mesmo limite global de reprodução, sem impor uma alteraç�
 - **Recuperação contínua:** a pressão não é uma otimização temporária de cinco segundos. A janela móvel é reavaliada continuamente; o orçamento é mantido enquanto houver pressão e recuperado quando o navegador estabilizar.
 
 A adaptação de pressão restringe novas reproduções, sem reduzir a resolução ou alterar os arquivos originais. O comportamento final ainda depende do navegador, do dispositivo, da rede e da decodificação dos vídeos. A versão deve passar por build e teste real em dispositivos antes de ser considerada validada em produção.
+
+
+## Pipeline progressivo de mídia — etapa 3
+
+O SDAC agora fornece `observeProgressiveMedia`, uma camada reutilizável de preparação antecipada por proximidade da área visível:
+
+- Prepara imagens e metadados de vídeo somente quando se aproximam da tela; não percorre nem baixa toda a coleção antecipadamente.
+- Usa uma janela maior em redes comuns e reduz a antecipação quando a economia de dados ou uma conexão lenta é detectada.
+- Promove imagens próximas com prioridade baixa, preservando a prioridade do conteúdo já visível.
+- Solicita apenas metadados de vídeos próximos; a reprodução continua obrigatoriamente sob o agendador global do SDAC.
+- Cancela a observação ao atualizar/desmontar a lista, e novas publicações adicionadas ao Feed entram na mesma rotina.
+- Aceita um seletor de mídia para ser reutilizado por Reels, Stories, perfis e Loja sem criar agendadores ou políticas paralelas.
+
+**Integração ativa nesta alteração:** Feed principal. As demais superfícies continuam usando seus carregamentos sob demanda e o agendador global onde já integrado; a adoção do observador progressivo nelas deve ocorrer junto da validação de cada componente.
+
+**Limite de dados:** o Feed atual não possui uma consulta paginada de publicações reais habilitada. A conexão do backend permanece protegida pela configuração `NEXT_PUBLIC_NEXORA_BACKEND_ENABLED`; por isso esta etapa não inventa uma tabela, não altera o Supabase e não simula paginação. A paginação por cursor será ligada quando o contrato real da fonte de publicações estiver autorizado e confirmado.
