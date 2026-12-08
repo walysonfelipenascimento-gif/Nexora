@@ -297,7 +297,7 @@ export default function MessagesPage() {
               <button className={tab === "requests" ? "selected" : ""} onClick={() => setTab("requests")}>Requests</button>
               <button className={tab === "instants" ? "selected msg-tabs-instants" : "msg-tabs-instants"} onClick={() => setTab("instants")}>Instants</button>
             </div>
-            {tab === "instants" ? <NexoraInstants /> : <>
+            {tab === "instants" ? <NexoraInstants note={note} /> : <>
             {searchOpen && <div className="msg-search"><Icon name="search" size={17}/><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"/></div>}
             <div className="msg-list">
               {filtered.map((chat) => (
