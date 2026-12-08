@@ -22,11 +22,12 @@ const photos: InstantPhoto[] = [
   { id: "ocean", author: "Daniel Garcia", handle: "@danielgarcia", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=faces", category: "Lifestyle", time: "Há 2 h", caption: "Entre cores e memórias.", image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1200&auto=format&fit=crop&q=88" },
 ];
 
-export default function NexoraInstants() {
+export default function NexoraInstants({ note = "" }: { note?: string }) {
   const [active, setActive] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-  const move = (direction: number) => setActive(current => (current + direction + photos.length) % photos.length);
-  const stack = [-1, 0, 1].map(offset => ({ photo: photos[(active + offset + photos.length) % photos.length], offset }));
+  const displayPhotos = photos.map((photo, index) => index === 0 && note.trim() ? { ...photo, caption: note.trim() } : photo);
+  const move = (direction: number) => setActive(current => (current + direction + displayPhotos.length) % displayPhotos.length);
+  const stack = [-1, 0, 1].map(offset => ({ photo: displayPhotos[(active + offset + displayPhotos.length) % displayPhotos.length], offset }));
 
   return (
     <section className="nexora-instants" aria-label="Nexora Instants">
@@ -65,7 +66,7 @@ export default function NexoraInstants() {
       </div>
       <div className="ni-controls">
         <button type="button" className="ni-arrow" onClick={() => move(-1)} aria-label="Instant anterior">‹</button>
-        <div className="ni-pagination">{photos.map((photo, index) => <button key={photo.id} type="button" onClick={() => setActive(index)} className={index === active ? "active" : ""} aria-label={`Abrir instant ${index + 1}`} />)}</div>
+        <div className="ni-pagination">{displayPhotos.map((photo, index) => <button key={photo.id} type="button" onClick={() => setActive(index)} className={index === active ? "active" : ""} aria-label={`Abrir instant ${index + 1}`} />)}</div>
         <button type="button" className="ni-arrow" onClick={() => move(1)} aria-label="Próximo instant">›</button>
       </div>
       <p className="ni-hint">Deslize as fotografias para explorar</p>
