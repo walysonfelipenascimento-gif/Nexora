@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readNexiLocalHistory, writeNexiLocalHistory } from "../../lib/nexi/local-history";
 import NotesOrbit from "../components/NotesOrbit";
+import NexoraInstants from "../components/NexoraInstants";
 
 type Message = { id: number; from: "me" | "them"; type: "text" | "image" | "audio"; text?: string; time: string; duration?: string; image?: string };
 type Chat = { id: string; name: string; handle: string; avatar: string; online?: boolean; unread: number; preview: string; time: string; messages: Message[] };
@@ -65,7 +66,7 @@ export default function MessagesPage() {
   const [view, setView] = useState<"inbox" | "chat" | "call">("inbox");
   const [chats, setChats] = useState<Chat[]>(initialChats);
   const [activeId, setActiveId] = useState("daniel");
-  const [tab, setTab] = useState<"inbox" | "unread" | "requests">("inbox");
+  const [tab, setTab] = useState<"inbox" | "unread" | "requests" | "instants">("inbox");
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -294,7 +295,9 @@ export default function MessagesPage() {
               <button className={tab === "inbox" ? "selected" : ""} onClick={() => setTab("inbox")}>Inbox <b>{chats.length + 21}</b></button>
               <button className={tab === "unread" ? "selected" : ""} onClick={() => setTab("unread")}>Unread</button>
               <button className={tab === "requests" ? "selected" : ""} onClick={() => setTab("requests")}>Requests</button>
+              <button className={tab === "instants" ? "selected msg-tabs-instants" : "msg-tabs-instants"} onClick={() => setTab("instants")}>Instants</button>
             </div>
+            {tab === "instants" ? <NexoraInstants /> : <>
             {searchOpen && <div className="msg-search"><Icon name="search" size={17}/><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"/></div>}
             <div className="msg-list">
               {filtered.map((chat) => (
@@ -311,6 +314,7 @@ export default function MessagesPage() {
               <button className="msg-round-action" onClick={() => setRecording((value) => !value)} aria-label="Gravar áudio"><Icon name="mic"/></button>
               <button className="msg-round-action msg-send-action" onClick={() => setNewOpen(true)} aria-label="Nova mensagem"><Icon name="send" size={18}/></button>
             </div>
+            </>}
           </section>
         )}
 
@@ -446,6 +450,7 @@ const styles = `
 .msg-tabs{display:flex;align-self:center;gap:5px;padding:5px;border:1px solid rgba(154,182,230,.08);border-radius:30px;background:#111a2a}
 .msg-tabs button{padding:9px 15px;border:0;border-radius:22px;background:transparent;color:#8c9cb6;font-size:9px}
 .msg-tabs button.selected{background:linear-gradient(105deg,#713cff,#168df5,#26cce5);box-shadow:0 3px 13px #3269f955;color:white}
+.msg-tabs .msg-tabs-instants{border:1px solid rgba(95,220,255,.22);color:#9ceaff}.msg-tabs .msg-tabs-instants.selected{border-color:transparent;background:linear-gradient(105deg,#0faeaa,#2879e9,#8752e9);color:#fff}
 .msg-tabs b{margin-left:3px;font-size:8px}
 .msg-search{display:flex;align-items:center;gap:9px;margin:14px 0 4px;padding:0 12px;height:37px;border:1px solid rgba(128,170,230,.1);border-radius:12px;background:rgba(15,27,45,.66);color:#7f9fc6}
 .msg-search input{width:100%;border:0;outline:0;background:transparent;color:#f4f7ff;font-size:10px}
