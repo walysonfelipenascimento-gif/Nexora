@@ -80,16 +80,16 @@ export default function StoryCreatorInsights({
     <div data-story-creator-controls className="story-owner-actions" onClick={e => e.stopPropagation()} aria-label="Ações do Story publicado">
       <button type="button" className="story-owner-action story-owner-views-trigger" aria-label={`Visualizações: ${formattedViews}`} title="Visualizações" onClick={openActivity}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
-        <span className="story-owner-views-count">{formattedViews}</span><span className="story-owner-action-label">Views</span>
+        <span className="story-owner-views-count">{formattedViews}</span>
       </button>
       <button type="button" className="story-owner-action" aria-label="Comentários" title="Comentários" onClick={() => onOpenComments?.()}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-8 8H5l-2 2v-6a8 8 0 1 1 17.5-4Z"/></svg><span className="story-owner-action-label">Comentários</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-8 8H5l-2 2v-6a8 8 0 1 1 17.5-4Z"/></svg>
       </button>
       <button type="button" className="story-owner-action" aria-label="Compartilhar" title="Compartilhar" disabled={!onShare || busy} onClick={() => void runAction(onShare)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span className="story-owner-action-label">Enviar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
       </button>
       <button type="button" className="story-owner-action" aria-label="Configurações" title="Configurações" onClick={() => setPanel("more")}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 2Z"/></svg><span className="story-owner-action-label">Opções</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 2Z"/></svg>
       </button>
       {actionNotice && <span role="status" className="story-owner-action-notice">{actionNotice}</span>}
     </div>
