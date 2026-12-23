@@ -2863,7 +2863,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer.story-owner-viewer .story-viewer-bottom-controls{display:none!important}
 .story-overlay .story-viewer .story-owner-actions{
   position:absolute;z-index:24;top:calc(env(safe-area-inset-top) + 88px);right:14px;
-  display:grid;grid-template-columns:repeat(2,48px);gap:10px;
+  display:grid;grid-template-columns:64px 48px;gap:10px;
 }
 .story-overlay .story-viewer .story-owner-action{
   display:grid;place-items:center;width:48px;height:48px;padding:0;
@@ -2892,6 +2892,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
 @media(max-width:380px){
- .story-overlay .story-viewer .story-owner-actions{grid-template-columns:repeat(2,44px);gap:8px;right:12px}
+ .story-overlay .story-viewer .story-owner-actions{grid-template-columns:60px 44px;gap:8px;right:12px}
  .story-overlay .story-viewer .story-owner-action{width:44px;height:44px}
 }
