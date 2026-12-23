@@ -2775,3 +2775,52 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer .story-bottom-like .story-action-button.liked svg{
   fill:url(#story-like-fill)!important;
 }
+
+
+/* Story viewer: controles contidos no viewport e painel de comentários em modo compacto. */
+.story-overlay,.story-overlay *{box-sizing:border-box}
+.story-overlay .story-viewer{width:100%;max-width:100vw;overflow:hidden}
+.story-overlay .story-viewer-bottom-controls{
+  left:max(12px,env(safe-area-inset-left))!important;
+  right:max(12px,env(safe-area-inset-right))!important;
+  bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-width:calc(100vw - 24px)!important;
+  min-width:0!important;gap:clamp(5px,2vw,12px)!important;
+  display:flex!important;align-items:center!important;
+}
+.story-overlay .story-inline-reply{min-width:0!important;max-width:100%!important;flex:1 1 0!important}
+.story-overlay .story-inline-reply input{min-width:0!important;width:100%!important}
+.story-overlay .story-bottom-social-action{flex:0 0 36px!important;width:36px!important;min-width:36px!important}
+.story-overlay .story-bottom-social-action .story-action-button{width:36px!important;min-width:36px!important}
+.story-overlay .story-comments-backdrop{
+  position:absolute!important;inset:0!important;display:flex!important;align-items:flex-end!important;
+  justify-content:center!important;padding:0!important;background:rgba(1,3,12,.38)!important;
+  backdrop-filter:blur(5px)!important;z-index:30!important;
+}
+.story-overlay .story-comments-sheet{
+  width:100%!important;max-width:620px!important;height:min(54dvh,560px)!important;
+  max-height:54dvh!important;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;padding:0 16px max(12px,env(safe-area-inset-bottom))!important;
+  border-radius:22px 22px 0 0!important;
+}
+.story-overlay .story-comments-sheet .story-comments-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+.story-overlay .story-comments-sheet>form{flex:none!important}
+.story-overlay .story-viewer.comments-open .story-full-image{
+  top:0!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:auto!important;height:43dvh!important;max-width:100%!important;
+  aspect-ratio:9/16!important;max-height:43dvh!important;object-fit:contain!important;
+  transform:translateX(-50%)!important;border-radius:0 0 16px 16px!important;
+}
+.story-overlay .story-viewer.comments-open>header{
+  top:calc(env(safe-area-inset-top) + 12px)!important;left:12px!important;right:12px!important;
+}
+.story-overlay .story-viewer.comments-open .story-progress{top:calc(env(safe-area-inset-top) + 5px)!important;left:12px!important;right:12px!important}
+.story-overlay .story-viewer.comments-open .story-caption,
+.story-overlay .story-viewer.comments-open .story-hit,
+.story-overlay .story-viewer.comments-open .story-viewer-bottom-controls{display:none!important}
+@media(max-width:380px){
+ .story-overlay .story-viewer-bottom-controls{gap:4px!important}
+ .story-overlay .story-bottom-social-action,.story-overlay .story-bottom-social-action .story-action-button{flex-basis:32px!important;width:32px!important;min-width:32px!important}
+ .story-overlay .story-inline-reply{padding-left:8px!important}
+ .story-overlay .story-inline-reply>button{flex-basis:34px!important;width:34px!important}
+}
