@@ -15,6 +15,7 @@ type Props = {
   followers?: number | null;
   nonFollowers?: number | null;
   onShare?: () => void | Promise<void>;
+  onOpenComments?: () => void;
   onAddToHighlights?: (name: string) => void | Promise<void>;
   onSave?: () => void | Promise<void>;
   onDelete?: () => void | Promise<void>;
@@ -35,7 +36,7 @@ const unavailableStyle: CSSProperties = { ...buttonStyle, opacity: .48, cursor: 
 
 export default function StoryCreatorInsights({
   storyName, image, likes, replies, viewers = [], views = null, shares = null,
-  followers = null, nonFollowers = null, onShare, onAddToHighlights, onSave, onDelete
+  followers = null, nonFollowers = null, onShare, onOpenComments, onAddToHighlights, onSave, onDelete
 }: Props) {
   const [panel, setPanel] = useState<Panel>("closed");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -61,22 +62,20 @@ export default function StoryCreatorInsights({
   const formattedViews = typeof views === "number" ? new Intl.NumberFormat("pt-BR").format(views) : "—";
 
   return <>
-    <div data-story-creator-controls onClick={e => e.stopPropagation()} style={{ position:"absolute", zIndex:13, top:"calc(env(safe-area-inset-top) + 88px)", right:14, display:"flex", gap:10 }}>
-      <button type="button" aria-label="Ver visualizações" title="Visualizações" onClick={() => setPanel("views")} style={{...buttonStyle,width:44,height:44,padding:0,borderRadius:"50%",fontSize:20}}>◉</button>
-      <button type="button" aria-label="Configurações do Story" title="Configurações" onClick={() => setPanel("more")} style={{...buttonStyle,width:44,height:44,padding:0,borderRadius:"50%",fontSize:20}}>⚙</button>
-    </div>
-    <div data-story-creator-controls onClick={e => e.stopPropagation()} style={{ position: "absolute", zIndex: 12, left: 12, right: 12, bottom: "calc(18px + env(safe-area-inset-bottom))", display: "grid", gap: 10, color: "white" }}>
-      <button type="button" onClick={() => setPanel("views")} style={{ ...buttonStyle, justifyContent: "flex-start", padding: 13, background: "linear-gradient(110deg,rgba(8,17,34,.96),rgba(28,15,54,.96)) padding-box,linear-gradient(105deg,#43dcff,#786cff 58%,#d65bdc) border-box" }}>
-        {icon("◉")}<span style={{ flex: 1, textAlign: "left" }}><strong style={{ display: "block", fontSize: 12 }}>Atividade</strong><small style={{ color: "#9ca9c1" }}>Ver quem visualizou seu Story</small></span><b style={{ color: "#8beaff", fontSize: 22 }}>{formattedViews}</b>
+    <div data-story-creator-controls className="story-owner-actions" onClick={e => e.stopPropagation()} aria-label="Ações do Story publicado">
+      <button type="button" className="story-owner-action" aria-label="Visualizações" title="Visualizações" onClick={() => setPanel("views")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
       </button>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 7 }}>
-        <button type="button" onClick={() => setPanel("stats")} style={buttonStyle}>{icon("▥")}<span>Estatísticas</span></button>
-        <button type="button" disabled={!onShare || busy} onClick={() => void runAction(onShare)} style={onShare ? buttonStyle : unavailableStyle}>{icon("↗")}<span>Compartilhar</span></button>
-        <button type="button" disabled={busy} onClick={() => setPanel("highlight")} style={buttonStyle}>{icon("☆")}<span>Destaque</span></button>
-        <button type="button" onClick={() => setPanel("more")} style={buttonStyle}>{icon("•••")}<span>Mais</span></button>
-      </div>
-      {!onShare || !onAddToHighlights ? <small style={{ color: "#a2aec4", textAlign: "center", fontSize: 10 }}>Ações que dependem do servidor serão habilitadas após a integração.</small> : null}
-      {actionNotice && <small role="status" style={{ color: "#ffb4c0", textAlign: "center", fontSize: 10 }}>{actionNotice}</small>}
+      <button type="button" className="story-owner-action" aria-label="Comentários" title="Comentários" onClick={() => onOpenComments?.()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-8 8H5l-2 2v-6a8 8 0 1 1 17.5-4Z"/></svg>
+      </button>
+      <button type="button" className="story-owner-action" aria-label="Compartilhar" title="Compartilhar" disabled={!onShare || busy} onClick={() => void runAction(onShare)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      </button>
+      <button type="button" className="story-owner-action" aria-label="Configurações" title="Configurações" onClick={() => setPanel("more")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 2Z"/></svg>
+      </button>
+      {actionNotice && <span role="status" className="story-owner-action-notice">{actionNotice}</span>}
     </div>
 
     {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "#020308", color: "#f7f8ff", display: "flex", justifyContent: "center" }}>
