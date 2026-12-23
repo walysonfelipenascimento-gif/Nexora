@@ -272,12 +272,18 @@ export default function Home() {
   const storyVideoRef = useRef<HTMLVideoElement>(null);
   const storyTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const storyControlsTimerRef = useRef<number | null>(null);
+  const storyCleanHoldTimerRef = useRef<number | null>(null);
+  const storyCleanModeRef = useRef(false);
+  const storyLongHoldTriggeredRef = useRef(false);
   const storyTapRevealsControlsRef = useRef(false);
   const storyRailRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!activeStory) return;
     revealStoryControls();
-    return () => { if (storyControlsTimerRef.current !== null) window.clearTimeout(storyControlsTimerRef.current); };
+    return () => {
+      if (storyControlsTimerRef.current !== null) window.clearTimeout(storyControlsTimerRef.current);
+      if (storyCleanHoldTimerRef.current !== null) window.clearTimeout(storyCleanHoldTimerRef.current);
+    };
   }, [activeStory]);
   useEffect(() => {
     const video = storyVideoRef.current;
@@ -807,22 +813,35 @@ export default function Home() {
   }
 
   function revealStoryControls() {
+    storyCleanModeRef.current = false;
     setStoryControlsVisible(true);
     if (storyControlsTimerRef.current !== null) window.clearTimeout(storyControlsTimerRef.current);
-    storyControlsTimerRef.current = window.setTimeout(() => setStoryControlsVisible(false), 5000);
   }
 
   function handleStoryPressStart(event: React.PointerEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
     if (target.closest("button:not(.story-hit), input, textarea, form, .story-comments-sheet, .story-action-rail, .story-bottom-bubbles")) return;
-    storyTapRevealsControlsRef.current = !storyControlsVisible;
-    revealStoryControls();
+    if (!storyControlsVisible) {
+      storyTapRevealsControlsRef.current = true;
+      return;
+    }
+    storyLongHoldTriggeredRef.current = false;
     setIsStoryPaused(true);
+    if (storyCleanHoldTimerRef.current !== null) window.clearTimeout(storyCleanHoldTimerRef.current);
+    storyCleanHoldTimerRef.current = window.setTimeout(() => {
+      storyCleanModeRef.current = true;
+      storyLongHoldTriggeredRef.current = true;
+      setStoryControlsVisible(false);
+      storyCleanHoldTimerRef.current = null;
+    }, 5000);
   }
 
   function handleStoryPressEnd() {
+    if (storyCleanHoldTimerRef.current !== null) {
+      window.clearTimeout(storyCleanHoldTimerRef.current);
+      storyCleanHoldTimerRef.current = null;
+    }
     setIsStoryPaused(false);
-    revealStoryControls();
   }
 
   function currentStoryKey() {
@@ -877,7 +896,12 @@ export default function Home() {
 
   function handleStoryMediaTap(event: React.MouseEvent<HTMLElement>) {
     event.stopPropagation();
-    if (storyTapRevealsControlsRef.current) { storyTapRevealsControlsRef.current = false; return; }
+    if (storyTapRevealsControlsRef.current || storyCleanModeRef.current || storyLongHoldTriggeredRef.current) {
+      storyTapRevealsControlsRef.current = false;
+      storyLongHoldTriggeredRef.current = false;
+      revealStoryControls();
+      return;
+    }
     const now = Date.now();
     if (now - lastStoryTapRef.current < 320) {
       if (mediaTapTimerRef.current) window.clearTimeout(mediaTapTimerRef.current);
