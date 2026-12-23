@@ -68,7 +68,7 @@ export default function StoryCreatorInsights({
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 7 }}>
         <button type="button" onClick={() => setPanel("stats")} style={buttonStyle}>{icon("▥")}<span>Estatísticas</span></button>
         <button type="button" disabled={!onShare || busy} onClick={() => void runAction(onShare)} style={onShare ? buttonStyle : unavailableStyle}>{icon("↗")}<span>Compartilhar</span></button>
-        <button type="button" disabled={!onAddToHighlights || busy} onClick={() => setPanel("highlight")} style={onAddToHighlights ? buttonStyle : unavailableStyle}>{icon("☆")}<span>Destaque</span></button>
+        <button type="button" disabled={busy} onClick={() => setPanel("highlight")} style={buttonStyle}>{icon("☆")}<span>Destaque</span></button>
         <button type="button" onClick={() => setPanel("more")} style={buttonStyle}>{icon("•••")}<span>Mais</span></button>
       </div>
       {!onShare || !onAddToHighlights ? <small style={{ color: "#a2aec4", textAlign: "center", fontSize: 10 }}>Ações que dependem do servidor serão habilitadas após a integração.</small> : null}
