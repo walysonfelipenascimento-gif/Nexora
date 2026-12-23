@@ -19,6 +19,7 @@ type Props = {
   onAddToHighlights?: (name: string) => void | Promise<void>;
   onSave?: () => void | Promise<void>;
   onDelete?: () => void | Promise<void>;
+  onPanelChange?: (open: boolean) => void;
 };
 
 type Panel = "closed" | "views" | "stats" | "highlight" | "more";
@@ -36,7 +37,7 @@ const unavailableStyle: CSSProperties = { ...buttonStyle, opacity: .48, cursor: 
 
 export default function StoryCreatorInsights({
   storyName, image, likes, replies, viewers = [], views = null, shares = null,
-  followers = null, nonFollowers = null, onShare, onOpenComments, onAddToHighlights, onSave, onDelete
+  followers = null, nonFollowers = null, onShare, onOpenComments, onAddToHighlights, onSave, onDelete, onPanelChange
 }: Props) {
   const [panel, setPanel] = useState<Panel>("closed");
   const [activityExpanded, setActivityExpanded] = useState(false);
@@ -51,8 +52,9 @@ export default function StoryCreatorInsights({
     if (!term) return viewers;
     return viewers.filter(v => v.name.toLocaleLowerCase("pt-BR").includes(term) || (v.username || "").toLocaleLowerCase("pt-BR").includes(term));
   }, [viewers, query]);
-  const close = () => { setPanel("closed"); setSearchOpen(false); setQuery(""); setActivityExpanded(false); };
-  const openActivity = () => { setActivityExpanded(false); setPanel("views"); };
+  const openPanel = (next: Panel) => { setPanel(next); onPanelChange?.(next !== "closed"); };
+  const close = () => { setPanel("closed"); onPanelChange?.(false); setSearchOpen(false); setQuery(""); setActivityExpanded(false); };
+  const openActivity = () => { setActivityExpanded(false); openPanel("views"); };
   const onActivityDragStart = (event: PointerEvent<HTMLDivElement>) => {
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -88,14 +90,15 @@ export default function StoryCreatorInsights({
       <button type="button" className="story-owner-action" aria-label="Compartilhar" title="Compartilhar" disabled={!onShare || busy} onClick={() => void runAction(onShare)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
       </button>
-      <button type="button" className="story-owner-action" aria-label="Configurações" title="Configurações" onClick={() => setPanel("more")}>
+      <button type="button" className="story-owner-action" aria-label="Configurações" title="Configurações" onClick={() => openPanel("more")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 2Z"/></svg>
       </button>
       {actionNotice && <span role="status" className="story-owner-action-notice">{actionNotice}</span>}
     </div>
 
-    {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+    {panel !== "closed" && <div className="story-owner-panel-overlay" role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 680, height: activityExpanded ? "min(91dvh, 900px)" : "min(51dvh, 470px)", minHeight: activityExpanded ? 360 : 300, overflow: "hidden", display: "flex", flexDirection: "column", padding: "0 17px calc(env(safe-area-inset-bottom) + 12px)", borderRadius: "25px 25px 0 0", border: "1px solid #ffffff24", borderBottom: 0, background: "radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.97)", boxShadow: "0 -18px 65px rgba(0,0,0,.48)", backdropFilter: "blur(22px)", transition: dragStartY.current === null ? "height .28s cubic-bezier(.2,.8,.2,1)" : "none" }}>
+        <div className="story-owner-panel-preview"><img src={image} alt="" /></div>
         <div onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} role="button" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActivityExpanded(v => !v); } }} aria-label={activityExpanded ? "Recolher painel de atividade" : "Expandir painel de atividade"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
           <span style={{width:43,height:4,borderRadius:8,background:"#aebbd2",boxShadow:"0 1px 8px #0008"}}/>
         </div>
@@ -139,6 +142,7 @@ export default function StoryCreatorInsights({
         <small style={{ display:"block",textAlign: "center", color: "#65728a",paddingTop:10 }}>Conectando pessoas, marcas e oportunidades.</small>
         </div>
       </section> : <section onClick={e => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 560, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
+        <div className="story-owner-panel-preview"><img src={image} alt="" /></div>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}><span><small style={{ color: "#7fe6ff", letterSpacing: 1.5 }}>NEXORA · STORY</small><strong style={{ display: "block", fontSize: 21 }}>{panel === "stats" ? "Estatísticas" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções"}</strong></span><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar painel">×</button></header>
         {panel === "stats" && <StoryStatistics storyName={storyName} image={image} data={{ views, likes, replies, shares, followers, nonFollowers }} dataNote="Curtidas e respostas mostradas aqui refletem somente o estado local desta sessão. Visualizações, compartilhamentos e público dependem da integração de eventos do servidor."/>}
         {panel === "highlight" && <><img src={image} alt="" loading="lazy" style={{ width: 60, height: 82, objectFit: "cover", borderRadius: 9 }}/><label htmlFor="nx-story-highlight-name" style={{ display: "block", margin: "15px 0 7px", fontSize: 11 }}>Nome do destaque</label><input id="nx-story-highlight-name" value={highlightName} onChange={e => setHighlightName(e.target.value)} maxLength={24} style={{ width: "100%", padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#0a1020", color: "white" }}/><button type="button" disabled={!onAddToHighlights || !highlightName.trim() || busy} onClick={() => void runAction(() => onAddToHighlights?.(highlightName.trim()))} style={{ ...(onAddToHighlights ? buttonStyle : unavailableStyle), width: "100%", marginTop: 14, background: "linear-gradient(100deg,#51e5ff,#9170ff 58%,#e35bd3)", color: "#080b18" }}>{busy ? "Salvando…" : "Adicionar aos Destaques"}</button>{!onAddToHighlights && <small style={{ color: "#8995ad" }}>A integração de Destaques ainda não está disponível; nada será salvo por enquanto.</small>}</>}
@@ -149,13 +153,13 @@ export default function StoryCreatorInsights({
           <button type="button" disabled={!onSave || busy} onClick={() => void runAction(onSave)} style={{ ...(onSave ? buttonStyle : unavailableStyle), width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
             <span aria-hidden="true" style={{fontSize:18,color:"#a9a0ff"}}>⇩</span><span style={{flex:1}}>Salvar</span>{!onSave && <small style={{color:"#8995ad",fontWeight:600}}>Indisponível</small>}
           </button>
-          <button type="button" onClick={() => setPanel("stats")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+          <button type="button" onClick={() => openPanel("stats")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
             <span aria-hidden="true" style={{fontSize:18,color:"#c49aff"}}>▥</span><span style={{flex:1}}>Dados</span><small style={{color:"#9ba8c0",fontWeight:600}}>Estatísticas e insights</small>
           </button>
           <button type="button" disabled={!onDelete || busy} onClick={() => { if (onDelete && window.confirm("Excluir este Story permanentemente?")) void runAction(onDelete); }} style={{ ...(onDelete ? buttonStyle : unavailableStyle), width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px", color: "#ff8296" }}>
             <span aria-hidden="true" style={{fontSize:18}}>⌫</span><span style={{flex:1}}>Excluir</span>{!onDelete && <small style={{color:"#8995ad",fontWeight:600}}>Indisponível</small>}
           </button>
-          <button type="button" onClick={() => setPanel("highlight")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+          <button type="button" onClick={() => openPanel("highlight")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
             <span aria-hidden="true" style={{fontSize:18,color:"#ffd77a"}}>☆</span><span style={{flex:1}}>Destacar</span><small style={{color:"#9ba8c0",fontWeight:600}}>Adicionar aos destaques</small>
           </button>
           <div style={{padding:"12px 13px",border:"1px solid #ffffff20",borderRadius:14,background:"linear-gradient(120deg,#102239,#201536)"}}>
@@ -174,6 +178,7 @@ export default function StoryCreatorInsights({
           </div>
         </div>}
       </section>}
+      <button type="button" className="story-owner-panel-collapse" onClick={close} aria-label="Recolher painel e expandir Story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
     </div>}
   </>;
 }
