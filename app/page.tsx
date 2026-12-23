@@ -896,9 +896,12 @@ export default function Home() {
 
   function handleStoryMediaTap(event: React.MouseEvent<HTMLElement>) {
     event.stopPropagation();
-    if (storyTapRevealsControlsRef.current || storyCleanModeRef.current || storyLongHoldTriggeredRef.current) {
-      storyTapRevealsControlsRef.current = false;
+    if (storyLongHoldTriggeredRef.current) {
       storyLongHoldTriggeredRef.current = false;
+      return;
+    }
+    if (storyTapRevealsControlsRef.current || storyCleanModeRef.current) {
+      storyTapRevealsControlsRef.current = false;
       revealStoryControls();
       return;
     }
