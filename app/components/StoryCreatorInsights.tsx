@@ -31,7 +31,7 @@ const buttonStyle: CSSProperties = {
   cursor: "pointer", transition: "transform .18s ease,filter .18s ease,box-shadow .18s ease"
 };
 
-const unavailableStyle: React.CSSProperties = { ...buttonStyle, opacity: .48, cursor: "not-allowed", filter: "saturate(.45)" };
+const unavailableStyle: CSSProperties = { ...buttonStyle, opacity: .48, cursor: "not-allowed", filter: "saturate(.45)" };
 
 export default function StoryCreatorInsights({
   storyName, image, likes, replies, viewers = [], views = null, shares = null,
