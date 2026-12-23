@@ -2746,3 +2746,32 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
     width:26px!important;height:26px!important;
   }
 }
+
+
+/* Acabamento final dos ícones de Story: sem balões; somente o traço degradê. */
+.story-overlay .story-viewer .story-bottom-social-action,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button:hover,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button:active,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button.liked{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+  color:transparent!important;
+  text-shadow:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action svg{
+  fill:none;
+  filter:drop-shadow(0 0 5px rgba(134,111,255,.35))!important;
+}
+.story-overlay .story-viewer .story-bottom-like .story-action-button.liked svg{
+  fill:url(#story-like-fill)!important;
+}
