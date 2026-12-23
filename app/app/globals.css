@@ -3232,3 +3232,12 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 }
 
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{display:none!important}
+
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet[data-expanded="true"]{
+  height:100dvh!important;max-height:100dvh!important;
+  border-radius:0!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet .story-owner-panel-drag-handle{
+  cursor:grab!important;user-select:none!important;-webkit-user-select:none!important;
+  touch-action:pan-y!important;
+}
