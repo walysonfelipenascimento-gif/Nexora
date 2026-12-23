@@ -2704,3 +2704,45 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
     width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important;
   }
 }
+
+
+/* Stories: Curtir e Comentários ocupam os lugares das antigas setas inferiores. */
+.story-overlay .story-viewer .story-action-rail{display:none!important}
+.story-overlay .story-viewer .story-viewer-bottom-controls{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;width:100%!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 42px!important;width:42px!important;height:48px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action svg{
+  width:28px!important;height:28px!important;overflow:visible!important;
+  filter:drop-shadow(0 0 7px rgba(120,130,255,.48))!important;
+}
+.story-overlay .story-viewer .story-bottom-like .story-action-button:active,
+.story-overlay .story-viewer .story-bottom-comments .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+.story-overlay .story-viewer .story-inline-reply{
+  flex:1 1 auto!important;min-width:0!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-viewer-bottom-controls{gap:7px!important}
+  .story-overlay .story-viewer .story-bottom-social-action{
+    flex-basis:36px!important;width:36px!important;height:44px!important;
+  }
+  .story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+    width:36px!important;height:36px!important;min-width:36px!important;
+  }
+  .story-overlay .story-viewer .story-bottom-social-action svg{
+    width:26px!important;height:26px!important;
+  }
+}
