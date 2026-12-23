@@ -2824,3 +2824,36 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-inline-reply{padding-left:8px!important}
  .story-overlay .story-inline-reply>button{flex-basis:34px!important;width:34px!important}
 }
+
+
+/* Stories: pausa somente enquanto o dedo permanece pressionado; controles somem suavemente após inatividade. */
+.story-overlay .story-viewer>header,
+.story-overlay .story-viewer .story-viewer-bottom-controls,
+.story-overlay .story-viewer .story-caption,
+.story-overlay .story-viewer .story-creator-insights,
+.story-overlay .story-viewer [data-story-creator-controls]{
+  transition:opacity .7s ease,visibility .7s ease,transform .7s ease!important;
+}
+.story-overlay .story-viewer.story-controls-hidden>header,
+.story-overlay .story-viewer.story-controls-hidden .story-viewer-bottom-controls,
+.story-overlay .story-viewer.story-controls-hidden .story-caption,
+.story-overlay .story-viewer.story-controls-hidden .story-creator-insights,
+.story-overlay .story-viewer.story-controls-hidden [data-story-creator-controls]{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.story-overlay .story-viewer:not(.story-controls-hidden)>header,
+.story-overlay .story-viewer:not(.story-controls-hidden) .story-viewer-bottom-controls{
+  opacity:1;
+  visibility:visible;
+}
+.story-overlay .story-viewer .story-progress{transition:opacity .7s ease!important}
+.story-overlay .story-viewer.story-controls-hidden .story-progress{opacity:.38!important}
+.story-overlay .story-viewer .story-pause-button,
+.story-overlay .story-viewer .story-resume-overlay{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  .story-overlay .story-viewer>header,
+  .story-overlay .story-viewer .story-viewer-bottom-controls,
+  .story-overlay .story-viewer .story-caption{transition:none!important}
+}
