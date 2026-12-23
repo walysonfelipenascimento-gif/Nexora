@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type NormalStoryViewerProps = {
   name: string;
@@ -64,7 +64,7 @@ export default function NormalStoryViewer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose, onNext, onPrevious, onTogglePlayback]);
 
-  function sendReply(event: React.FormEvent<HTMLFormElement>) {
+  function sendReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = reply.trim();
     if (!message) return;
