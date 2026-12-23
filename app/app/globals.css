@@ -2666,3 +2666,41 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   .story-overlay .story-viewer .story-action-rail{right:20px!important;gap:24px!important}
   .story-overlay .story-viewer .story-action-rail .story-action-button{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}
 }
+
+
+/* Stories: setas laterais pareadas com Curtir e Comentários, sem controles duplicados embaixo. */
+.story-overlay .story-viewer .story-action-rail{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:20px!important;width:auto!important;right:18px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-pair{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-action-button,
+.story-overlay .story-viewer .story-action-pair .story-side-step{
+  width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-action-button svg,
+.story-overlay .story-viewer .story-action-pair .story-side-step svg{
+  filter:drop-shadow(0 0 7px rgba(110,190,255,.48))!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-side-step:active,
+.story-overlay .story-viewer .story-action-pair .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+.story-overlay .story-viewer .story-viewer-bottom-controls{
+  justify-content:center!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-action-rail{right:12px!important;gap:18px!important}
+  .story-overlay .story-viewer .story-action-pair{gap:8px!important}
+  .story-overlay .story-viewer .story-action-pair .story-action-button,
+  .story-overlay .story-viewer .story-action-pair .story-side-step{
+    width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important;
+  }
+}
