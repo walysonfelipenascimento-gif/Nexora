@@ -949,11 +949,18 @@ export default function Home() {
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       if (event.key === "ArrowRight") { event.preventDefault(); goNextStory(); }
       else if (event.key === "ArrowLeft") { event.preventDefault(); goPreviousStory(); }
-      else if (event.key === " " || event.key === "k") { event.preventDefault(); toggleStoryPlayback(); }
+      else if (event.key === " " || event.key === "k") { event.preventDefault(); setIsStoryPaused(true); }
       else if (event.key === "Escape") closeStoryViewer();
     };
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === " " || event.key === "k") setIsStoryPaused(false);
+    };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
   }, [activeStory, activeStoryIndex, stories]);
 
   useEffect(() => {
