@@ -44,7 +44,7 @@ export default function StoryCreatorInsights({ storyName, image, likes, replies 
       </div>
 
       {screen !== "none" && (
-        <div className={`nx-story-owner-backdrop ${screen === "views" ? "is-fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label={screen === "views" ? "Visualizadores do Story" : screen === "stats" ? "Estatísticas do Story" : screen === "highlight" ? "Adicionar aos Destaques" : "Opções do Story"} onClick={() => setScreen("none")}>
+        <div className={`nx-story-owner-backdrop ${screen === "views" || screen === "stats" ? "is-fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label={screen === "views" ? "Visualizadores do Story" : screen === "stats" ? "Estatísticas do Story" : screen === "highlight" ? "Adicionar aos Destaques" : "Opções do Story"} onClick={() => setScreen("none")}>
           {screen === "views" ? (
             <section className="nx-story-viewers-screen" onClick={(event) => event.stopPropagation()}>
               <header className="nx-story-viewers-top">
@@ -70,6 +70,36 @@ export default function StoryCreatorInsights({ storyName, image, likes, replies 
               </div>
               <div className="nx-story-viewers-bottom-glow" aria-hidden="true"/>
             </section>
+          ) : screen === "stats" ? (
+            <section className="nx-story-stats-screen" onClick={(event) => event.stopPropagation()}>
+              <header className="nx-story-stats-header">
+                <button type="button" onClick={() => setScreen("none")} aria-label="Voltar">‹</button>
+                <div><small>NEXORA · INSIGHTS</small><h2>Estatísticas</h2></div>
+                <button type="button" onClick={() => setScreen("none")} aria-label="Fechar">×</button>
+              </header>
+              <div className="nx-story-stats-story">
+                <img src={image} alt={`Prévia do Story: ${storyName}`}/>
+                <div><strong>{storyName}</strong><span>Desempenho deste Story</span></div>
+              </div>
+              <div className="nx-story-stats-section-title">Visão geral</div>
+              <div className="nx-story-stats-grid">
+                <article className="primary"><span><Icon name="eye"/> Visualizações</span><strong>—</strong><small>Dados ainda não conectados</small></article>
+                <article><span>♡ Curtidas</span><strong>{likes}</strong><small>Interações recebidas</small></article>
+                <article><span>↩ Respostas</span><strong>{replies}</strong><small>Respostas ao Story</small></article>
+                <article><span>⇧ Compartilhamentos</span><strong>—</strong><small>Dados ainda não conectados</small></article>
+              </div>
+              <div className="nx-story-stats-section-title">Interações</div>
+              <div className="nx-story-stats-panel">
+                <div className="nx-story-stats-panel-heading"><strong>Atividade do público</strong><span>Este Story</span></div>
+                <div className="nx-story-stats-bars">
+                  <div><span>Curtidas</span><div><i style={{width: likes > 0 ? "100%" : "0%"}}/></div><b>{likes}</b></div>
+                  <div><span>Respostas</span><div><i style={{width: replies > 0 ? "100%" : "0%"}}/></div><b>{replies}</b></div>
+                  <div><span>Compartilhamentos</span><div><i className="muted"/></div><b>—</b></div>
+                </div>
+              </div>
+              <div className="nx-story-stats-note">As métricas indisponíveis serão preenchidas quando a integração de Insights estiver conectada. Nenhum valor estimado é exibido.</div>
+              <div className="nx-story-stats-bottom-glow" aria-hidden="true"/>
+            </section>
           ) : (
             <section className="nx-story-owner-sheet" onClick={(event) => event.stopPropagation()}>
               <div className="nx-story-owner-handle" />
@@ -78,16 +108,6 @@ export default function StoryCreatorInsights({ storyName, image, likes, replies 
                 <button type="button" onClick={() => setScreen("none")} aria-label="Fechar">×</button>
               </header>
 
-              {screen === "stats" && <>
-                <div className="nx-story-owner-summary">
-                  <div><strong>—</strong><span>Visualizações</span></div>
-                  <div><strong>{likes}</strong><span>Curtidas</span></div>
-                  <div><strong>{replies}</strong><span>Respostas</span></div>
-                  <div><strong>—</strong><span>Compartilhamentos</span></div>
-                </div>
-                <div className="nx-story-owner-section-title">Desempenho do Story</div>
-                <div className="nx-story-owner-empty"><span>◉</span><strong>Estatísticas do Story</strong><p>Os indicadores serão apresentados nesta área quando os dados estiverem conectados.</p></div>
-              </>}
 
               {screen === "highlight" && <>
                 <div className="nx-story-owner-highlight-preview"><img src={image} alt="" /><div><strong>{storyName}</strong><span>Adicionar este Story a um Destaque do perfil</span></div></div>
@@ -137,6 +157,25 @@ export default function StoryCreatorInsights({ storyName, image, likes, replies 
         .nx-story-viewers-empty-icon svg{width:26px;height:26px}
         .nx-story-viewers-empty strong{font-size:14px}.nx-story-viewers-empty p{max-width:270px;margin:0;color:#929db5;font-size:11px;line-height:1.6}
         .nx-story-viewers-bottom-glow{position:absolute;z-index:-1;left:-10%;right:-10%;bottom:-34px;height:100px;border-radius:50%;background:linear-gradient(90deg,#00cfff55,#5d4cff44,#a52cff55);filter:blur(30px)}
+        .nx-story-stats-screen{position:relative;isolation:isolate;width:100%;height:100dvh;overflow:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(ellipse at 0% 0%,#09265a66,transparent 42%),radial-gradient(ellipse at 100% 72%,#4010784d,transparent 38%),#03050b;color:#f6f7ff}
+        .nx-story-stats-header{display:flex;align-items:center;justify-content:space-between;min-height:54px}
+        .nx-story-stats-header>button{width:42px;height:42px;border:1px solid #ffffff1a;border-radius:50%;background:#ffffff08;color:#fff;font-size:27px}
+        .nx-story-stats-header>div{flex:1;text-align:center}.nx-story-stats-header small{font-size:9px;letter-spacing:1.8px;color:#78dfff;font-weight:850}.nx-story-stats-header h2{margin:3px 0 0;font-size:21px}
+        .nx-story-stats-story{display:flex;align-items:center;gap:13px;margin:22px 0 24px;padding:11px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(110deg,#ffffff0c,#ffffff04)}
+        .nx-story-stats-story img{width:56px;height:76px;border-radius:10px;object-fit:cover;background:#101522}
+        .nx-story-stats-story div{display:flex;flex-direction:column;gap:6px}.nx-story-stats-story strong{font-size:13px}.nx-story-stats-story span{font-size:11px;color:#95a1ba}
+        .nx-story-stats-section-title{margin:4px 0 12px;font-size:14px;font-weight:850}
+        .nx-story-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .nx-story-stats-grid article{display:flex;flex-direction:column;gap:8px;min-height:112px;padding:14px;border:1px solid #ffffff17;border-radius:17px;background:linear-gradient(145deg,#151a2a,#0b0e18)}
+        .nx-story-stats-grid article.primary{border-color:#28cfff55;background:linear-gradient(145deg,#10243a,#101326)}
+        .nx-story-stats-grid article span{display:flex;align-items:center;gap:6px;color:#c4cce0;font-size:11px}.nx-story-stats-grid article span svg{width:15px;height:15px;color:#78eaff}
+        .nx-story-stats-grid article strong{font-size:27px;line-height:1;background:linear-gradient(90deg,#65eaff,#b18aff);background-clip:text;color:transparent}
+        .nx-story-stats-grid article small{font-size:9px;color:#78859f}
+        .nx-story-stats-panel{padding:16px;border:1px solid #ffffff17;border-radius:18px;background:#0c101c}
+        .nx-story-stats-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.nx-story-stats-panel-heading strong{font-size:12px}.nx-story-stats-panel-heading span{font-size:10px;color:#7f8ba5}
+        .nx-story-stats-bars{display:flex;flex-direction:column;gap:16px}.nx-story-stats-bars>div{display:grid;grid-template-columns:88px 1fr 24px;align-items:center;gap:9px}.nx-story-stats-bars span{font-size:10px;color:#aeb8ce}.nx-story-stats-bars>div>div{height:7px;overflow:hidden;border-radius:8px;background:#ffffff12}.nx-story-stats-bars i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#20d5ff,#9b64ff)}.nx-story-stats-bars i.muted{width:0}.nx-story-stats-bars b{font-size:10px;text-align:right;color:#e9edff}
+        .nx-story-stats-note{margin:17px 2px 0;color:#78859d;font-size:10px;line-height:1.6}
+        .nx-story-stats-bottom-glow{position:fixed;z-index:-1;left:-10%;right:-10%;bottom:-50px;height:100px;border-radius:50%;background:linear-gradient(90deg,#00cfff44,#5d4cff44,#a52cff44);filter:blur(32px);pointer-events:none}
         .nx-story-owner-sheet{width:min(520px,100%);max-height:min(78dvh,720px);overflow:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid #ffffff20;border-radius:26px 26px 18px 18px;background:linear-gradient(155deg,#141b2c,#0a0d18 72%);color:#f7f8ff;box-shadow:0 20px 80px #0009}
         .nx-story-owner-handle{width:42px;height:4px;margin:0 auto 17px;border-radius:8px;background:#ffffff45}
         .nx-story-owner-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
