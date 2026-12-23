@@ -3,12 +3,12 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import StoryStatistics from "./StoryStatistics";
 
-type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string };
+type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string; viewCount?: number; interactions?: string[] };
 type Props = {
   storyName: string;
   image: string;
-  likes: number;
-  replies: number;
+  likes?: number | null;
+  replies?: number | null;
   viewers?: Viewer[];
   views?: number | null;
   shares?: number | null;
@@ -58,12 +58,14 @@ export default function StoryCreatorInsights({
     catch { setActionNotice("Não foi possível concluir esta ação. Tente novamente."); }
     finally { setBusy(false); }
   };
-  const formattedViews = typeof views === "number" ? new Intl.NumberFormat("pt-BR").format(views) : "—";
+  const formatMetric = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? new Intl.NumberFormat("pt-BR").format(value) : "—";
+  const formattedViews = formatMetric(views);
 
   return <>
     <div data-story-creator-controls className="story-owner-actions" onClick={e => e.stopPropagation()} aria-label="Ações do Story publicado">
-      <button type="button" className="story-owner-action" aria-label="Visualizações" title="Visualizações" onClick={() => setPanel("views")}>
+      <button type="button" className="story-owner-action story-owner-views-trigger" aria-label={`Visualizações: ${formattedViews}`} title="Visualizações" onClick={() => setPanel("views")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+        <span className="story-owner-views-count">{formattedViews}</span>
       </button>
       <button type="button" className="story-owner-action" aria-label="Comentários" title="Comentários" onClick={() => onOpenComments?.()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-8 8H5l-2 2v-6a8 8 0 1 1 17.5-4Z"/></svg>
@@ -80,6 +82,22 @@ export default function StoryCreatorInsights({
     {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "#020308", color: "#f7f8ff", display: "flex", justifyContent: "center" }}>
       {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", height: "100dvh", overflow: "auto", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top) + 12px) 17px calc(env(safe-area-inset-bottom) + 12px)", background: "radial-gradient(ellipse at 0 0,#0b2a555c,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208040,transparent 36%),#030408" }}>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar atividade">×</button></header>
+        <div aria-label="Interações do Story" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:7,margin:"16px 0 4px"}}>
+          {[
+            {label:"Pessoas",value:formatMetric(viewers.length),icon:"♙",color:"#70dcff"},
+            {label:"Curtidas",value:formatMetric(likes),icon:"♡",color:"#ff82c8"},
+            {label:"Respostas",value:formatMetric(replies),icon:"▱",color:"#b99aff"},
+            {label:"Compartilhamentos",value:formatMetric(shares),icon:"↗",color:"#65e5d4"}
+          ].map(metric=><div key={metric.label} style={{minWidth:0,padding:"10px 5px",textAlign:"center",border:"1px solid #ffffff18",borderRadius:12,background:"linear-gradient(145deg,#14243a,#17132b)"}}>
+            <span aria-hidden="true" style={{display:"block",fontSize:17,color:metric.color}}>{metric.icon}</span>
+            <strong style={{display:"block",fontSize:17,color:"#f5f7ff",fontVariantNumeric:"tabular-nums"}}>{metric.value}</strong>
+            <small style={{display:"block",fontSize:9,lineHeight:1.25,color:"#9ba8c0",overflowWrap:"anywhere"}}>{metric.label}</small>
+          </div>)}
+        </div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,margin:"8px 0 0",padding:"10px 12px",border:"1px solid #54dfff35",borderRadius:12,background:"linear-gradient(110deg,#102b3b88,#24163b99)"}}>
+          <span style={{fontSize:11,color:"#b8c7dc"}}>Visualizações totais <small style={{color:"#8392ac"}}>· vezes</small></span>
+          <strong style={{fontSize:20,color:"#8beaff",fontVariantNumeric:"tabular-nums"}}>{formattedViews}</strong>
+        </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, minHeight: 166 }}>
           <div style={{ width: 98, height: 154, overflow: "hidden", border: "1px solid #6b8cff70", borderRadius: 13, background: "#0b0d15" }}><img src={image} alt={"Story de " + storyName} loading="lazy" style={{ width: "100%", height: 115, objectFit: "cover" }}/><div style={{ display: "flex", justifyContent: "center", gap: 8, padding: 9 }}>◉ <b>{formattedViews}</b></div></div>
           <div style={{ width: 100, minHeight: 94, display: "grid", placeItems: "center", textAlign: "center", border: "1px dashed #ffffff30", borderRadius: 13, color: "#9aa7bf", padding: 10 }}><span style={{ fontSize: 22 }}>☆</span><small>Destaques indisponíveis</small></div>
@@ -90,14 +108,14 @@ export default function StoryCreatorInsights({
           <button type="button" disabled={!onShare || busy} onClick={() => void runAction(onShare)} style={onShare ? buttonStyle : unavailableStyle} aria-label="Compartilhar Story">⇧</button>
         </div>
         {searchOpen && <input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Pesquisar nome ou @usuário" aria-label="Pesquisar visualizadores" style={{ marginTop: 12, padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#111522", color: "white" }}/>}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 2px 12px", borderBottom: "1px solid #ffffff17" }}><span><strong style={{ display: "block", fontSize: 19 }}>Visualizadores</strong><small style={{ color: "#929db4" }}>Pessoas que viram este Story</small></span><b>{viewers.length ? viewers.length : "—"}</b></div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 2px 12px", borderBottom: "1px solid #ffffff17" }}><span><strong style={{ display: "block", fontSize: 19 }}>Visualizadores</strong><small style={{ color: "#929db4" }}>Contas diferentes que visualizaram · {formatMetric(viewers.length)} pessoas</small></span><b>{viewers.length ? viewers.length : "—"}</b></div>
         {filtered.length ? <div style={{ display: "grid", gap: 8, paddingTop: 12 }}>{filtered.map(v => <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 2px", borderBottom: "1px solid #ffffff12" }}>
           {v.avatar ? <img src={v.avatar} alt="" loading="lazy" style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover" }}/> : <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: "50%", display: "grid", placeItems: "center", background: "#17243b" }}>{v.name.slice(0,1).toUpperCase()}</span>}
-          <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: "block", fontSize: 13 }}>{v.name}</b>{v.username && <small style={{ color: "#8995ad" }}>@{v.username}</small>}</span><small style={{ color: "#8995ad" }}>{v.time || ""}</small>
+          <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: "block", fontSize: 13 }}>{v.name}</b>{v.username && <small style={{ color: "#8995ad" }}>@{v.username}</small>}</span><span style={{display:"grid",justifyItems:"end",gap:4}}><small style={{ color: "#8995ad" }}>{v.time || (typeof v.viewCount === "number" ? `Visualizou ${formatMetric(v.viewCount)} vezes` : "Visualizou")}</small>{v.interactions?.length ? <small style={{color:"#9bdfff",fontSize:9}}>{v.interactions.join(" · ")}</small> : null}</span>
         </div>)}</div> : <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 9, textAlign: "center", padding: 22 }}>
           <span style={{ display: "grid", placeItems: "center", width: 56, height: 56, border: "1px solid #55dfff50", borderRadius: "50%", color: "#8beaff", fontSize: 24 }}>◉</span>
           <strong>{query ? "Nenhuma pessoa encontrada" : "Lista de visualizadores indisponível"}</strong>
-          <p style={{ maxWidth: 290, margin: 0, color: "#929db5", fontSize: 11, lineHeight: 1.6 }}>{query ? "Tente pesquisar por outro nome ou usuário." : "Os visualizadores serão exibidos aqui quando os eventos reais estiverem conectados."}</p>
+          <p style={{ maxWidth: 290, margin: 0, color: "#929db5", fontSize: 11, lineHeight: 1.6 }}>{query ? "Tente pesquisar por outro nome ou usuário." : "Os perfis aparecerão aqui quando os eventos reais de visualização estiverem conectados. As métricas indisponíveis permanecem como traço, sem estimativas."}</p>
         </div>}
         <small style={{ textAlign: "center", color: "#65728a" }}>Conectando pessoas, marcas e oportunidades.</small>
       </section> : <section onClick={e => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 560, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
