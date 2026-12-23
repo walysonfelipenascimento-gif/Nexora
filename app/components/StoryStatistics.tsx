@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 
 export type StoryStatisticsData = {
   views?: number | null;
@@ -74,7 +74,7 @@ export default function StoryStatistics({ storyName, image, data, dataNote = "Os
     <section className="nx-story-stat-section">
       <h3>Público alcançado</h3>
       <div className="nx-story-stat-audience">
-        <div className={`nx-story-stat-donut${audience ? "" : " is-empty"}`} style={audience ? { "--followers": audience.followers + "%" } as React.CSSProperties : undefined}>
+        <div className={`nx-story-stat-donut${audience ? "" : " is-empty"}`} style={audience ? { "--followers": audience.followers + "%" } as CSSProperties : undefined}>
           <span>{audience ? "100%" : "—"}</span>
         </div>
         <div className="nx-story-stat-legend">
