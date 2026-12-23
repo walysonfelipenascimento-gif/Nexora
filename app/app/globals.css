@@ -2639,3 +2639,139 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer .story-step-button,
  .story-overlay .story-viewer .story-inline-reply>button{transition:none!important}
 }
+
+
+/* Stories: lateral minimalista — somente curtir e comentários, sem balões. */
+.story-overlay .story-viewer .story-action-rail{
+  right:22px!important;top:56%!important;width:auto!important;gap:22px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button{
+  width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  color:transparent!important;background:transparent!important;
+  box-shadow:none!important;backdrop-filter:none!important;filter:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button svg{
+  width:29px!important;height:29px!important;overflow:visible!important;
+  filter:drop-shadow(0 0 7px rgba(117,117,255,.42))!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button.liked{
+  color:transparent!important;border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-action-rail{right:20px!important;gap:24px!important}
+  .story-overlay .story-viewer .story-action-rail .story-action-button{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}
+}
+
+
+/* Stories: setas laterais pareadas com Curtir e Comentários, sem controles duplicados embaixo. */
+.story-overlay .story-viewer .story-action-rail{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:20px!important;width:auto!important;right:18px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-pair{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-action-button,
+.story-overlay .story-viewer .story-action-pair .story-side-step{
+  width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-action-button svg,
+.story-overlay .story-viewer .story-action-pair .story-side-step svg{
+  filter:drop-shadow(0 0 7px rgba(110,190,255,.48))!important;
+}
+.story-overlay .story-viewer .story-action-pair .story-side-step:active,
+.story-overlay .story-viewer .story-action-pair .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+.story-overlay .story-viewer .story-viewer-bottom-controls{
+  justify-content:center!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-action-rail{right:12px!important;gap:18px!important}
+  .story-overlay .story-viewer .story-action-pair{gap:8px!important}
+  .story-overlay .story-viewer .story-action-pair .story-action-button,
+  .story-overlay .story-viewer .story-action-pair .story-side-step{
+    width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important;
+  }
+}
+
+
+/* Stories: Curtir e Comentários ocupam os lugares das antigas setas inferiores. */
+.story-overlay .story-viewer .story-action-rail{display:none!important}
+.story-overlay .story-viewer .story-viewer-bottom-controls{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;width:100%!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 42px!important;width:42px!important;height:48px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action svg{
+  width:28px!important;height:28px!important;overflow:visible!important;
+  filter:drop-shadow(0 0 7px rgba(120,130,255,.48))!important;
+}
+.story-overlay .story-viewer .story-bottom-like .story-action-button:active,
+.story-overlay .story-viewer .story-bottom-comments .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+.story-overlay .story-viewer .story-inline-reply{
+  flex:1 1 auto!important;min-width:0!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-viewer-bottom-controls{gap:7px!important}
+  .story-overlay .story-viewer .story-bottom-social-action{
+    flex-basis:36px!important;width:36px!important;height:44px!important;
+  }
+  .story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+    width:36px!important;height:36px!important;min-width:36px!important;
+  }
+  .story-overlay .story-viewer .story-bottom-social-action svg{
+    width:26px!important;height:26px!important;
+  }
+}
+
+
+/* Acabamento final dos ícones de Story: sem balões; somente o traço degradê. */
+.story-overlay .story-viewer .story-bottom-social-action,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button:hover,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button:active,
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button.liked{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action .story-action-button{
+  color:transparent!important;
+  text-shadow:none!important;
+}
+.story-overlay .story-viewer .story-bottom-social-action svg{
+  fill:none;
+  filter:drop-shadow(0 0 5px rgba(134,111,255,.35))!important;
+}
+.story-overlay .story-viewer .story-bottom-like .story-action-button.liked svg{
+  fill:url(#story-like-fill)!important;
+}
