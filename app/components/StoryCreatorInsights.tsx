@@ -54,7 +54,7 @@ export default function StoryCreatorInsights({
   }, [viewers, query]);
   const openPanel = (next: Panel) => { setPanel(next); setPanelExpanded(false); onPanelChange?.(next !== "closed"); };
   const close = () => { setPanel("closed"); onPanelChange?.(false); setSearchOpen(false); setQuery(""); setPanelExpanded(false); };
-  const openActivity = () => { setActivityExpanded(false); openPanel("views"); };
+  const openActivity = () => { setPanelExpanded(false); openPanel("views"); };
   const onActivityDragStart = (event: PointerEvent<HTMLDivElement>) => {
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
