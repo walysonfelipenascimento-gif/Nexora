@@ -1,105 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-type Props = {
-  storyName: string;
-  image: string;
-  likes: number;
-  replies: number;
-};
+type Props = { storyName: string; image: string; likes: number; replies: number };
+type Panel = "closed" | "views" | "stats" | "highlight" | "more";
+
+const buttonStyle: React.CSSProperties = { border: "1px solid #ffffff24", borderRadius: 14, background: "#0b1020e8", color: "#f7f8ff", padding: "11px 12px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 11, fontWeight: 750 };
 
 export default function StoryCreatorInsights({ storyName, image, likes, replies }: Props) {
-  const [screen, setScreen] = useState<"none" | "stats" | "more" | "highlight">("none");
-  const [privacy, setPrivacy] = useState<"everyone" | "close">("everyone");
+  const [panel, setPanel] = useState<Panel>("closed");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [saved, setSaved] = useState(false);
+  const [privacy, setPrivacy] = useState<"all" | "close">("all");
+  const [highlightName, setHighlightName] = useState("Novo destaque");
+  const viewers = useMemo(() => [] as { id: string; name: string; avatar: string; time: string }[], []);
+  const filtered = viewers.filter((v) => v.name.toLowerCase().includes(query.toLowerCase()));
+  const close = () => { setPanel("closed"); setSearchOpen(false); setQuery(""); };
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: "Story na Nexora", url: image });
+      else await navigator.clipboard?.writeText(image);
+    } catch { /* compartilhamento cancelado */ }
+  };
+  const icon = (symbol: string) => <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{symbol}</span>;
 
-  return (
-    <>
-      <div className="nx-story-owner-tools" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="nx-story-owner-metrics" onClick={() => setScreen("stats")} aria-label="Abrir estatísticas do Story">
-          <span>◉ <strong>0</strong> visualizações</span>
-          <span>♡ <strong>{likes}</strong> curtidas</span>
-          <i>Ver estatísticas ↗</i>
-        </button>
-        <div className="nx-story-owner-actions">
-          <button type="button" onClick={() => setScreen("stats")}>Estatísticas</button>
-          <button type="button" onClick={() => setScreen("highlight")}>Destaque</button>
-          <button type="button" onClick={() => { void navigator.clipboard?.writeText(image).catch(() => undefined); }}>Compartilhar</button>
-          <button type="button" onClick={() => setScreen("more")} aria-label="Mais opções">•••</button>
-        </div>
+  return <>
+    <div onClick={(e) => e.stopPropagation()} style={{ position: "absolute", zIndex: 12, left: 12, right: 12, bottom: "calc(18px + env(safe-area-inset-bottom))", display: "grid", gap: 10, color: "white" }}>
+      <button type="button" onClick={() => setPanel("views")} style={{ ...buttonStyle, justifyContent: "flex-start", padding: 13, background: "linear-gradient(110deg,#080d18ed,#17112bed)" }}>
+        {icon("◉")}<span style={{ flex: 1, textAlign: "left" }}><strong style={{ display: "block", fontSize: 12 }}>Atividade</strong><small style={{ color: "#9ca9c1" }}>Ver quem visualizou seu Story</small></span><b style={{ color: "#8beaff", fontSize: 22 }}>›</b>
+      </button>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7 }}>
+        <button type="button" onClick={share} style={buttonStyle}>{icon("↗")}Compartilhar</button>
+        <button type="button" onClick={() => setPanel("highlight")} style={buttonStyle}>{icon("☆")}Destaque</button>
+        <button type="button" onClick={() => setPanel("more")} style={buttonStyle}>{icon("•••")}Mais</button>
       </div>
+    </div>
 
-      {screen !== "none" && (
-        <div className="nx-story-owner-backdrop" role="dialog" aria-modal="true" aria-label={screen === "stats" ? "Estatísticas do Story" : screen === "highlight" ? "Adicionar aos Destaques" : "Opções do Story"} onClick={() => setScreen("none")}>
-          <section className="nx-story-owner-sheet" onClick={(event) => event.stopPropagation()}>
-            <div className="nx-story-owner-handle" />
-            <header>
-              <div><small>NEXORA · STORY</small><h2>{screen === "stats" ? "Estatísticas" : screen === "highlight" ? "Adicionar aos Destaques" : "Opções do Story"}</h2></div>
-              <button type="button" onClick={() => setScreen("none")} aria-label="Fechar">×</button>
-            </header>
-
-            {screen === "stats" && <>
-              <div className="nx-story-owner-summary">
-                <div><strong>0</strong><span>Visualizações</span></div>
-                <div><strong>{likes}</strong><span>Curtidas</span></div>
-                <div><strong>{replies}</strong><span>Respostas</span></div>
-                <div><strong>0</strong><span>Compartilhamentos</span></div>
-              </div>
-              <div className="nx-story-owner-section-title">Atividade do Story</div>
-              <div className="nx-story-owner-empty"><span>◉</span><strong>As visualizações aparecerão aqui</strong><p>A lista detalhada será preenchida quando a contagem compartilhada de visualizações estiver conectada.</p></div>
-              <p className="nx-story-owner-footnote">Curtidas e respostas exibidas são as interações disponíveis nesta sessão. A contagem global ainda depende da integração de métricas.</p>
-            </>}
-
-            {screen === "highlight" && <>
-              <div className="nx-story-owner-highlight-preview"><img src={image} alt="" /><div><strong>{storyName}</strong><span>Adicionar este Story a um Destaque do perfil</span></div></div>
-              <button type="button" className="nx-story-owner-primary" onClick={() => setScreen("none")}>Continuar para Destaques do perfil</button>
-              <p className="nx-story-owner-footnote">A organização final dos Destaques permanece na área de Perfil.</p>
-            </>}
-
-            {screen === "more" && <>
-              <button type="button" className="nx-story-owner-option" onClick={() => setSaved(value => !value)}><span>⇩</span><span><strong>{saved ? "Salvo nesta sessão" : "Salvar Story"}</strong><small>{saved ? "Toque para desfazer" : "Marcar para salvar neste dispositivo"}</small></span><b>{saved ? "✓" : "›"}</b></button>
-              <div className="nx-story-owner-section-title">Quem pode ver este Story?</div>
-              <button type="button" className="nx-story-owner-option" onClick={() => setPrivacy("everyone")}><span>◎</span><span><strong>Todos os seguidores</strong><small>Visibilidade padrão</small></span><b>{privacy === "everyone" ? "✓" : "›"}</b></button>
-              <button type="button" className="nx-story-owner-option" onClick={() => setPrivacy("close")}><span>✦</span><span><strong>Amigos próximos</strong><small>Somente sua lista selecionada</small></span><b>{privacy === "close" ? "✓" : "›"}</b></button>
-              <p className="nx-story-owner-footnote">A seleção é apenas uma prévia local; a privacidade efetiva exige integração com as regras de acesso do Story.</p>
-            </>}
-          </section>
+    {panel !== "closed" && <div role="dialog" aria-modal="true" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "#020308", color: "#f7f8ff", display: "flex", justifyContent: "center" }}>
+      {panel === "views" ? <section onClick={(e) => e.stopPropagation()} style={{ width: "100%", height: "100dvh", overflow: "auto", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top) + 12px) 17px calc(env(safe-area-inset-bottom) + 12px)", background: "radial-gradient(ellipse at 0 0,#0b2a555c,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208040,transparent 36%),#030408" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div><button onClick={close} style={buttonStyle}>×</button></header>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, minHeight: 180 }}>
+          <div style={{ width: 98, height: 154, overflow: "hidden", border: "1px solid #6b8cff70", borderRadius: 13, background: "#0b0d15" }}><img src={image} alt={"Story de " + storyName} style={{ width: "100%", height: 115, objectFit: "cover" }}/><div style={{ display: "flex", justifyContent: "center", gap: 8, padding: 9 }}>◉ <b>{viewers.length || "—"}</b></div></div>
+          <button onClick={() => setPanel("highlight")} style={{ ...buttonStyle, width: 100, height: 110, display: "grid", alignContent: "center" }}>{icon("+")}<small>Adicionar aos destaques</small></button>
         </div>
-      )}
-
-      <style jsx>{`
-        .nx-story-owner-tools{position:absolute;z-index:12;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-        .nx-story-owner-metrics{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border:1px solid #ffffff28;border-radius:15px;background:linear-gradient(110deg,#090e1bdc,#17112bdc);backdrop-filter:blur(18px);color:#f5f7ff;text-align:left;font-size:11px}
-        .nx-story-owner-metrics span{white-space:nowrap}.nx-story-owner-metrics strong{font-size:13px}.nx-story-owner-metrics i{color:#80eaff;font-style:normal;font-weight:800;white-space:nowrap}
-        .nx-story-owner-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
-        .nx-story-owner-actions button{min-width:0;padding:9px 11px;border:1px solid #ffffff24;border-radius:22px;background:#0b1020d9;color:#f7f8ff;font-size:10px;font-weight:750;backdrop-filter:blur(14px)}
-        .nx-story-owner-backdrop{position:fixed;inset:0;z-index:1300;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:#02030bc9;backdrop-filter:blur(12px)}
-        .nx-story-owner-sheet{width:min(520px,100%);max-height:min(78dvh,720px);overflow:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid #ffffff20;border-radius:26px 26px 18px 18px;background:linear-gradient(155deg,#141b2c,#0a0d18 72%);color:#f7f8ff;box-shadow:0 20px 80px #0009}
-        .nx-story-owner-handle{width:42px;height:4px;margin:0 auto 17px;border-radius:8px;background:#ffffff45}
-        .nx-story-owner-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-        .nx-story-owner-sheet header small{color:#80dfff;font-size:9px;letter-spacing:1.5px;font-weight:800}
-        .nx-story-owner-sheet h2{margin:4px 0 0;font-size:22px}
-        .nx-story-owner-sheet header button{width:36px;height:36px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#fff;font-size:24px}
-        .nx-story-owner-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-        .nx-story-owner-summary div{display:flex;flex-direction:column;gap:5px;padding:15px;border:1px solid #ffffff16;border-radius:16px;background:linear-gradient(135deg,#ffffff0b,#ffffff03)}
-        .nx-story-owner-summary strong{font-size:25px;background:linear-gradient(90deg,#5deaff,#b18aff);background-clip:text;color:transparent}
-        .nx-story-owner-summary span,.nx-story-owner-footnote{color:#9da9c2;font-size:11px;line-height:1.5}
-        .nx-story-owner-section-title{margin:20px 0 10px;font-size:12px;font-weight:850;color:#e9f2ff}
-        .nx-story-owner-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 16px;border:1px solid #ffffff13;border-radius:18px;background:#ffffff05;text-align:center}
-        .nx-story-owner-empty>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#42dfff18;color:#77eaff;font-size:22px}
-        .nx-story-owner-empty strong{font-size:13px}.nx-story-owner-empty p{max-width:270px;margin:0;color:#9da9c2;font-size:11px;line-height:1.5}
-        .nx-story-owner-footnote{margin:13px 2px 0}
-        .nx-story-owner-highlight-preview{display:flex;align-items:center;gap:13px;margin:12px 0 18px;padding:10px;border:1px solid #ffffff16;border-radius:16px;background:#ffffff08}
-        .nx-story-owner-highlight-preview img{width:58px;height:78px;border-radius:10px;object-fit:cover}
-        .nx-story-owner-highlight-preview div,.nx-story-owner-option span:nth-child(2){display:flex;flex-direction:column;gap:5px}
-        .nx-story-owner-highlight-preview span,.nx-story-owner-option small{color:#9da9c2;font-size:11px}
-        .nx-story-owner-primary{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(100deg,#51e5ff,#9170ff 65%,#e35bd3);color:#090b18;font-weight:900}
-        .nx-story-owner-option{display:flex;align-items:center;gap:12px;width:100%;padding:13px 3px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#f7f8ff;text-align:left}
-        .nx-story-owner-option>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff0c;color:#7deaff;font-size:19px}
-        .nx-story-owner-option>span:nth-child(2){flex:1}.nx-story-owner-option strong{font-size:12px}.nx-story-owner-option>b{color:#83eaff}
-        @media(max-width:380px){.nx-story-owner-actions button{padding:8px 8px;font-size:9px}.nx-story-owner-metrics{font-size:10px}}
-      `}</style>
-    </>
-  );
+        <div style={{ display: "flex", alignItems: "center", gap: 5, padding: 7, border: "1px solid #ffffff20", borderRadius: 14, background: "#090c14" }}>
+          <b style={{ flex: 1, paddingLeft: 8 }}>◉ {viewers.length || "—"} <small style={{ color: "#8995ad" }}>visualizações</small></b>
+          <button onClick={() => setSearchOpen((v) => !v)} style={buttonStyle}>⌕</button><button onClick={share} style={buttonStyle}>⇧</button><button onClick={() => setPanel("more")} style={buttonStyle}>•••</button>
+        </div>
+        {searchOpen && <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Pesquisar visualizadores" style={{ marginTop: 12, padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#111522", color: "white" }}/>}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "18px 2px 12px", borderBottom: "1px solid #ffffff17" }}><span><strong style={{ display: "block", fontSize: 19 }}>Visualizadores</strong><small style={{ color: "#929db4" }}>Pessoas que viram este Story</small></span><b>{viewers.length}</b></div>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 9, textAlign: "center", padding: 22 }}>
+          {filtered.length ? filtered.map((v) => <div key={v.id}>{v.name}</div>) : <><span style={{ display: "grid", placeItems: "center", width: 56, height: 56, border: "1px solid #55dfff50", borderRadius: "50%", color: "#8beaff", fontSize: 24 }}>◉</span><strong>{query ? "Nenhuma pessoa encontrada" : "As visualizações aparecerão aqui"}</strong><p style={{ maxWidth: 270, margin: 0, color: "#929db5", fontSize: 11, lineHeight: 1.6 }}>{query ? "Tente pesquisar por outro nome." : "Quando alguém visualizar seu Story, essa pessoa será exibida nesta lista."}</p></>}
+        </div>
+        <small style={{ textAlign: "center", color: "#65728a" }}>Conectando pessoas, marcas e oportunidades.</small>
+      </section> : <section onClick={(e) => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 520, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}><span><small style={{ color: "#7fe6ff", letterSpacing: 1.5 }}>NEXORA · STORY</small><strong style={{ display: "block", fontSize: 21 }}>{panel === "stats" ? "Estatísticas" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções"}</strong></span><button onClick={close} style={buttonStyle}>×</button></header>
+        {panel === "stats" && <><div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 20 }}><img src={image} alt="" style={{ width: 55, height: 75, objectFit: "cover", borderRadius: 9 }}/><span><b>{storyName}</b><small style={{ display: "block", color: "#9da9c2" }}>Desempenho deste Story</small></span></div><h3>Visão geral</h3><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{[["—","Visualizações"],[String(likes),"Curtidas"],[String(replies),"Respostas"],["—","Compartilhamentos"]].map(([n,l]) => <div key={l} style={{ padding: 15, border: "1px solid #ffffff18", borderRadius: 15, background: "#111827" }}><b style={{ display: "block", fontSize: 25, color: "#83eaff" }}>{n}</b><small>{l}</small></div>)}</div><p style={{ color: "#8995ad", fontSize: 11, lineHeight: 1.6 }}>Métricas indisponíveis não são estimadas. Os dados serão exibidos quando a integração de Insights estiver conectada.</p></>}
+        {panel === "highlight" && <><img src={image} alt="" style={{ width: 60, height: 82, objectFit: "cover", borderRadius: 9 }}/><label style={{ display: "block", margin: "15px 0 7px", fontSize: 11 }}>Nome do destaque</label><input value={highlightName} onChange={(e) => setHighlightName(e.target.value)} maxLength={24} style={{ width: "100%", padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#090d17", color: "white" }}/><button onClick={() => setHighlightName((v) => v.trim() || "Novo destaque")} style={{ ...buttonStyle, width: "100%", marginTop: 14, background: "linear-gradient(100deg,#51e5ff,#9170ff 65%,#e35bd3)", color: "#090b18" }}>Continuar</button><small style={{ color: "#8995ad" }}>A gravação definitiva depende da integração com os Destaques do perfil.</small></>}
+        {panel === "more" && <><button onClick={() => setSaved((v) => !v)} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start" }}>⇩　{saved ? "Story marcado como salvo" : "Salvar Story"}</button><h4>Privacidade do Story</h4>{(["all","close"] as const).map((v) => <button key={v} onClick={() => setPrivacy(v)} style={{ ...buttonStyle, width: "100%", justifyContent: "space-between", marginBottom: 8 }}>{v === "all" ? "Todos os seguidores" : "Amigos próximos"}<b>{privacy === v ? "✓" : ""}</b></button>)}<button onClick={close} style={{ ...buttonStyle, width: "100%", color: "#ff8296" }}>Excluir Story</button><p style={{ color: "#8995ad", fontSize: 10 }}>Ações que alteram a publicação precisam ser confirmadas pelo serviço de Stories.</p></>}
+      </section>}
+    </div>}
+  </>;
 }
