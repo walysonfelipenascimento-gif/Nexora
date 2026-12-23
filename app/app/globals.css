@@ -2639,3 +2639,30 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer .story-step-button,
  .story-overlay .story-viewer .story-inline-reply>button{transition:none!important}
 }
+
+
+/* Stories: lateral minimalista — somente curtir e comentários, sem balões. */
+.story-overlay .story-viewer .story-action-rail{
+  right:22px!important;top:56%!important;width:auto!important;gap:22px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button{
+  width:42px!important;height:42px!important;min-width:42px!important;flex-basis:42px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  color:transparent!important;background:transparent!important;
+  box-shadow:none!important;backdrop-filter:none!important;filter:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button svg{
+  width:29px!important;height:29px!important;overflow:visible!important;
+  filter:drop-shadow(0 0 7px rgba(117,117,255,.42))!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button.liked{
+  color:transparent!important;border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:active{
+  transform:scale(.92)!important;background:transparent!important;
+}
+@media(max-width:480px){
+  .story-overlay .story-viewer .story-action-rail{right:20px!important;gap:24px!important}
+  .story-overlay .story-viewer .story-action-rail .story-action-button{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}
+}
