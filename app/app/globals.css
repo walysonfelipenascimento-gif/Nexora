@@ -3119,7 +3119,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-owner-panel-overlay>section,
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet{
   isolation:isolate!important;
-  overflow:hidden!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
   background:
     radial-gradient(ellipse at 8% 8%,rgba(30,191,213,.10),transparent 42%),
     radial-gradient(ellipse at 92% 82%,rgba(171,74,220,.12),transparent 44%),
