@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import StoryStatistics from "./StoryStatistics";
 
 type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string; viewCount?: number; interactions?: string[] };
@@ -53,7 +53,7 @@ export default function StoryCreatorInsights({
   }, [viewers, query]);
   const close = () => { setPanel("closed"); setSearchOpen(false); setQuery(""); setActivityExpanded(false); };
   const openActivity = () => { setActivityExpanded(false); setPanel("views"); };
-  const onActivityDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onActivityDragStart = (event: PointerEvent<HTMLDivElement>) => {
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -62,6 +62,7 @@ export default function StoryCreatorInsights({
     const delta = event.clientY - dragStartY.current;
     if (delta < -45) setActivityExpanded(true);
     else if (delta > 45) { if (activityExpanded) setActivityExpanded(false); else close(); }
+    else setActivityExpanded(v => !v);
     dragStartY.current = null;
   };
   const runAction = async (action?: () => void | Promise<void>) => {
@@ -95,7 +96,7 @@ export default function StoryCreatorInsights({
 
     {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 680, height: activityExpanded ? "min(91dvh, 900px)" : "min(51dvh, 470px)", minHeight: activityExpanded ? 360 : 300, overflow: "hidden", display: "flex", flexDirection: "column", padding: "0 17px calc(env(safe-area-inset-bottom) + 12px)", borderRadius: "25px 25px 0 0", border: "1px solid #ffffff24", borderBottom: 0, background: "radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.97)", boxShadow: "0 -18px 65px rgba(0,0,0,.48)", backdropFilter: "blur(22px)", transition: dragStartY.current === null ? "height .28s cubic-bezier(.2,.8,.2,1)" : "none" }}>
-        <div onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} onClick={() => setActivityExpanded(v => !v)} role="button" tabIndex={0} aria-label={activityExpanded ? "Recolher painel de atividade" : "Expandir painel de atividade"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
+        <div onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} role="button" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActivityExpanded(v => !v); } }} aria-label={activityExpanded ? "Recolher painel de atividade" : "Expandir painel de atividade"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
           <span style={{width:43,height:4,borderRadius:8,background:"#aebbd2",boxShadow:"0 1px 8px #0008"}}/>
         </div>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex:"0 0 auto" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar atividade">×</button></header>
