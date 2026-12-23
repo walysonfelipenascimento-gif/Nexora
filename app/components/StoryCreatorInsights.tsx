@@ -42,6 +42,7 @@ export default function StoryCreatorInsights({
   const [query, setQuery] = useState("");
   const [highlightName, setHighlightName] = useState("Novo destaque");
   const [busy, setBusy] = useState(false);
+  const [actionNotice, setActionNotice] = useState("");
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("pt-BR");
     if (!term) return viewers;
@@ -51,7 +52,10 @@ export default function StoryCreatorInsights({
   const runAction = async (action?: () => void | Promise<void>) => {
     if (!action || busy) return;
     setBusy(true);
-    try { await action(); } finally { setBusy(false); }
+    setActionNotice("");
+    try { await action(); }
+    catch { setActionNotice("Não foi possível concluir esta ação. Tente novamente."); }
+    finally { setBusy(false); }
   };
   const icon = (symbol: string) => <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{symbol}</span>;
   const formattedViews = typeof views === "number" ? new Intl.NumberFormat("pt-BR").format(views) : "—";
@@ -68,6 +72,7 @@ export default function StoryCreatorInsights({
         <button type="button" onClick={() => setPanel("more")} style={buttonStyle}>{icon("•••")}<span>Mais</span></button>
       </div>
       {!onShare || !onAddToHighlights ? <small style={{ color: "#a2aec4", textAlign: "center", fontSize: 10 }}>Ações que dependem do servidor serão habilitadas após a integração.</small> : null}
+      {actionNotice && <small role="status" style={{ color: "#ffb4c0", textAlign: "center", fontSize: 10 }}>{actionNotice}</small>}
     </div>
 
     {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "#020308", color: "#f7f8ff", display: "flex", justifyContent: "center" }}>
