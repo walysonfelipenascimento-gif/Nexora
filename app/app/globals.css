@@ -3154,3 +3154,15 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
     animation:none!important;
   }
 }
+
+
+.story-owner-panel-drag-handle{
+  width:100%;height:26px;flex:0 0 26px;display:grid;place-items:center;
+  margin:-2px 0 10px;cursor:grab;touch-action:pan-y;user-select:none;
+}
+.story-owner-panel-drag-handle>span,
+.story-owner-panel-drag-handle>span:first-child{
+  display:block;width:44px;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,#39e6e8,#8c78ff 58%,#e36ad6);
+  box-shadow:0 0 12px rgba(91,190,255,.42);
+}
