@@ -40,7 +40,7 @@ export default function StoryCreatorInsights({
   followers = null, nonFollowers = null, onShare, onOpenComments, onAddToHighlights, onSave, onDelete, onPanelChange
 }: Props) {
   const [panel, setPanel] = useState<Panel>("closed");
-  const [activityExpanded, setActivityExpanded] = useState(false);
+  const [panelExpanded, setPanelExpanded] = useState(false);
   const dragStartY = useRef<number | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -52,9 +52,9 @@ export default function StoryCreatorInsights({
     if (!term) return viewers;
     return viewers.filter(v => v.name.toLocaleLowerCase("pt-BR").includes(term) || (v.username || "").toLocaleLowerCase("pt-BR").includes(term));
   }, [viewers, query]);
-  const openPanel = (next: Panel) => { setPanel(next); onPanelChange?.(next !== "closed"); };
-  const close = () => { setPanel("closed"); onPanelChange?.(false); setSearchOpen(false); setQuery(""); setActivityExpanded(false); };
-  const openActivity = () => { setActivityExpanded(false); openPanel("views"); };
+  const openPanel = (next: Panel) => { setPanel(next); setPanelExpanded(false); onPanelChange?.(next !== "closed"); };
+  const close = () => { setPanel("closed"); onPanelChange?.(false); setSearchOpen(false); setQuery(""); setPanelExpanded(false); };
+  const openActivity = () => { setPanelExpanded(false); openPanel("views"); };
   const onActivityDragStart = (event: PointerEvent<HTMLDivElement>) => {
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -62,9 +62,9 @@ export default function StoryCreatorInsights({
   const onActivityDragEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartY.current === null) return;
     const delta = event.clientY - dragStartY.current;
-    if (delta < -45) setActivityExpanded(true);
-    else if (delta > 45) { if (activityExpanded) setActivityExpanded(false); else close(); }
-    else setActivityExpanded(v => !v);
+    if (delta < -45) setPanelExpanded(true);
+    else if (delta > 45) { if (panelExpanded) setPanelExpanded(false); else close(); }
+    else setPanelExpanded(v => !v);
     dragStartY.current = null;
   };
   const runAction = async (action?: () => void | Promise<void>) => {
@@ -96,9 +96,9 @@ export default function StoryCreatorInsights({
       {actionNotice && <span role="status" className="story-owner-action-notice">{actionNotice}</span>}
     </div>
 
-    {panel !== "closed" && <div className="story-owner-panel-overlay" role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} onTouchStart={event => { const target = event.target as HTMLElement; if (panel !== "views" && target.closest(".story-owner-panel-drag-handle") && event.touches.length === 1) dragStartY.current = event.touches[0].clientY; }} onTouchEnd={event => { if (panel === "views" || dragStartY.current === null) return; const delta = event.changedTouches[0].clientY - dragStartY.current; dragStartY.current = null; if (delta > 55) close(); }} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 680, height: activityExpanded ? "min(91dvh, 900px)" : "min(51dvh, 470px)", minHeight: activityExpanded ? 360 : 300, overflow: "hidden", display: "flex", flexDirection: "column", padding: "0 17px calc(env(safe-area-inset-bottom) + 12px)", borderRadius: "25px 25px 0 0", border: "1px solid #ffffff24", borderBottom: 0, background: "radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.97)", boxShadow: "0 -18px 65px rgba(0,0,0,.48)", backdropFilter: "blur(22px)", transition: dragStartY.current === null ? "height .28s cubic-bezier(.2,.8,.2,1)" : "none" }}>
-        <div className="story-owner-panel-drag-handle" onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} role="button" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActivityExpanded(v => !v); } }} aria-label={activityExpanded ? "Recolher painel de atividade" : "Expandir painel de atividade"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
+    {panel !== "closed" && <div className="story-owner-panel-overlay" role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      {panel === "views" ? <section className="story-owner-panel-content" data-expanded={panelExpanded ? "true" : "false"} onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 680, height: panelExpanded ? "min(83dvh, 900px)" : "min(58dvh, 620px)", minHeight: panelExpanded ? 420 : 300, overflow: "hidden", display: "flex", flexDirection: "column", padding: "0 17px calc(env(safe-area-inset-bottom) + 12px)", borderRadius: "25px 25px 0 0", border: "1px solid #ffffff24", borderBottom: 0, background: "radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.97)", boxShadow: "0 -18px 65px rgba(0,0,0,.48)", backdropFilter: "blur(22px)", transition: dragStartY.current === null ? "height .28s cubic-bezier(.2,.8,.2,1)" : "none" }}>
+        <div className="story-owner-panel-drag-handle" onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} role="button" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPanelExpanded(v => !v); } }} aria-label={panelExpanded ? "Recolher painel" : "Expandir painel"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
           <span style={{width:43,height:4,borderRadius:8,background:"#aebbd2",boxShadow:"0 1px 8px #0008"}}/>
         </div>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex:"0 0 auto" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div></header>
@@ -140,8 +140,8 @@ export default function StoryCreatorInsights({
         </div>}
         <small style={{ display:"block",textAlign: "center", color: "#65728a",paddingTop:10 }}>Conectando pessoas, marcas e oportunidades.</small>
         </div>
-      </section> : <section onClick={e => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 560, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
-        <div className="story-owner-panel-drag-handle" aria-hidden="true"><span /></div>
+      </section> : <section className="story-owner-panel-content" data-expanded={panelExpanded ? "true" : "false"} onClick={e => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 560, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
+        <div className="story-owner-panel-drag-handle" onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} role="button" tabIndex={0} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPanelExpanded(v => !v); } }} aria-label={panelExpanded ? "Recolher painel" : "Expandir painel"}><span /></div>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}><span><small style={{ color: "#7fe6ff", letterSpacing: 1.5 }}>NEXORA · STORY</small><strong style={{ display: "block", fontSize: 21 }}>{panel === "stats" ? "Estatísticas" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções"}</strong></span></header>
         {panel === "stats" && <StoryStatistics storyName={storyName} image={image} data={{ views, likes, replies, shares, followers, nonFollowers }} dataNote="Curtidas e respostas mostradas aqui refletem somente o estado local desta sessão. Visualizações, compartilhamentos e público dependem da integração de eventos do servidor."/>}
         {panel === "highlight" && <><img src={image} alt="" loading="lazy" style={{ width: 60, height: 82, objectFit: "cover", borderRadius: 9 }}/><label htmlFor="nx-story-highlight-name" style={{ display: "block", margin: "15px 0 7px", fontSize: 11 }}>Nome do destaque</label><input id="nx-story-highlight-name" value={highlightName} onChange={e => setHighlightName(e.target.value)} maxLength={24} style={{ width: "100%", padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#0a1020", color: "white" }}/><button type="button" disabled={!onAddToHighlights || !highlightName.trim() || busy} onClick={() => void runAction(() => onAddToHighlights?.(highlightName.trim()))} style={{ ...(onAddToHighlights ? buttonStyle : unavailableStyle), width: "100%", marginTop: 14, background: "linear-gradient(100deg,#51e5ff,#9170ff 58%,#e35bd3)", color: "#080b18" }}>{busy ? "Salvando…" : "Adicionar aos Destaques"}</button>{!onAddToHighlights && <small style={{ color: "#8995ad" }}>A integração de Destaques ainda não está disponível; nada será salvo por enquanto.</small>}</>}
@@ -177,7 +177,7 @@ export default function StoryCreatorInsights({
           </div>
         </div>}
       </section>}
-      <button type="button" className="story-owner-panel-collapse" onClick={close} aria-label="Recolher painel e expandir Story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      
     </div>}
   </>;
 }
