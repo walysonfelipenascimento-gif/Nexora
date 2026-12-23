@@ -61,6 +61,10 @@ export default function StoryCreatorInsights({
   const formattedViews = typeof views === "number" ? new Intl.NumberFormat("pt-BR").format(views) : "—";
 
   return <>
+    <div onClick={e => e.stopPropagation()} style={{ position:"absolute", zIndex:13, top:"calc(env(safe-area-inset-top) + 88px)", right:14, display:"flex", gap:10 }}>
+      <button type="button" aria-label="Ver visualizações" title="Visualizações" onClick={() => setPanel("views")} style={{...buttonStyle,width:44,height:44,padding:0,borderRadius:"50%",fontSize:20}}>◉</button>
+      <button type="button" aria-label="Configurações do Story" title="Configurações" onClick={() => setPanel("more")} style={{...buttonStyle,width:44,height:44,padding:0,borderRadius:"50%",fontSize:20}}>⚙</button>
+    </div>
     <div onClick={e => e.stopPropagation()} style={{ position: "absolute", zIndex: 12, left: 12, right: 12, bottom: "calc(18px + env(safe-area-inset-bottom))", display: "grid", gap: 10, color: "white" }}>
       <button type="button" onClick={() => setPanel("views")} style={{ ...buttonStyle, justifyContent: "flex-start", padding: 13, background: "linear-gradient(110deg,rgba(8,17,34,.96),rgba(28,15,54,.96)) padding-box,linear-gradient(105deg,#43dcff,#786cff 58%,#d65bdc) border-box" }}>
         {icon("◉")}<span style={{ flex: 1, textAlign: "left" }}><strong style={{ display: "block", fontSize: 12 }}>Atividade</strong><small style={{ color: "#9ca9c1" }}>Ver quem visualizou seu Story</small></span><b style={{ color: "#8beaff", fontSize: 22 }}>{formattedViews}</b>
