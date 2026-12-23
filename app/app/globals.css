@@ -3166,3 +3166,19 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   background:linear-gradient(90deg,#39e6e8,#8c78ff 58%,#e36ad6);
   box-shadow:0 0 12px rgba(91,190,255,.42);
 }
+
+
+/* Story do proprietário: visualização normal em tela cheia; painel compacto ao abrir */
+.story-overlay .story-owner-viewer{height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;border-radius:0!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open .story-full-image{top:0!important;left:0!important;right:0!important;width:100%!important;height:39dvh!important;max-height:39dvh!important;object-fit:contain!important;background:#05030b!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open .story-progress{top:max(8px,env(safe-area-inset-top))!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open header{top:calc(max(14px,env(safe-area-inset-top)) + 8px)!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open .story-caption{bottom:auto!important;top:35dvh!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open .story-hit{display:none!important}
+.story-overlay .story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls,
+.story-overlay .story-owner-viewer.story-owner-panel-open [data-story-creator-controls]{display:none!important}
+.story-owner-panel-drag-handle,.story-comments-drag-handle{width:100%;height:28px;flex:0 0 28px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none}
+.story-owner-panel-drag-handle span,.story-comments-drag-handle span{display:block;width:42px;height:4px;border-radius:99px;background:linear-gradient(90deg,#35ddff,#9b70ff 58%,#ed62d0);box-shadow:0 0 12px #8a69ff66}
+.story-comments-sheet{max-height:58dvh!important;min-height:38dvh}
+.story-comments-sheet .story-comments-drag-handle{margin:0 auto}
+.story-owner-viewer.story-owner-panel-open .story-comments-backdrop{background:linear-gradient(180deg,transparent 39dvh,rgba(2,4,10,.38) 42dvh,#05020ad9 100%)}
