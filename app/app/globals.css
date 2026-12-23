@@ -3081,16 +3081,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-owner-panel-overlay>section>header{
   padding-top:0!important;
 }
-.story-owner-panel-preview{
-  position:fixed!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
-  width:min(100vw,19.125dvh)!important;height:34dvh!important;z-index:1500!important;
-  display:grid!important;place-items:center!important;overflow:hidden!important;
-  background:#050711!important;border-radius:0 0 14px 14px!important;
-  box-shadow:0 8px 24px #0007!important;pointer-events:none!important;
-}
-.story-owner-panel-preview img{
-  width:100%!important;height:100%!important;object-fit:cover!important;
-}
 .story-owner-panel-collapse,
 .story-owner-panel-collapse-inline{
   display:grid!important;place-items:center!important;width:44px!important;height:44px!important;
@@ -3114,8 +3104,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls{
   display:none!important;
 }
-/* A seta do cabeçalho não faz parte do fluxo: sair do Story é feito pelo gesto para baixo. */
-.story-overlay .story-viewer.story-owner-viewer>header button::before{content:none!important;display:none!important}
 @media(max-width:380px){
   .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-full-image,
   .story-owner-panel-preview{height:32dvh!important}
@@ -3124,4 +3112,45 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 }
 @media(prefers-reduced-motion:reduce){
   .story-owner-panel-overlay>section{scroll-behavior:auto!important;transition:none!important}
+}
+
+
+/* Aurora boreal Nexora: luz ambiente discreta, sem competir com o conteúdo. */
+.story-owner-panel-overlay>section,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet{
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 8% 8%,rgba(30,191,213,.10),transparent 42%),
+    radial-gradient(ellipse at 92% 82%,rgba(171,74,220,.12),transparent 44%),
+    linear-gradient(155deg,rgba(9,22,39,.985),rgba(9,10,28,.985) 62%,rgba(20,10,34,.99))!important;
+}
+.story-owner-panel-overlay>section::before,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet::before{
+  content:"";
+  position:absolute;z-index:0;pointer-events:none;
+  top:-24%;left:-18%;width:136%;height:66%;
+  background:
+    radial-gradient(ellipse at 18% 42%,rgba(28,220,214,.24),transparent 42%),
+    radial-gradient(ellipse at 48% 8%,rgba(64,126,255,.22),transparent 40%),
+    radial-gradient(ellipse at 82% 45%,rgba(201,76,218,.22),transparent 43%);
+  filter:blur(30px);
+  opacity:.78;
+  transform:translate3d(-2%,0,0) rotate(-5deg);
+  animation:nexora-owner-aurora 13s ease-in-out infinite alternate;
+}
+.story-owner-panel-overlay>section>*,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet>*{
+  position:relative;z-index:1;
+}
+@keyframes nexora-owner-aurora{
+  0%{transform:translate3d(-3%,0,0) rotate(-6deg) scale(1)}
+  50%{transform:translate3d(2%,3%,0) rotate(2deg) scale(1.06)}
+  100%{transform:translate3d(4%,-2%,0) rotate(7deg) scale(1.02)}
+}
+@media(prefers-reduced-motion:reduce){
+  .story-owner-panel-overlay>section::before,
+  .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet::before{
+    animation:none!important;
+  }
 }
