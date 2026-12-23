@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import StoryStatistics from "./StoryStatistics";
 
 type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string; viewCount?: number; interactions?: string[] };
@@ -39,6 +39,8 @@ export default function StoryCreatorInsights({
   followers = null, nonFollowers = null, onShare, onOpenComments, onAddToHighlights, onSave, onDelete
 }: Props) {
   const [panel, setPanel] = useState<Panel>("closed");
+  const [activityExpanded, setActivityExpanded] = useState(false);
+  const dragStartY = useRef<number | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [highlightName, setHighlightName] = useState("Novo destaque");
@@ -49,7 +51,19 @@ export default function StoryCreatorInsights({
     if (!term) return viewers;
     return viewers.filter(v => v.name.toLocaleLowerCase("pt-BR").includes(term) || (v.username || "").toLocaleLowerCase("pt-BR").includes(term));
   }, [viewers, query]);
-  const close = () => { setPanel("closed"); setSearchOpen(false); setQuery(""); };
+  const close = () => { setPanel("closed"); setSearchOpen(false); setQuery(""); setActivityExpanded(false); };
+  const openActivity = () => { setActivityExpanded(false); setPanel("views"); };
+  const onActivityDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    dragStartY.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onActivityDragEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartY.current === null) return;
+    const delta = event.clientY - dragStartY.current;
+    if (delta < -45) setActivityExpanded(true);
+    else if (delta > 45) { if (activityExpanded) setActivityExpanded(false); else close(); }
+    dragStartY.current = null;
+  };
   const runAction = async (action?: () => void | Promise<void>) => {
     if (!action || busy) return;
     setBusy(true);
@@ -63,7 +77,7 @@ export default function StoryCreatorInsights({
 
   return <>
     <div data-story-creator-controls className="story-owner-actions" onClick={e => e.stopPropagation()} aria-label="Ações do Story publicado">
-      <button type="button" className="story-owner-action story-owner-views-trigger" aria-label={`Visualizações: ${formattedViews}`} title="Visualizações" onClick={() => setPanel("views")}>
+      <button type="button" className="story-owner-action story-owner-views-trigger" aria-label={`Visualizações: ${formattedViews}`} title="Visualizações" onClick={openActivity}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
         <span className="story-owner-views-count">{formattedViews}</span>
       </button>
@@ -79,9 +93,13 @@ export default function StoryCreatorInsights({
       {actionNotice && <span role="status" className="story-owner-action-notice">{actionNotice}</span>}
     </div>
 
-    {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "#020308", color: "#f7f8ff", display: "flex", justifyContent: "center" }}>
-      {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", height: "100dvh", overflow: "auto", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top) + 12px) 17px calc(env(safe-area-inset-bottom) + 12px)", background: "radial-gradient(ellipse at 0 0,#0b2a555c,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208040,transparent 36%),#030408" }}>
-        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar atividade">×</button></header>
+    {panel !== "closed" && <div role="dialog" aria-modal="true" aria-label={panel === "views" ? "Atividade do Story" : panel === "stats" ? "Estatísticas do Story" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções do Story"} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 1400, background: panel === "views" ? "linear-gradient(180deg,transparent 38%,rgba(2,4,10,.12) 62%,rgba(2,4,10,.36))" : "#020308", color: "#f7f8ff", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      {panel === "views" ? <section onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 680, height: activityExpanded ? "min(91dvh, 900px)" : "min(51dvh, 470px)", minHeight: activityExpanded ? 360 : 300, overflow: "hidden", display: "flex", flexDirection: "column", padding: "0 17px calc(env(safe-area-inset-bottom) + 12px)", borderRadius: "25px 25px 0 0", border: "1px solid #ffffff24", borderBottom: 0, background: "radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.97)", boxShadow: "0 -18px 65px rgba(0,0,0,.48)", backdropFilter: "blur(22px)", transition: dragStartY.current === null ? "height .28s cubic-bezier(.2,.8,.2,1)" : "none" }}>
+        <div onPointerDown={onActivityDragStart} onPointerUp={onActivityDragEnd} onPointerCancel={onActivityDragEnd} onClick={() => setActivityExpanded(v => !v)} role="button" tabIndex={0} aria-label={activityExpanded ? "Recolher painel de atividade" : "Expandir painel de atividade"} style={{height:28,flex:"0 0 28px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none",userSelect:"none"}}>
+          <span style={{width:43,height:4,borderRadius:8,background:"#aebbd2",boxShadow:"0 1px 8px #0008"}}/>
+        </div>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex:"0 0 auto" }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, background: "linear-gradient(140deg,#12384b,#241a48)", color: "#a7f3ff" }}>N</b><span><small style={{ display: "block", color: "#7deaff", letterSpacing: 2 }}>NEXORA</small><strong>Atividade do Story</strong></span></div><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar atividade">×</button></header>
+        <div style={{minHeight:0,flex:1,overflowY:"auto",overscrollBehavior:"contain",paddingBottom:8}}>
         <div aria-label="Interações do Story" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:7,margin:"16px 0 4px"}}>
           {[
             {label:"Pessoas",value:formatMetric(viewers.length),icon:"♙",color:"#70dcff"},
@@ -117,7 +135,8 @@ export default function StoryCreatorInsights({
           <strong>{query ? "Nenhuma pessoa encontrada" : "Lista de visualizadores indisponível"}</strong>
           <p style={{ maxWidth: 290, margin: 0, color: "#929db5", fontSize: 11, lineHeight: 1.6 }}>{query ? "Tente pesquisar por outro nome ou usuário." : "Os perfis aparecerão aqui quando os eventos reais de visualização estiverem conectados. As métricas indisponíveis permanecem como traço, sem estimativas."}</p>
         </div>}
-        <small style={{ textAlign: "center", color: "#65728a" }}>Conectando pessoas, marcas e oportunidades.</small>
+        <small style={{ display:"block",textAlign: "center", color: "#65728a",paddingTop:10 }}>Conectando pessoas, marcas e oportunidades.</small>
+        </div>
       </section> : <section onClick={e => e.stopPropagation()} style={{ alignSelf: panel === "stats" ? "stretch" : "flex-end", width: "100%", maxWidth: 560, maxHeight: panel === "stats" ? "100%" : "86dvh", overflow: "auto", padding: "18px 20px calc(24px + env(safe-area-inset-bottom))", borderRadius: panel === "stats" ? 0 : "25px 25px 0 0", background: "linear-gradient(155deg,#151c2e,#080b14 76%)", border: "1px solid #ffffff20" }}>
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}><span><small style={{ color: "#7fe6ff", letterSpacing: 1.5 }}>NEXORA · STORY</small><strong style={{ display: "block", fontSize: 21 }}>{panel === "stats" ? "Estatísticas" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções"}</strong></span><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar painel">×</button></header>
         {panel === "stats" && <StoryStatistics storyName={storyName} image={image} data={{ views, likes, replies, shares, followers, nonFollowers }} dataNote="Curtidas e respostas mostradas aqui refletem somente o estado local desta sessão. Visualizações, compartilhamentos e público dependem da integração de eventos do servidor."/>}
