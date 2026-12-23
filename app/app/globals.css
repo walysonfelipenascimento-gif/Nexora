@@ -3166,3 +3166,67 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   background:linear-gradient(90deg,#39e6e8,#8c78ff 58%,#e36ad6);
   box-shadow:0 0 12px rgba(91,190,255,.42);
 }
+
+
+/* Nexora Stories — painel compartilhado com preview compacto e alça expansível. */
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-full-image{
+  top:0!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:min(100vw,11.25dvh)!important;height:20dvh!important;
+  max-width:100vw!important;max-height:20dvh!important;aspect-ratio:9/16!important;
+  object-fit:cover!important;object-position:center!important;
+  transform:translateX(-50%)!important;border-radius:0 0 12px 12px!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 0 1px rgba(111,197,255,.2)!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-progress{
+  top:calc(env(safe-area-inset-top) + 4px)!important;
+  left:50%!important;right:auto!important;width:min(100vw,11.25dvh)!important;
+  transform:translateX(-50%)!important;z-index:60!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{
+  top:calc(env(safe-area-inset-top) + 9px)!important;
+  left:50%!important;right:auto!important;width:min(100vw,11.25dvh)!important;
+  transform:translateX(-50%)!important;z-index:60!important;
+}
+.story-owner-panel-overlay>section,
+.story-owner-panel-overlay>section.story-owner-panel-content{
+  height:62dvh!important;max-height:80dvh!important;min-height:0!important;
+  transition:height .28s cubic-bezier(.2,.8,.2,1)!important;
+  border-radius:24px 24px 0 0!important;
+}
+.story-owner-panel-overlay>section[data-expanded="true"]{
+  height:80dvh!important;max-height:80dvh!important;
+}
+.story-owner-panel-overlay>section .story-owner-panel-drag-handle{
+  height:34px!important;flex:0 0 34px!important;margin:0 0 10px!important;
+  cursor:grab!important;touch-action:none!important;
+}
+.story-owner-panel-drag-handle>span,
+.story-owner-panel-drag-handle>span:first-child{
+  width:54px!important;height:5px!important;border-radius:99px!important;
+  background:linear-gradient(90deg,#39e6e8 0%,#438cff 34%,#9670ff 68%,#e45bd6 100%)!important;
+  box-shadow:0 0 10px rgba(70,191,255,.55),0 0 18px rgba(177,91,230,.28)!important;
+}
+.story-owner-panel-collapse,
+.story-owner-panel-collapse-inline{display:none!important}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-owner-actions,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls{
+  display:none!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet{
+  height:80dvh!important;max-height:80dvh!important;min-height:0!important;
+  border-radius:24px 24px 0 0!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet>header{
+  padding-top:12px!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet .story-owner-panel-drag-handle{
+  height:34px!important;flex:0 0 34px!important;touch-action:none!important;
+}
+@media(max-width:380px){
+  .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-full-image{
+    width:min(100vw,11.25dvh)!important;height:20dvh!important;max-height:20dvh!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .story-owner-panel-overlay>section{transition:none!important}
+}
