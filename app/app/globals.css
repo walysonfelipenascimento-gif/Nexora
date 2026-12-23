@@ -2577,3 +2577,65 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer .story-step-button,
  .story-overlay .story-viewer .story-inline-reply>button{transition:none!important;animation:none!important}
 }
+
+
+/* NEXORA STORIES — acabamento degradê individual dos sete controles */
+.story-overlay .story-viewer .story-action-rail .story-action-button{
+  position:relative!important;overflow:hidden!important;
+  border:1px solid rgba(116,207,255,.72)!important;
+  background:linear-gradient(145deg,rgba(20,218,255,.24) 0%,rgba(72,103,255,.27) 48%,rgba(190,48,244,.30) 100%),rgba(7,10,29,.94)!important;
+  box-shadow:0 0 0 1px rgba(72,205,255,.13),0 5px 18px rgba(0,0,0,.42),0 0 16px rgba(57,177,255,.18),inset 0 1px rgba(255,255,255,.18)!important;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:nth-child(1){
+  border-color:rgba(255,104,193,.78)!important;
+  background:linear-gradient(145deg,rgba(255,88,174,.30),rgba(160,62,231,.28) 55%,rgba(17,12,43,.96))!important;
+  box-shadow:0 0 17px rgba(238,75,183,.22),inset 0 1px rgba(255,255,255,.2)!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:nth-child(2){
+  border-color:rgba(45,220,255,.8)!important;
+  background:linear-gradient(145deg,rgba(28,221,255,.30),rgba(38,123,239,.30) 55%,rgba(12,17,48,.96))!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:nth-child(3){
+  border-color:rgba(153,126,255,.82)!important;
+  background:linear-gradient(145deg,rgba(107,123,255,.32),rgba(153,83,255,.30) 58%,rgba(20,13,48,.96))!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:nth-child(4){
+  border-color:rgba(219,103,255,.8)!important;
+  background:linear-gradient(145deg,rgba(194,83,255,.30),rgba(109,77,237,.30) 55%,rgba(19,12,45,.96))!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:active,
+.story-overlay .story-viewer .story-step-button:active,
+.story-overlay .story-viewer .story-inline-reply>button:active{transform:scale(.94)!important;filter:brightness(1.2)!important}
+.story-overlay .story-viewer .story-step-button{
+  border:1px solid rgba(65,213,255,.78)!important;
+  background:linear-gradient(145deg,rgba(25,215,255,.27),rgba(62,112,255,.30) 55%,rgba(12,14,42,.96))!important;
+  box-shadow:0 0 15px rgba(42,192,255,.22),inset 0 1px rgba(255,255,255,.18)!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+.story-overlay .story-viewer .story-viewer-bottom-controls>.story-step-button:last-child{
+  border-color:rgba(204,112,255,.82)!important;
+  background:linear-gradient(145deg,rgba(190,83,255,.30),rgba(105,87,255,.30) 55%,rgba(18,12,44,.96))!important;
+  box-shadow:0 0 15px rgba(179,90,255,.23),inset 0 1px rgba(255,255,255,.18)!important;
+}
+.story-overlay .story-viewer .story-inline-reply{
+  background:linear-gradient(110deg,rgba(13,28,54,.98),rgba(25,18,58,.98) 52%,rgba(43,16,62,.98)) padding-box,
+    linear-gradient(105deg,#20dcff 0%,#5878ff 42%,#a85bff 72%,#ed54c8 100%) border-box!important;
+  box-shadow:0 0 17px rgba(31,190,255,.20),0 0 22px rgba(185,62,255,.17),inset 0 1px rgba(255,255,255,.12)!important;
+}
+.story-overlay .story-viewer .story-inline-reply>button{
+  border:1px solid rgba(255,255,255,.34)!important;
+  background:linear-gradient(135deg,#22ddff 0%,#5577ff 48%,#a64fff 76%,#e84fc8 100%)!important;
+  box-shadow:0 0 12px rgba(47,194,255,.48),0 0 19px rgba(196,65,255,.30),inset 0 1px rgba(255,255,255,.38)!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+.story-overlay .story-viewer .story-action-rail .story-action-button:focus-visible,
+.story-overlay .story-viewer .story-step-button:focus-visible,
+.story-overlay .story-viewer .story-inline-reply>button:focus-visible{
+  outline:2px solid #8cecff!important;outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .story-overlay .story-viewer .story-action-rail .story-action-button,
+ .story-overlay .story-viewer .story-step-button,
+ .story-overlay .story-viewer .story-inline-reply>button{transition:none!important}
+}
