@@ -58,7 +58,6 @@ export default function StoryCreatorInsights({
     catch { setActionNotice("Não foi possível concluir esta ação. Tente novamente."); }
     finally { setBusy(false); }
   };
-  const icon = (symbol: string) => <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{symbol}</span>;
   const formattedViews = typeof views === "number" ? new Intl.NumberFormat("pt-BR").format(views) : "—";
 
   return <>
