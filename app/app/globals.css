@@ -2857,3 +2857,41 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   .story-overlay .story-viewer .story-viewer-bottom-controls,
   .story-overlay .story-viewer .story-caption{transition:none!important}
 }
+
+
+/* Nexora Stories — ações exclusivas do visualizador do proprietário. */
+.story-overlay .story-viewer.story-owner-viewer .story-viewer-bottom-controls{display:none!important}
+.story-overlay .story-viewer .story-owner-actions{
+  position:absolute;z-index:24;top:calc(env(safe-area-inset-top) + 88px);right:14px;
+  display:grid;grid-template-columns:repeat(2,48px);gap:10px;
+}
+.story-overlay .story-viewer .story-owner-action{
+  display:grid;place-items:center;width:48px;height:48px;padding:0;
+  border:1px solid transparent;border-radius:50%;
+  background:linear-gradient(145deg,rgba(13,20,39,.96),rgba(24,12,43,.96)) padding-box,
+    linear-gradient(135deg,#42dfff,#786cff 58%,#df5bd7) border-box;
+  color:#f7f8ff;box-shadow:0 5px 20px rgba(38,111,220,.2),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  cursor:pointer;transition:transform .18s ease,filter .18s ease,opacity .18s ease;
+}
+.story-overlay .story-viewer .story-owner-action:active{transform:scale(.94)}
+.story-overlay .story-viewer .story-owner-action:disabled{opacity:.42;cursor:not-allowed}
+.story-overlay .story-viewer .story-owner-action svg{
+  width:23px;height:23px;fill:none;stroke:url(#story-comment-gradient);
+  stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.story-overlay .story-viewer .story-owner-action:nth-child(1) svg{color:#72ddff}
+.story-overlay .story-viewer .story-owner-action:nth-child(2) svg{color:#c18aff}
+.story-overlay .story-viewer .story-owner-action:nth-child(3) svg{color:#d0a0ff}
+.story-overlay .story-viewer .story-owner-action:nth-child(4) svg{color:#a99aff}
+.story-overlay .story-viewer .story-owner-action-notice{
+  grid-column:1/-1;padding:7px 9px;border-radius:10px;background:#160f2beF;
+  color:#ffb4c0;font-size:10px;text-align:center;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-controls-hidden .story-owner-actions{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+@media(max-width:380px){
+ .story-overlay .story-viewer .story-owner-actions{grid-template-columns:repeat(2,44px);gap:8px;right:12px}
+ .story-overlay .story-viewer .story-owner-action{width:44px;height:44px}
+}
