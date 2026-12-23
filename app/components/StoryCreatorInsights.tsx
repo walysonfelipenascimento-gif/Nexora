@@ -142,10 +142,36 @@ export default function StoryCreatorInsights({
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}><span><small style={{ color: "#7fe6ff", letterSpacing: 1.5 }}>NEXORA · STORY</small><strong style={{ display: "block", fontSize: 21 }}>{panel === "stats" ? "Estatísticas" : panel === "highlight" ? "Adicionar aos Destaques" : "Mais opções"}</strong></span><button type="button" onClick={close} style={buttonStyle} aria-label="Fechar painel">×</button></header>
         {panel === "stats" && <StoryStatistics storyName={storyName} image={image} data={{ views, likes, replies, shares, followers, nonFollowers }} dataNote="Curtidas e respostas mostradas aqui refletem somente o estado local desta sessão. Visualizações, compartilhamentos e público dependem da integração de eventos do servidor."/>}
         {panel === "highlight" && <><img src={image} alt="" loading="lazy" style={{ width: 60, height: 82, objectFit: "cover", borderRadius: 9 }}/><label htmlFor="nx-story-highlight-name" style={{ display: "block", margin: "15px 0 7px", fontSize: 11 }}>Nome do destaque</label><input id="nx-story-highlight-name" value={highlightName} onChange={e => setHighlightName(e.target.value)} maxLength={24} style={{ width: "100%", padding: 12, borderRadius: 11, border: "1px solid #ffffff24", background: "#0a1020", color: "white" }}/><button type="button" disabled={!onAddToHighlights || !highlightName.trim() || busy} onClick={() => void runAction(() => onAddToHighlights?.(highlightName.trim()))} style={{ ...(onAddToHighlights ? buttonStyle : unavailableStyle), width: "100%", marginTop: 14, background: "linear-gradient(100deg,#51e5ff,#9170ff 58%,#e35bd3)", color: "#080b18" }}>{busy ? "Salvando…" : "Adicionar aos Destaques"}</button>{!onAddToHighlights && <small style={{ color: "#8995ad" }}>A integração de Destaques ainda não está disponível; nada será salvo por enquanto.</small>}</>}
-        {panel === "more" && <div style={{ display: "grid", gap: 10 }}>
-          <button type="button" disabled={!onSave || busy} onClick={() => void runAction(onSave)} style={{ ...(onSave ? buttonStyle : unavailableStyle), width: "100%", justifyContent: "flex-start" }}>⇩　Salvar Story{!onSave ? " · indisponível" : ""}</button>
-          <div style={{ padding: 13, border: "1px solid #ffffff18", borderRadius: 12, color: "#9ba8c0", fontSize: 11, lineHeight: 1.6 }}>A privacidade é definida no momento da publicação. A alteração posterior só será liberada quando estiver conectada às permissões reais da conta.</div>
-          <button type="button" disabled={!onDelete || busy} onClick={() => { if (onDelete && window.confirm("Excluir este Story permanentemente?")) void runAction(onDelete); }} style={{ ...(onDelete ? buttonStyle : unavailableStyle), width: "100%", color: "#ff8296" }}>Excluir Story{!onDelete ? " · indisponível" : ""}</button>
+        {panel === "more" && <div style={{ display: "grid", gap: 9 }}>
+          <button type="button" disabled style={{ ...unavailableStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+            <span aria-hidden="true" style={{fontSize:18,color:"#78ddff"}}>✎</span><span style={{flex:1}}>Editar</span><small style={{color:"#8995ad",fontWeight:600}}>Em breve</small>
+          </button>
+          <button type="button" disabled={!onSave || busy} onClick={() => void runAction(onSave)} style={{ ...(onSave ? buttonStyle : unavailableStyle), width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+            <span aria-hidden="true" style={{fontSize:18,color:"#a9a0ff"}}>⇩</span><span style={{flex:1}}>Salvar</span>{!onSave && <small style={{color:"#8995ad",fontWeight:600}}>Indisponível</small>}
+          </button>
+          <button type="button" onClick={() => setPanel("stats")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+            <span aria-hidden="true" style={{fontSize:18,color:"#c49aff"}}>▥</span><span style={{flex:1}}>Dados</span><small style={{color:"#9ba8c0",fontWeight:600}}>Estatísticas e insights</small>
+          </button>
+          <button type="button" disabled={!onDelete || busy} onClick={() => { if (onDelete && window.confirm("Excluir este Story permanentemente?")) void runAction(onDelete); }} style={{ ...(onDelete ? buttonStyle : unavailableStyle), width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px", color: "#ff8296" }}>
+            <span aria-hidden="true" style={{fontSize:18}}>⌫</span><span style={{flex:1}}>Excluir</span>{!onDelete && <small style={{color:"#8995ad",fontWeight:600}}>Indisponível</small>}
+          </button>
+          <button type="button" onClick={() => setPanel("highlight")} style={{ ...buttonStyle, width: "100%", justifyContent: "flex-start", textAlign: "left", padding: "14px 13px" }}>
+            <span aria-hidden="true" style={{fontSize:18,color:"#ffd77a"}}>☆</span><span style={{flex:1}}>Destacar</span><small style={{color:"#9ba8c0",fontWeight:600}}>Adicionar aos destaques</small>
+          </button>
+          <div style={{padding:"12px 13px",border:"1px solid #ffffff20",borderRadius:14,background:"linear-gradient(120deg,#102239,#201536)"}}>
+            <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:10}}>
+              <span aria-hidden="true" style={{fontSize:18,color:"#83e8ff"}}>◈</span><strong style={{fontSize:13}}>Privacidade</strong>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+              <button type="button" disabled style={{...unavailableStyle,padding:"11px 8px",borderRadius:11,background:"linear-gradient(135deg,#14283d,#211a3a) padding-box,linear-gradient(110deg,#43dcff,#786cff) border-box",opacity:1}}>
+                <span aria-hidden="true">🔒</span> Privado
+              </button>
+              <button type="button" disabled style={{...unavailableStyle,padding:"11px 8px",borderRadius:11}}>
+                <span aria-hidden="true">✦</span> Amigos íntimos
+              </button>
+            </div>
+            <small style={{display:"block",marginTop:9,color:"#8995ad",fontSize:10,lineHeight:1.5}}>A troca entre Privado e Amigos íntimos aparecerá aqui, mas só poderá ser aplicada quando as permissões reais do Story estiverem conectadas.</small>
+          </div>
         </div>}
       </section>}
     </div>}
