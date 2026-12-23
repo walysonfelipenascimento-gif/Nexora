@@ -3230,3 +3230,5 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 @media(prefers-reduced-motion:reduce){
   .story-owner-panel-overlay>section{transition:none!important}
 }
+
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{display:none!important}
