@@ -201,7 +201,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-resume-overlay{position:absolute;z-index:7;top:50%;left:50%;display:grid;place-items:center;width:68px;height:68px;transform:translate(-50%,-50%);border:1px solid #ffffff70;border-radius:50%;background:#10091e99;color:#fff;font-size:25px;backdrop-filter:blur(14px);box-shadow:0 8px 28px #0006}
 .story-overlay .story-hit{z-index:4}
 .story-overlay .story-caption{z-index:6}
-.story-overlay .story-bottom-bubbles{z-index:9}
 @media(prefers-reduced-motion:reduce){.story-overlay .story-progress span{animation-duration:6s}}
 
 
@@ -1876,38 +1875,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 @keyframes nexoraStoryOrbit{to{filter:hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.stories-rail .story-ring{animation:none!important}}
 
-/* Stories viewer — floating profile strip (remove glass panel) */
-.story-overlay .story-bottom-bubbles{
- position:absolute!important;left:0!important;right:0!important;bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px))!important;
- display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:15px!important;
- width:100%!important;overflow-x:auto!important;overflow-y:visible!important;
- padding:12px 18px 10px!important;margin:0!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- scrollbar-width:none!important;scroll-snap-type:x mandatory!important;scroll-behavior:smooth!important;
- touch-action:pan-x!important;overscroll-behavior-inline:contain!important;
-}
-.story-overlay .story-bottom-bubbles::-webkit-scrollbar{display:none!important}
-.story-overlay .story-bubble{
- position:relative!important;flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px!important;
- display:flex!important;align-items:center!important;flex-direction:column!important;gap:6px!important;
- padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;scroll-snap-align:center!important;color:#fff!important;
-}
-.story-overlay .story-bubble>span{
- display:block!important;position:relative!important;width:58px!important;height:58px!important;flex:none!important;
- padding:3px!important;border-radius:50%!important;
- background:conic-gradient(from 0deg,#35e4ff,#8b5cff,#f23bd4,#ff7bce,#35e4ff)!important;
- opacity:1!important;transform:none!important;box-shadow:0 0 0 1px #42dfff42,0 0 13px #a849ff35!important;
- animation:nexoraStoryOrbit 5.5s linear infinite!important;
-}
-.story-overlay .story-bubble img{display:block!important;width:100%!important;height:100%!important;border:3px solid #090311!important;border-radius:50%!important;object-fit:cover!important}
-.story-overlay .story-bubble small{display:block!important;width:64px!important;max-width:64px!important;text-align:center!important;color:#f7efff!important;font-size:10px!important;font-weight:500!important;text-shadow:0 2px 8px #000!important}
-.story-overlay .story-bubble.active>span{transform:scale(1.06)!important;box-shadow:0 0 0 2px #fff,0 0 18px #45dfff80,0 0 25px #bc36ff65!important}
-.story-overlay .story-bubble.active small{color:#55e7ff!important;font-weight:800!important}
-@media(max-width:430px){.story-overlay .story-bottom-bubbles{gap:12px!important;padding-inline:14px!important}.story-overlay .story-bubble{flex-basis:60px!important;width:60px!important;min-width:60px!important;max-width:60px!important}.story-overlay .story-bubble>span{width:54px!important;height:54px!important}.story-overlay .story-bubble small{width:60px!important;max-width:60px!important}}
-@media(prefers-reduced-motion:reduce){.story-overlay .story-bubble>span{animation:none!important}}
-
 /* Story viewer: volta ao tamanho amplo e remove os perfis internos */
 .story-overlay{
  position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;
@@ -1919,7 +1886,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  border:0!important;border-radius:0!important;background:#090313!important;
  box-shadow:none!important;overflow:hidden!important;animation:nexora-story-viewer-highlight 2.8s ease-in-out infinite!important;
 }
-.story-overlay .story-bottom-bubbles{display:none!important}
 .story-overlay .story-full-image{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  object-fit:cover!important;object-position:center center!important;transform:none!important;margin:0!important;
@@ -1931,22 +1897,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 @media(min-width:600px){.story-overlay .story-viewer{width:min(100vw,440px)!important;height:100dvh!important;max-height:100dvh!important}}
 @media(prefers-reduced-motion:reduce){.story-overlay .story-viewer{animation:none!important}}
 
-/* Nexora Stories · painel de comentários glass e controles inferiores */
-.story-overlay .story-action-rail{
-  position:absolute!important;left:16px!important;right:16px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;
-  top:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
-  gap:10px!important;padding:10px 12px!important;border:1px solid rgba(255,255,255,.17)!important;border-radius:28px!important;
-  background:rgba(9,10,22,.34)!important;backdrop-filter:blur(24px) saturate(1.5)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
-  box-shadow:0 8px 32px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.09)!important;z-index:30!important;
-}
-.story-overlay .story-action-rail .story-action-button{
-  flex:1!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
-  gap:8px!important;padding:8px 10px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:22px!important;
-  background:rgba(255,255,255,.075)!important;color:#fff!important;transition:background .2s ease,transform .2s ease,border-color .2s ease!important;
-}
-.story-overlay .story-action-rail .story-action-button:active{transform:scale(.97)!important;background:rgba(100,220,255,.16)!important;border-color:rgba(91,226,255,.36)!important}
-.story-overlay .story-action-rail .story-action-icon{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;flex:0 0 24px!important}
-.story-overlay .story-action-rail .story-action-button small{font-size:12px!important;font-weight:650!important;letter-spacing:.05px!important}
 .story-overlay .story-comments-backdrop{
  position:absolute!important;inset:0!important;z-index:60!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;
  background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.12) 100%)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
@@ -1979,7 +1929,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-comments-sheet>form button{height:38px!important;padding:0 14px!important;border:0!important;border-radius:20px!important;background:linear-gradient(105deg,#48dcff,#9b70ff 70%,#df65db)!important;color:#080a18!important;font-size:12px!important;font-weight:800!important}
 .story-overlay .story-comments-sheet>form button:disabled{opacity:.38!important}
 @keyframes nexora-story-comments-up{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
-@media(max-width:380px){.story-overlay .story-action-rail{left:10px!important;right:10px!important;padding:8px!important;gap:7px!important}.story-overlay .story-action-rail .story-action-button{gap:5px!important;padding:7px 6px!important}.story-overlay .story-action-rail .story-action-button small{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.story-overlay .story-comments-sheet{animation:none!important}}
 
 /* Story compartilhado em DM · cartão contextual */
@@ -1991,9 +1940,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .chat-story-share-caption strong{font-size:12px;font-weight:800}
 .chat-story-share-caption span{font-size:11px;color:#d8dcef;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-story-share-caption small{font-size:9px;color:#8f9ab9;margin-top:2px}
-@media(prefers-reduced-motion:reduce){.story-overlay .story-action-rail .story-action-button{transition:none!important}}
-
-
 /* Menu secundário da navegação: mantém os cinco destinos principais em destaque. */
 .nexora-nav-more{position:relative;display:flex;flex:1;min-width:0;align-items:stretch}
 .nexora-nav-more>.nexora-nav-item{width:100%;padding:0;background:transparent;font:inherit;cursor:pointer}
@@ -2529,7 +2475,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer>header img{width:48px;height:48px;border:2px solid transparent;background:linear-gradient(#10101b,#10101b) padding-box,linear-gradient(135deg,#39dfff,#965bff 58%,#df4edb) border-box}
 .story-overlay .story-viewer>header strong{font-size:15px;color:#fff}.story-overlay .story-viewer>header strong small{font-size:13px;color:#d6d7e4}
 .story-overlay .story-viewer>header button{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid rgba(157,133,255,.38);border-radius:50%;background:rgba(9,9,22,.68);color:#fff;font-size:25px;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0005}
-.story-overlay .story-action-rail{right:22px;top:57%;gap:12px;transform:translateY(-10%)}
 .story-overlay .story-action-button{display:grid;place-items:center;width:48px;height:48px;min-width:48px;padding:0;border:1px solid rgba(149,133,255,.36);border-radius:50%;background:rgba(8,9,23,.64);color:#f9faff;text-shadow:none;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0005,inset 0 1px 0 #ffffff18;transition:transform .18s,border-color .18s,background .18s}
 .story-overlay .story-action-button:active{transform:scale(.92);background:rgba(38,25,67,.88)}.story-overlay .story-action-button.liked{color:#ff70bd;border-color:#e75ab9;background:rgba(48,12,43,.8)}
 .story-overlay .story-reaction-picker{right:56px;border:1px solid #8d7cff80;border-radius:24px;background:rgba(12,12,30,.94)}
@@ -2547,7 +2492,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-comment-avatar{border:1px solid #54dfff;background:linear-gradient(135deg,#123e58,#322052);color:#fff}.story-overlay .story-comments-list>p strong{color:#9feaff}
 .story-overlay .story-comments-sheet>form{display:flex;align-items:center;gap:9px;padding:10px 0 4px;border-top:1px solid #ffffff18}.story-overlay .story-comments-sheet>form input{flex:1;min-width:0;padding:12px 14px;border:1px solid #ffffff24;border-radius:24px;background:#080d1b;color:#fff;outline:0}
 .story-overlay .story-comments-sheet>form button{padding:11px 16px;border:0;border-radius:22px;background:linear-gradient(100deg,#35dcff,#8b67ff 65%,#d84edb);color:#080a17;font-weight:850}.story-overlay .story-comments-sheet>form button:disabled{opacity:.42}
-@media(max-width:430px){.story-overlay .story-action-rail{right:20px;top:56%;gap:11px}.story-viewer-bottom-controls{left:24px;right:24px;gap:10px}.story-step-button{flex-basis:46px;width:46px;height:46px}.story-inline-reply{gap:8px;padding-left:13px}.story-inline-reply>button{flex-basis:44px;width:44px;height:44px}.story-overlay .story-viewer>header{left:24px;right:24px}}
+@media(max-width:430px){.story-viewer-bottom-controls{left:24px;right:24px;gap:10px}.story-step-button{flex-basis:46px;width:46px;height:46px}.story-inline-reply{gap:8px;padding-left:13px}.story-inline-reply>button{flex-basis:44px;width:44px;height:44px}.story-overlay .story-viewer>header{left:24px;right:24px}}
 @media(prefers-reduced-motion:reduce){.story-overlay .story-action-button,.story-step-button,.story-inline-reply>button{transition:none}}
 
 
