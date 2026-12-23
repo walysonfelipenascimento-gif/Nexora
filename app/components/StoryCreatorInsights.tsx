@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import StoryStatistics from "./StoryStatistics";
 
 type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string };
@@ -22,7 +22,7 @@ type Props = {
 
 type Panel = "closed" | "views" | "stats" | "highlight" | "more";
 
-const buttonStyle: React.CSSProperties = {
+const buttonStyle: CSSProperties = {
   position: "relative", minWidth: 0, border: "1px solid transparent", borderRadius: 15,
   background: "linear-gradient(135deg,rgba(18,27,49,.96),rgba(16,12,35,.96)) padding-box,linear-gradient(115deg,#43dcff,#786cff 55%,#d65bdc) border-box",
   color: "#f7f8ff", padding: "12px 10px", display: "flex", alignItems: "center", justifyContent: "center",
