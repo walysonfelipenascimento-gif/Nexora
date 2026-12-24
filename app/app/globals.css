@@ -2957,11 +2957,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer.story-owner-viewer.story-controls-hidden .story-owner-actions{
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
-.story-overlay .story-viewer.story-owner-viewer.comments-open .story-full-image{
-  top:calc(env(safe-area-inset-top) + 14px)!important;
-  width:min(100vw,24.19dvh)!important;height:43dvh!important;
-  max-height:43dvh!important;transform:translateX(-50%)!important;
-}
 @media(max-width:380px){
   .story-overlay .story-viewer.story-owner-viewer .story-owner-actions{gap:5px!important}
   .story-overlay .story-viewer.story-owner-viewer .story-owner-action{height:44px!important;padding:0 4px!important;gap:4px!important}
@@ -3018,100 +3013,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer.story-owner-viewer .story-owner-actions{gap:clamp(12px,5vw,22px)!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action{flex-basis:38px!important;width:38px!important;height:42px!important}
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action svg{width:26px!important;height:26px!important;flex-basis:26px!important}
-}
-
-
-/* Estrutura compartilhada dos painéis do Story do proprietário.
-   Os conteúdos internos continuam independentes: visualizações, opções e comentários. */
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header button{
-  display:none!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-full-image{
-  inset:auto!important;top:0!important;left:50%!important;right:auto!important;bottom:auto!important;
-  width:min(100vw,19.125dvh)!important;height:34dvh!important;max-width:100vw!important;
-  max-height:34dvh!important;aspect-ratio:9/16!important;object-fit:contain!important;
-  transform:translateX(-50%)!important;border-radius:0 0 14px 14px!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{
-  top:calc(env(safe-area-inset-top) + 10px)!important;left:12px!important;right:12px!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-progress{
-  top:calc(env(safe-area-inset-top) + 5px)!important;left:12px!important;right:12px!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-caption,
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-hit,
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls,
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open [data-story-creator-controls]{
-  display:none!important;opacity:0!important;pointer-events:none!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-backdrop{
-  position:absolute!important;inset:0!important;align-items:flex-end!important;background:transparent!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:50!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet{
-  position:relative!important;width:100%!important;max-width:620px!important;
-  height:66dvh!important;max-height:66dvh!important;min-height:0!important;
-  padding:0 16px 58px!important;border-radius:24px 24px 0 0!important;
-  border:1px solid #ffffff20!important;border-bottom:0!important;
-  background:linear-gradient(155deg,#101d35f5,#100d28f7 68%,#1b102cf7)!important;
-  box-shadow:0 -16px 48px #0008!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet>header{
-  padding:16px 0 13px!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet .story-comments-list{
-  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet>form{
-  flex:none!important;
-}
-.story-owner-panel-overlay{
-  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  align-items:flex-end!important;justify-content:center!important;
-}
-.story-owner-panel-overlay>section{
-  position:relative!important;width:100%!important;max-width:620px!important;
-  height:66dvh!important;max-height:66dvh!important;min-height:0!important;
-  align-self:flex-end!important;overflow-y:auto!important;overscroll-behavior:contain!important;
-  padding:16px 18px 72px!important;border-radius:24px 24px 0 0!important;
-  border:1px solid #ffffff20!important;border-bottom:0!important;
-  background:linear-gradient(155deg,#101d35f5,#100d28f7 68%,#1b102cf7)!important;
-  box-shadow:0 -16px 48px #0008!important;
-}
-.story-owner-panel-overlay>section>header{
-  padding-top:0!important;
-}
-.story-owner-panel-collapse,
-.story-owner-panel-collapse-inline{
-  display:grid!important;place-items:center!important;width:44px!important;height:44px!important;
-  border:0!important;border-radius:50%!important;
-  background:linear-gradient(135deg,#35e7ff,#8270ff 56%,#ef59d2)!important;
-  color:#07101c!important;box-shadow:0 0 22px #826fff75!important;
-}
-.story-owner-panel-collapse{
-  position:fixed!important;z-index:1600!important;left:50%!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
-  transform:translateX(-50%)!important;
-}
-.story-owner-panel-collapse-inline{
-  position:absolute!important;left:50%!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
-  transform:translateX(-50%)!important;
-}
-.story-owner-panel-collapse svg,.story-owner-panel-collapse-inline svg{
-  width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;
-  stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-owner-actions,
-.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls{
-  display:none!important;
-}
-@media(max-width:380px){
-  .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-full-image,
-  .story-owner-panel-preview{height:32dvh!important}
-  .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet,
-  .story-owner-panel-overlay>section{height:68dvh!important;max-height:68dvh!important}
-}
-@media(prefers-reduced-motion:reduce){
-  .story-owner-panel-overlay>section{scroll-behavior:auto!important;transition:none!important}
 }
 
 
