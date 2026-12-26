@@ -2933,35 +2933,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 }
 
 
-/* Ajuste final do proprietário: somente ícones em degradê, sem balões ou rótulos. */
-.story-overlay .story-viewer.story-owner-viewer .story-owner-actions{
-  display:flex!important;align-items:center!important;justify-content:space-around!important;
-  gap:clamp(18px,6vw,34px)!important;
-  width:min(100% - 36px,420px)!important;max-width:420px!important;
-  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
-  bottom:calc(20px + env(safe-area-inset-bottom))!important;
-}
-.story-overlay .story-viewer.story-owner-viewer .story-owner-action,
-.story-overlay .story-viewer.story-owner-viewer .story-owner-action:hover,
-.story-overlay .story-viewer.story-owner-viewer .story-owner-action:active{
-  display:grid!important;place-items:center!important;
-  flex:0 0 42px!important;width:42px!important;height:46px!important;
-  padding:0!important;border:0!important;border-radius:0!important;
-  color:#8cddff!important;background:transparent!important;
-  box-shadow:none!important;backdrop-filter:none!important;
-}
-.story-overlay .story-viewer.story-owner-viewer .story-owner-action svg{
-  width:29px!important;height:29px!important;flex:0 0 29px!important;
-  fill:none!important;stroke:url(#story-comment-gradient)!important;stroke-width:1.9!important;
-  filter:drop-shadow(0 0 6px rgba(91,180,255,.38))!important;
-}
-.story-overlay .story-viewer.story-owner-viewer .story-owner-views-count{
-  position:absolute!important;left:calc(100% - 3px)!important;top:-2px!important;
-  min-width:14px!important;color:#f2f7ff!important;font-size:10px!important;
-  font-weight:800!important;line-height:1!important;text-shadow:0 1px 5px #000!important;
-  white-space:nowrap!important;
-}
-.story-overlay .story-viewer.story-owner-viewer .story-owner-action-label{display:none!important}
 .story-overlay .story-viewer.story-owner-viewer>header button{
   position:relative!important;font-size:0!important;color:transparent!important;
   border:0!important;border-radius:0!important;background:transparent!important;
@@ -2978,6 +2949,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action{flex-basis:38px!important;width:38px!important;height:42px!important}
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action svg{width:26px!important;height:26px!important;flex-basis:26px!important}
 }
+
 
 
 /* Aurora boreal Nexora: luz ambiente discreta, sem competir com o conteúdo. */
@@ -3149,3 +3121,20 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:42px!important}
  .story-overlay .story-viewer.story-owner-viewer .story-owner-action svg{width:26px!important;height:26px!important;flex-basis:26px!important}
 }
+
+/* Painel de comentários do proprietário: mesma alça e recolhimento em duas etapas. */
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-backdrop{
+  position:absolute!important;inset:0!important;z-index:35!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet[data-expanded="false"]{
+  height:80dvh!important;max-height:100dvh!important;min-height:0!important;
+  overflow:hidden!important;border-radius:24px 24px 0 0!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-comments-sheet[data-expanded="true"]{
+  height:100dvh!important;max-height:100dvh!important;border-radius:0!important;
+}
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-owner-actions,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls,
+.story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{display:none!important}
