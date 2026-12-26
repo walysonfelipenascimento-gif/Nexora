@@ -3138,3 +3138,29 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-owner-actions,
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open .story-viewer-bottom-controls,
 .story-overlay .story-viewer.story-owner-viewer.story-owner-panel-open>header{display:none!important}
+
+
+/* Story do proprietário: começa em tela cheia; somente a abertura de um painel ativa a prévia 9:16 compacta. */
+.story-overlay .story-viewer.story-owner-viewer:not(.story-owner-panel-open) .story-full-image{
+  position:absolute!important;
+  inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;
+  transform:none!important;border-radius:0!important;
+}
+.story-overlay .story-viewer.story-owner-viewer:not(.story-owner-panel-open) .story-progress{
+  top:calc(env(safe-area-inset-top) + 5px)!important;
+  left:12px!important;right:12px!important;width:auto!important;
+  transform:none!important;z-index:60!important;
+}
+.story-overlay .story-viewer.story-owner-viewer:not(.story-owner-panel-open)>header{
+  top:calc(env(safe-area-inset-top) + 18px)!important;
+  left:12px!important;right:12px!important;width:auto!important;
+  transform:none!important;z-index:60!important;
+}
+/* Os quatro símbolos do proprietário permanecem visíveis, sem balões, mesmo após inatividade. */
+.story-overlay .story-viewer.story-owner-viewer.story-controls-hidden .story-owner-actions,
+.story-overlay .story-viewer.story-owner-viewer.story-controls-hidden [data-story-creator-controls]{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
