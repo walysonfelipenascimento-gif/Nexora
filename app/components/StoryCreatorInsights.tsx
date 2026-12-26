@@ -56,10 +56,12 @@ export default function StoryCreatorInsights({
   const close = () => { setPanel("closed"); onPanelChange?.(false); setSearchOpen(false); setQuery(""); setPanelExpanded(false); };
   const openActivity = () => { setPanelExpanded(false); openPanel("views"); };
   const onActivityDragStart = (event: PointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
     dragStartY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onActivityDragEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
     if (dragStartY.current === null) return;
     const delta = event.clientY - dragStartY.current;
     if (delta < -45) setPanelExpanded(true);
