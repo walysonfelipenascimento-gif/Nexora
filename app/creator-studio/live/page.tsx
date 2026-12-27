@@ -113,9 +113,16 @@ export default function NexoraLivePage() {
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
+    if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
   }, []);
 
-  function previewGiftAnimation(giftId: string) {\n    if (animationTimerRef.current) clearTimeout(animationTimerRef.current);\n    setActiveGiftAnimation(giftId);\n    animationTimerRef.current = setTimeout(() => setActiveGiftAnimation(null), giftId === "universo" ? 11000 : giftId === "pomba" ? 9000 : 5200);\n  }\n\n  function finishLive() {
+  function previewGiftAnimation(giftId: string) {
+    if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
+    setActiveGiftAnimation(giftId);
+    animationTimerRef.current = setTimeout(() => setActiveGiftAnimation(null), giftId === "universo" ? 11000 : giftId === "pomba" ? 9000 : 5200);
+  }
+
+  function finishLive() {
     stopCamera();
     setScreen("summary");
     window.scrollTo({ top: 0, behavior: "instant" });
