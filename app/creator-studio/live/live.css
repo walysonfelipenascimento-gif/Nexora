@@ -172,3 +172,62 @@
 .nl-supporter-audience small{font-size:8px;color:#d9e5ff;font-weight:800}
 .nl-supporter-audience span{font-size:7px;color:#8deaff;letter-spacing:.7px;text-transform:uppercase}
 @media(max-width:390px){.nl-supporter-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.nl-supporter-audience strong{font-size:17px}}
+
+
+/* LIVE layout rebuild: compact Top 3, four consistent side actions, isolated panels */
+.nl-supporter-strip{
+  position:absolute;z-index:3;top:82px;left:18px;right:auto;
+  display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100% - 36px);
+  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;
+}
+.nl-supporter-caption{font-size:8px;font-weight:900;letter-spacing:1px;color:#e9eaff;text-shadow:0 1px 6px #000}
+.nl-supporter-avatar{
+  position:relative;width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border:1.5px solid #8deaff;border-radius:50%;background:linear-gradient(145deg,#263d62dd,#45275ddd);
+  color:#fff;box-shadow:0 2px 12px #0008;overflow:visible;
+}
+.nl-supporter-avatar svg{width:18px;height:18px;fill:none;stroke:#eafaff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.nl-supporter-avatar>span{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;display:grid;place-items:center;border:1px solid #101421;border-radius:50%;background:#8b79ff;color:#fff;font-size:7px;font-weight:900}
+.nl-supporter-avatar-1,.rank-avatar-1{border-color:#f4d47a}
+.nl-supporter-avatar-2,.rank-avatar-2{border-color:#dce8f6}
+.nl-supporter-avatar-3,.rank-avatar-3{border-color:#d99b78}
+.nl-live-side{
+  position:absolute;z-index:4;right:14px;bottom:24%;display:flex;flex-direction:column;
+  align-items:center;gap:17px;width:42px;
+}
+.nl-live-action{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:40px;min-height:40px;padding:2px;border:0;background:transparent;color:#fff;
+  cursor:pointer;filter:drop-shadow(0 2px 5px #000b);-webkit-tap-highlight-color:transparent;
+}
+.nl-live-action svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nl-live-action small{font-size:9px;font-weight:800;color:#fff}
+.nl-live-action:active{transform:scale(.9)}
+.nl-heart-action svg{stroke:#ff8ecb}
+.nl-live-panel-backdrop{
+  position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;
+  padding:12px;background:#03040bd9;backdrop-filter:blur(12px);
+}
+.nl-live-info-panel{
+  width:min(100%,520px);min-height:260px;max-height:70dvh;overflow:auto;padding:18px;
+  border:1px solid #8b78ff55;border-radius:24px 24px 18px 18px;
+  background:radial-gradient(ellipse at 100% 0%,#7e4dff30,transparent 42%),linear-gradient(145deg,#15192a,#0a0d18);
+  color:#f8f7ff;box-shadow:0 24px 80px #0009;
+}
+.nl-live-info-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nl-live-info-panel header strong{display:block;font-size:17px}
+.nl-live-info-panel header small{display:block;margin-top:4px;color:#aeb9d5;font-size:11px}
+.nl-live-info-panel header button{width:34px;height:34px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#fff;font-size:22px}
+.nl-live-panel-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 12px}
+.nl-panel-symbol{width:48px;height:48px;display:grid;place-items:center;border:1px solid #7d8cff66;border-radius:50%;background:radial-gradient(circle,#4d7dff30,#8d50ff12);font-size:24px;color:#a8caff}
+.nl-live-panel-empty strong{margin-top:12px;font-size:13px}
+.nl-live-panel-empty p{max-width:390px;margin:7px 0 0;color:#9ba8c4;font-size:10px;line-height:1.6}
+@media(max-width:650px){
+ .nl-supporter-strip{top:78px;left:12px;gap:7px;max-width:calc(100% - 24px)}
+ .nl-supporter-avatar{width:32px;height:32px;flex-basis:32px}
+ .nl-live-side{right:11px;bottom:23%;gap:15px;width:38px}
+ .nl-live-action{width:36px;min-height:36px}
+ .nl-live-action svg{width:27px;height:27px}
+ .nl-live-comments{right:64px}
+}
+@media(prefers-reduced-motion:reduce){.nl-live-action{transition:none}}
