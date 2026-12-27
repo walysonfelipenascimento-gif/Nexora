@@ -16,6 +16,8 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
   if (!supabase) throw new Error("A conexão da carteira não está configurada no ambiente.");
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) throw new Error("Entre na sua conta Nexora para acessar a carteira.");
+  const { error: initError } = await supabase.rpc("nexora_get_wallet_balance");
+  if (initError) throw initError;
   const [wallet, transfers, gifts] = await Promise.all([
     supabase.from("nexora_wallets").select("balance").eq("user_id", auth.user.id).single(),
     supabase.from("nexora_gift_transfers")
