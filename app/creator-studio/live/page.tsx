@@ -176,12 +176,13 @@ export default function NexoraLivePage() {
         )}
         <div className="nl-live-top">
           <div className="nl-live-status"><span>◉</span> PRÉVIA</div>
-          <div className="nl-viewer-count"><span>◉</span> Espectadores —</div>
+          
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
         </div>
         <div className="nl-supporter-strip" aria-label="Ranking de apoiadores aguardando dados da transmissão">
           <div className="nl-supporter-title"><strong>Top apoiadores</strong><span>Por esta LIVE</span></div>
           {[1,2,3].map(rank => <div className="nl-supporter-slot" key={rank}><span className={"nl-supporter-rank rank-" + rank}>{rank}</span><span className="nl-supporter-avatar">—</span><small>Aguardando</small></div>)}
+          <div className="nl-supporter-audience"><strong>—</strong><small>pessoas</small><span>ao vivo</span></div>
           <p>O ranking será preenchido quando houver eventos de presentes vinculados a uma sessão real.</p>
         </div>
         <div className="nl-live-side">
