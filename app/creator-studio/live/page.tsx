@@ -7,10 +7,15 @@ import "./live.css";
 
 type CommentItem = { name: string; message: string; avatar: string; gift?: boolean; teptep?: boolean };
 
-const giftEmojis: Record<string,string> = {
-  rosa:"🌹", "coracao-prisma":"💗", "borboleta-aurora":"🦋", "trofeu-nexora":"🏆",
-  "estrela-cadente":"🌠", "orquidea-rara":"🌺", "diamante-estelar":"💎",
-  "cegonha-da-sorte":"🪽", "pomba-da-paz":"🕊️", universo:"🌌"
+const giftAssetIds: Record<string,string> = {
+  rosa:"flor", "coracao-prisma":"coracao", "borboleta-aurora":"borboleta", "trofeu-nexora":"trofeu",
+  "estrela-cadente":"estrela", "orquidea-rara":"orquidea", "diamante-estelar":"diamante",
+  "cegonha-da-sorte":"cegonha", "pomba-da-paz":"pomba", universo:"universo"
+};
+const giftAnimationDurations: Record<string,number> = {
+  rosa:4600, "coracao-prisma":4400, "borboleta-aurora":5000, "trofeu-nexora":4600,
+  "estrela-cadente":4900, "orquidea-rara":5100, "diamante-estelar":5100,
+  "cegonha-da-sorte":5200, "pomba-da-paz":9500, universo:11500
 };
 
 function formatDuration(totalSeconds: number) {
@@ -43,7 +48,7 @@ export default function NexoraLivePage() {
   const [giftBusy, setGiftBusy] = useState(false);
   const [giftError, setGiftError] = useState("");
   const [giftNotice, setGiftNotice] = useState("");
-  const [giftAnimation, setGiftAnimation] = useState<{emoji:string;quantity:number;name:string}|null>(null);
+  const [activeGiftAnimation, setActiveGiftAnimation] = useState<string | null>(null);\n  const giftAnimationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [previewStartedAt] = useState(() => Date.now());
   const [previewDuration, setPreviewDuration] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -118,12 +123,11 @@ export default function NexoraLivePage() {
     setGiftNotice("");
     try {
       const giftLabel = gift.name || "Presente";
-      const giftEmoji = giftEmojis[giftSelected] || "🎁";
-      const giftMessage = "Você enviou " + giftQuantity + "x " + giftLabel + " na prévia.";
-      setComments(current => [...current, { name: "Você", message: giftEmoji + " enviou " + giftQuantity + "x " + giftLabel, avatar: "V", gift: true }]);
-      setGiftNotice(giftMessage + " A animação é local nesta prévia; nenhum crédito foi debitado.");
-      setGiftAnimation({ emoji: giftEmoji, quantity: giftQuantity, name: giftLabel });
-      window.setTimeout(() => setGiftAnimation(null), 2600);
+      setComments(current => [...current, { name: "Você", message: "enviou " + giftQuantity + "x " + giftLabel, avatar: "V", gift: true }]);
+      setGiftNotice(giftLabel + " exibido na prévia. Nenhum crédito foi debitado.");
+      if (giftAnimationTimer.current) clearTimeout(giftAnimationTimer.current);
+      setActiveGiftAnimation(giftSelected);
+      giftAnimationTimer.current = window.setTimeout(() => setActiveGiftAnimation(null), giftAnimationDurations[giftSelected] || 5000);
     } catch (error) {
       setGiftError(error instanceof Error ? error.message : "Não foi possível exibir o presente.");
     } finally {
@@ -235,7 +239,19 @@ export default function NexoraLivePage() {
           <button type="button" className="nl-live-action" onClick={() => void openGiftPanel()} aria-label="Presentes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-gift-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-gift-gradient)" d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("analytics")} aria-label="Estatísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-stats-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-stats-gradient)" d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></button>
         </div>
-        {giftAnimation && <div className="nl-gift-burst" aria-live="polite"><span>{giftAnimation.emoji}</span><strong>{giftAnimation.quantity}x {giftAnimation.name}</strong></div>}
+        {activeGiftAnimation && (() => {
+          const gift = giftSnapshot?.gifts.find(item => item.code === activeGiftAnimation);
+          if (!gift) return null;
+          const assetId = giftAssetIds[activeGiftAnimation] || "universo";
+          const cinematic = activeGiftAnimation === "pomba-da-paz" || activeGiftAnimation === "universo";
+          return <div className={`nl-gift-animation nl-gift-animation-${assetId} ${cinematic ? "cinematic" : "compact"}`} role="status" aria-live="polite" aria-label={`Animação de presente: ${gift.name}`}>
+            <div className="nl-gift-animation-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
+            <div className="nl-gift-animation-art"><img src={`/gifts/${assetId}.svg`} alt="" /></div>
+            <div className="nl-gift-animation-caption"><strong>{gift.name}</strong><span>Presente especial na Nexora LIVE</span></div>
+            {assetId === "pomba" && <div className="nl-gift-animation-wind" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>}
+            {assetId === "universo" && <div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
+          </div>;
+        })()}
         <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
             <div className={"nl-live-comment" + (item.gift ? " nl-live-gift-comment" : "") + (item.teptep ? " nl-live-teptep-comment" : "")} key={index}>
@@ -254,7 +270,7 @@ export default function NexoraLivePage() {
         <div className="nl-home-indicator"/>
       </div>
       {activePanel && <div className="nl-live-panel-backdrop" onClick={() => setActivePanel(null)}><section className="nl-live-info-panel" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}><header><div><strong>{activePanel === "audience" ? "Audiência da prévia" : "Estatísticas da prévia"}</strong><small>{activePanel === "audience" ? "Sem participantes conectados" : "Indicadores locais e pendências"}</small></div><button type="button" onClick={() => setActivePanel(null)} aria-label="Fechar">×</button></header>{activePanel === "audience" ? <div className="nl-live-panel-empty"><span className="nl-panel-symbol">♙</span><strong>Aguardando participantes</strong><p>Os perfis e a quantidade de pessoas aparecerão aqui quando houver uma transmissão conectada a uma sessão real.</p></div> : <div className="nl-live-panel-empty"><span className="nl-panel-symbol">⌁</span><strong>Dados ainda indisponíveis</strong><p>Visualizações, alcance, média de espectadores e presentes por LIVE serão exibidos quando os eventos reais da transmissão estiverem conectados.</p></div>}</section></div>}
-      {giftOpen && <div className="nl-gift-backdrop" role="presentation" onClick={() => setGiftOpen(false)}><section className="nl-gift-panel" role="dialog" aria-modal="true" aria-label="Presentes da LIVE" onClick={event => event.stopPropagation()}><header><div><strong>Presentes da LIVE</strong><small>Seu saldo · {giftSnapshot ? new Intl.NumberFormat("pt-BR").format(giftSnapshot.balance) + " moedas" : "carregando…"}</small></div><button type="button" onClick={() => setGiftOpen(false)} aria-label="Fechar">×</button></header><div className="nl-gift-options">{(giftSnapshot?.gifts || []).map(gift => <button type="button" key={gift.code} aria-pressed={giftSelected === gift.code} onClick={() => setGiftSelected(gift.code)}><span>{giftEmojis[gift.code] || "🎁"}</span><b>{gift.name}</b><small>{new Intl.NumberFormat("pt-BR").format(gift.coin_cost)} moedas</small></button>)}{!giftSnapshot && !giftError && <p className="nl-gift-loading">Carregando presentes da sua carteira…</p>}{giftSnapshot?.gifts.length === 0 && <p className="nl-gift-loading">Nenhum presente disponível no catálogo.</p>}</div><div className="nl-gift-quantity"><span>Quantidade</span><div>{[1,5,10,20].map(quantity => <button type="button" key={quantity} aria-pressed={giftQuantity===quantity} onClick={() => setGiftQuantity(quantity)}>{quantity}x</button>)}</div></div><div className="nl-gift-total"><span>Total</span><strong>{(giftSnapshot?.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity} moedas</strong></div><button className="nl-gift-send" type="button" disabled={giftBusy || !giftSelected || !giftSnapshot || ((giftSnapshot.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity) > giftSnapshot.balance} onClick={() => void confirmGift()}>{giftBusy ? "Preparando…" : "Exibir na prévia"}</button><p className="nl-gift-preview-note">Prévia local: o presente aparece apenas nesta tela. Não há débito de moedas, transferência para outro perfil ou envio a espectadores.</p>{giftError && <p className="nl-gift-error" role="alert">{giftError}</p>}{giftNotice && <p className="nl-gift-success" role="status">{giftNotice}</p>}<p className="nl-gift-footnote">Moedas internas da Nexora, sem valor monetário.</p></section></div>}
+      {giftOpen && <div className="nl-gift-backdrop" role="presentation" onClick={() => setGiftOpen(false)}><section className="nl-gift-panel" role="dialog" aria-modal="true" aria-label="Presentes da LIVE" onClick={event => event.stopPropagation()}><header><div><strong>Presentes da LIVE</strong><small>Seu saldo · {giftSnapshot ? new Intl.NumberFormat("pt-BR").format(giftSnapshot.balance) + " moedas" : "carregando…"}</small></div><button type="button" onClick={() => setGiftOpen(false)} aria-label="Fechar">×</button></header><div className="nl-gift-options">{(giftSnapshot?.gifts || []).map(gift => <button type="button" key={gift.code} aria-pressed={giftSelected === gift.code} onClick={() => setGiftSelected(gift.code)}><span className="nl-gift-art"><img src={`/gifts/${giftAssetIds[gift.code] || "universo"}.svg`} alt="" loading="lazy" /></span><b>{gift.name}</b><small>{new Intl.NumberFormat("pt-BR").format(gift.coin_cost)} moedas</small></button>)}{!giftSnapshot && !giftError && <p className="nl-gift-loading">Carregando presentes da sua carteira…</p>}{giftSnapshot?.gifts.length === 0 && <p className="nl-gift-loading">Nenhum presente disponível no catálogo.</p>}</div><div className="nl-gift-quantity"><span>Quantidade</span><div>{[1,5,10,20].map(quantity => <button type="button" key={quantity} aria-pressed={giftQuantity===quantity} onClick={() => setGiftQuantity(quantity)}>{quantity}x</button>)}</div></div><div className="nl-gift-total"><span>Total</span><strong>{(giftSnapshot?.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity} moedas</strong></div><button className="nl-gift-send" type="button" disabled={giftBusy || !giftSelected || !giftSnapshot || ((giftSnapshot.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity) > giftSnapshot.balance} onClick={() => void confirmGift()}>{giftBusy ? "Preparando…" : "Exibir na prévia"}</button><p className="nl-gift-preview-note">Prévia local: o presente aparece apenas nesta tela. Não há débito de moedas, transferência para outro perfil ou envio a espectadores.</p>{giftError && <p className="nl-gift-error" role="alert">{giftError}</p>}{giftNotice && <p className="nl-gift-success" role="status">{giftNotice}</p>}<p className="nl-gift-footnote">Moedas internas da Nexora, sem valor monetário.</p></section></div>}
       <p className="nl-implementation-note">Prévia local — não há transmissão pública nem espectadores conectados.</p>
     </main>
   );
