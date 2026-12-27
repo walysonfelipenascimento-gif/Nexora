@@ -4,6 +4,9 @@ import { useState } from "react";
 
 type WalletSection = "overview" | "history" | "gifts";
 
+// Créditos fictícios para validar a interface e o fluxo visual de presentes.
+const DEMO_COINS = 10_000;
+
 function NexoraCoin({ size = 58 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Moeda Nexora">
@@ -49,6 +52,7 @@ const sections: { id: WalletSection; label: string; icon: string }[] = [
 
 export default function WalletPanel() {
   const [section, setSection] = useState<WalletSection>("overview");
+  const demoBalance = DEMO_COINS;
 
   return (
     <section className="nex-wallet" aria-label="Carteira privada Nexora">
@@ -95,24 +99,24 @@ export default function WalletPanel() {
         <div className="wallet-hero-top">
           <div className="wallet-coin"><NexoraCoin size={62} /></div>
           <div>
-            <div className="wallet-eyebrow">Saldo total</div>
-            <div className="wallet-balance">0 <small>moedas</small></div>
-            <div className="wallet-real-value">Equivalência em reais será definida nas regras da carteira.</div>
+            <div className="wallet-eyebrow">Saldo de teste</div>
+            <div className="wallet-balance">{demoBalance.toLocaleString("pt-BR")} <small>moedas</small></div>
+            <div className="wallet-real-value">R$ 100,00 em créditos demonstrativos · sem valor monetário real.</div>
           </div>
         </div>
-        <div className="wallet-status"><i /> SALDO VIRTUAL · EM PREPARAÇÃO</div>
+        <div className="wallet-status"><i /> CRÉDITO DE TESTE · SEM PAGAMENTOS</div>
       </div>
 
       <div className="wallet-breakdown">
         <div className="wallet-stat">
           <div className="wallet-stat-label"><span className="wallet-dot" /> Disponíveis</div>
-          <strong>0</strong>
-          <small>Moedas liberadas para uso</small>
+          <strong>{demoBalance.toLocaleString("pt-BR")}</strong>
+          <small>Créditos fictícios para testes visuais</small>
         </div>
         <div className="wallet-stat">
           <div className="wallet-stat-label"><span className="wallet-dot pending" /> Pendentes</div>
           <strong>0</strong>
-          <small>Moedas aguardando confirmação</small>
+          <small>Nenhum crédito pendente</small>
         </div>
       </div>
 
@@ -128,25 +132,25 @@ export default function WalletPanel() {
         <div className="wallet-empty">
           <div className="wallet-empty-icon">✦</div>
           <strong>Sua carteira está sendo preparada</strong>
-          <p>Quando o sistema de moedas estiver conectado, seu saldo e as movimentações reais aparecerão aqui. Nenhuma transação foi registrada.</p>
+          <p>Os 10.000 créditos atuais são apenas demonstrativos para testar a apresentação dos presentes. Nenhuma compra ou transação real foi realizada.</p>
         </div>
       ) : section === "history" ? (
         <div className="wallet-empty">
           <div className="wallet-empty-icon">↗</div>
           <strong>Nenhuma movimentação ainda</strong>
-          <p>As entradas e saídas de moedas serão organizadas aqui, com data, origem e quantidade.</p>
+          <p>Este histórico está vazio. Os créditos demonstrativos não geram movimentações financeiras reais.</p>
         </div>
       ) : (
         <div className="wallet-empty">
           <div className="wallet-empty-icon">✧</div>
           <strong>Seus presentes aparecerão aqui</strong>
-          <p>O histórico de presentes enviados e recebidos ficará separado para facilitar a consulta.</p>
+          <p>Esta área será ligada ao fluxo de presentes de teste. Nenhum presente ou pagamento real será enviado.</p>
         </div>
       )}
 
       <div className="wallet-note">
         <span aria-hidden="true">◈</span>
-        <span><b>Privacidade protegida.</b> Esta aba existe somente no perfil do titular. Visitantes do perfil não recebem acesso ao saldo ou ao histórico.</span>
+        <span><b>Privacidade protegida.</b> Esta aba existe somente no perfil do titular. Os 10.000 créditos são fictícios e não podem ser sacados ou convertidos em dinheiro.</span>
       </div>
     </section>
   );
