@@ -5,7 +5,7 @@ import { getNexoraCameraStream } from "../../../lib/nexora/camera";
 import { loadNexoraWallet, sendNexoraGift, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
 
-type CommentItem = { name: string; message: string; tag?: string; avatar: string };
+type CommentItem = { name: string; message: string; tag?: string; avatar: string; gift?: boolean };
 
 const initialComments: CommentItem[] = [
   { name: "GamerPro", tag: "SUB", message: "Great stream!", avatar: "G" },
@@ -57,6 +57,7 @@ export default function NexoraLivePage() {
   const [giftBusy, setGiftBusy] = useState(false);
   const [giftError, setGiftError] = useState("");
   const [giftNotice, setGiftNotice] = useState("");
+  const [giftAnimation, setGiftAnimation] = useState<{emoji:string;quantity:number;name:string}|null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -111,7 +112,13 @@ export default function NexoraLivePage() {
     try {
       const gift = giftSnapshot?.gifts.find(item => item.code === giftSelected);
       await sendNexoraGift(giftRecipient, giftSelected, giftQuantity);
-      setGiftNotice("Você enviou " + giftQuantity + "x " + (gift?.name || "Presente") + " para @" + giftRecipient.replace(/^@/, "") + ".");
+      const giftLabel = (gift?.name || "Presente");
+      const giftMessage = "Você enviou " + giftQuantity + "x " + giftLabel + " para @" + giftRecipient.replace(/^@/, "") + ".";
+      setGiftNotice(giftMessage);
+      setComments(current => [...current, { name: "Nexora", message: giftMessage, avatar: "N", gift: true }]);
+      const giftEmojis: Record<string,string> = { rosa:"🌹", "coracao-prisma":"💗", "borboleta-aurora":"🦋", "trofeu-nexora":"🏆", "estrela-cadente":"🌠", "orquidea-rara":"🌺", "diamante-estelar":"💎", "cegonha-da-sorte":"🪽", "pomba-da-paz":"🕊️", universo:"🌌" };
+      setGiftAnimation({emoji:giftEmojis[giftSelected] || "🎁",quantity:giftQuantity,name:giftLabel});
+      window.setTimeout(() => setGiftAnimation(null), 2600);
       const updated = await loadNexoraWallet();
       setGiftSnapshot(updated);
     } catch (error) {
@@ -202,9 +209,10 @@ export default function NexoraLivePage() {
           <div className="nl-round-action">♧</div>
           <span className="nl-side-count">415</span>
         </div>
+        {giftAnimation && <div className="nl-gift-burst" aria-live="polite"><span>{giftAnimation.emoji}</span><strong>{giftAnimation.quantity}x {giftAnimation.name}</strong></div>}
         <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
-            <div className="nl-live-comment" key={index}>
+            <div className={"nl-live-comment" + (item.gift ? " nl-live-gift-comment" : "")} key={index}>
               <div className="nl-comment-avatar">{item.avatar}</div>
               <div className="nl-comment-copy">
                 <div><b>{item.name}</b>{item.tag && <span className={"nl-comment-tag " + item.tag.toLowerCase()}>{item.tag}</span>}</div>
