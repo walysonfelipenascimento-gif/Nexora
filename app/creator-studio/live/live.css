@@ -380,7 +380,7 @@
 .nl-gift-animation-pomba .nl-gift-animation-art{
   width:min(58vw,330px);
   height:min(48vh,370px);
-  animation:nl-dove-flight 9.5s cubic-bezier(.2,.6,.2,1) both,nl-dove-wingbeat .72s ease-in-out .3s 11;
+  animation:nl-dove-flight 9.5s cubic-bezier(.2,.6,.2,1) both;
 }
 .nl-gift-animation-pomba .nl-gift-animation-art img{
   filter:drop-shadow(0 0 12px #e6f8ffbb) drop-shadow(0 12px 30px #68c9ff55);
