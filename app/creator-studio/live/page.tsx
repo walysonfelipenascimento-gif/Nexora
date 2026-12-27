@@ -77,6 +77,8 @@ export default function NexoraLivePage() {
   const [giftCategory, setGiftCategory] = useState<GiftCategory>("Todos");
   const [selectedGift, setSelectedGift] = useState<string | null>(null);
   const [giftPreviewOpen, setGiftPreviewOpen] = useState(false);
+  const [activeGiftAnimation, setActiveGiftAnimation] = useState<string | null>(null);
+  const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -113,7 +115,7 @@ export default function NexoraLivePage() {
     streamRef.current?.getTracks().forEach(track => track.stop());
   }, []);
 
-  function finishLive() {
+  function previewGiftAnimation(giftId: string) {\n    if (animationTimerRef.current) clearTimeout(animationTimerRef.current);\n    setActiveGiftAnimation(giftId);\n    animationTimerRef.current = setTimeout(() => setActiveGiftAnimation(null), giftId === "universo" ? 11000 : giftId === "pomba" ? 9000 : 5200);\n  }\n\n  function finishLive() {
     stopCamera();
     setScreen("summary");
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -234,7 +236,7 @@ export default function NexoraLivePage() {
                 </div>
                 <div className="nl-live-gift-footer">
                   <span>{selectedGift ? `${liveGifts.find(g => g.id === selectedGift)?.name} selecionado` : "Escolha um presente para visualizar"}</span>
-                  <button type="button" disabled={!selectedGift} onClick={() => setGiftPreviewOpen(true)}>Ver prévia</button>
+                  <button type="button" disabled={!selectedGift} onClick={() => { setGiftPreviewOpen(true); if (selectedGift) previewGiftAnimation(selectedGift); }}>Testar animação</button>
                 </div>
                 {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview"><img src={`/gifts/${selectedGift}.svg`} alt="" /><span><strong>{liveGifts.find(g => g.id === selectedGift)?.name}</strong><small>{liveGifts.find(g => g.id === selectedGift)?.meaning}</small></span></div>}
                 <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
@@ -248,7 +250,7 @@ export default function NexoraLivePage() {
             )}
           </section>
         )}
-        <div className="nl-live-comments">
+        {activeGiftAnimation && (() => { const gift = liveGifts.find(item => item.id === activeGiftAnimation); return gift ? (\n          <div className={`nl-gift-animation nl-gift-animation-${gift.id} ${gift.id === "pomba" || gift.id === "universo" ? "cinematic" : "compact"}`} role="status" aria-live="polite">\n            <div className="nl-gift-animation-atmosphere"><i/><i/><i/><i/><i/><i/></div>\n            <div className="nl-gift-animation-art"><img src={`/gifts/${gift.id}.svg`} alt="" /></div>\n            <div className="nl-gift-animation-caption"><strong>{gift.name}</strong><span>Presente especial na Nexora LIVE</span></div>\n            <div className="nl-gift-animation-wind"><i/><i/><i/><i/><i/></div>\n          </div>\n        ) : null; })()}\n        <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
             <div className="nl-live-comment" key={index}>
               <div className="nl-comment-avatar">{item.avatar}</div>
