@@ -285,3 +285,25 @@
  .nl-supporter-podium{top:76px;left:10px;width:190px;padding:8px}
  .nl-podium-places{gap:5px}
 }
+
+/* Compact Nexora live header, personal like count and stacked supporters */
+.nl-live-status{display:flex;align-items:center;gap:7px}
+.nl-live-total-likes{display:inline-flex;align-items:center;margin-left:5px;padding-left:9px;border-left:1px solid #ffffff45;font-size:10px;font-weight:800;color:#fff}
+.nl-supporter-podium{top:82px;left:13px;width:176px;padding:7px 9px;border:1px solid #8b79ff55;border-radius:13px;background:linear-gradient(145deg,#101a2bd9,#251333df);box-shadow:0 5px 18px #0005;backdrop-filter:blur(13px)}
+.nl-podium-title{font-size:7px;letter-spacing:1.1px;color:#d9eaff;text-align:center;font-weight:900}
+.nl-podium-stack{display:flex;align-items:center;justify-content:center;padding:6px 0 1px}
+.nl-podium-person{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;width:56px}
+.nl-podium-person+.nl-podium-person{margin-left:-8px}
+.nl-podium-person.first{z-index:2;transform:translateY(-3px)}
+.nl-podium-person.second{z-index:1;transform:translateY(5px)}
+.nl-podium-person.third{z-index:1;transform:translateY(7px)}
+.nl-podium-avatar{width:30px;height:30px;border:1.5px solid #b5c8e8;background:linear-gradient(145deg,#203d61,#48265f);box-shadow:0 2px 9px #0008}
+.nl-podium-person.first .nl-podium-avatar{width:36px;height:36px;border:2px solid #e9ca77;box-shadow:0 0 12px #a98aff55}
+.nl-podium-avatar svg{width:17px;height:17px}
+.nl-podium-avatar span{right:-3px;bottom:-3px;min-width:13px;height:13px;font-size:7px}
+.nl-podium-data{display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
+.nl-podium-data b{font-size:8px;color:#fff}
+.nl-podium-data small{font-size:6px;color:#c3c9df}
+.nl-live-heart-action{position:relative}
+.nl-live-action small{font-variant-numeric:tabular-nums}
+@media(max-width:420px){.nl-supporter-podium{top:76px;left:10px;width:164px;padding:6px 7px}.nl-podium-person{width:52px}.nl-live-total-likes{font-size:9px}}
