@@ -226,7 +226,7 @@ export default function NexoraLivePage() {
                     <button type="button" key={gift.id}
                       className={`nl-live-gift-card tone-${gift.tone} ${selectedGift === gift.id ? "selected" : ""}`}
                       aria-pressed={selectedGift === gift.id} onClick={() => { setSelectedGift(gift.id); setGiftPreviewOpen(false); }}>
-                      <span className="nl-live-gift-art" aria-hidden="true">{gift.symbol}</span>
+                      <span className="nl-live-gift-art"><img src={`/gifts/${gift.id}.svg`} alt="" loading="lazy" /></span>
                       <strong>{gift.name}</strong>
                       <small>{gift.meaning}</small>
                     </button>
@@ -236,7 +236,7 @@ export default function NexoraLivePage() {
                   <span>{selectedGift ? `${liveGifts.find(g => g.id === selectedGift)?.name} selecionado` : "Escolha um presente para visualizar"}</span>
                   <button type="button" disabled={!selectedGift} onClick={() => setGiftPreviewOpen(true)}>Ver prévia</button>
                 </div>
-                {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview">Prévia: {liveGifts.find(g => g.id === selectedGift)?.symbol} {liveGifts.find(g => g.id === selectedGift)?.name} — {liveGifts.find(g => g.id === selectedGift)?.meaning}</div>}\n                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
+                {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview"><img src={`/gifts/${selectedGift}.svg`} alt="" /><span><strong>{liveGifts.find(g => g.id === selectedGift)?.name}</strong><small>{liveGifts.find(g => g.id === selectedGift)?.meaning}</small></span></div>}\n                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
               </div>
             ) : (
               <div className="nl-live-panel-list">
