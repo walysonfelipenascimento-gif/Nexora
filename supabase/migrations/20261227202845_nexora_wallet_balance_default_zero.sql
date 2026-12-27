@@ -1,0 +1,1 @@
+-- Keep future Nexora wallets at zero; the owner's initial credits are granted explicitly by ensure_wallet_for_user.\nalter table public.nexora_wallets alter column balance set default 0;\n
