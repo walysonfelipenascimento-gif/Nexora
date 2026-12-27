@@ -346,3 +346,67 @@
   .nl-live-status-title{font-size:10px}
   .nl-live-header-metrics>small{font-size:8px}
 }
+
+
+/* Nexora LIVE — hierarquia final do topo, avatares simples e grade de presentes */
+.nl-live-top-reworked{
+  top:max(18px,env(safe-area-inset-top));left:14px;right:14px;
+  display:flex;align-items:flex-start;gap:10px;z-index:8;
+}
+.nl-live-status-reworked{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  min-width:0;padding:8px 10px;border:1px solid #8b79ff66;border-radius:13px;
+  background:linear-gradient(120deg,#101b2df0,#21132ff0 62%,#24152bf0);
+  box-shadow:0 5px 18px #0008,inset 0 1px #ffffff12;backdrop-filter:blur(14px);
+}
+.nl-live-status-title{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nl-live-status-title>span:nth-child(2){font-size:11px;font-weight:950;letter-spacing:.25px}
+.nl-live-status-title .nl-live-dot{color:#ff536e;font-size:10px;text-shadow:0 0 8px #ff536e}
+.nl-live-status-title .nl-live-onair{padding:3px 5px;border-radius:5px;background:#ff526b2b;color:#ff9eac;font-size:7px;font-weight:950;letter-spacing:.6px}
+.nl-live-status-title .nl-live-preview-tag{padding:3px 5px;border-radius:5px;background:#9b78ff20;color:#d2c4ff;font-size:6px;font-weight:900;letter-spacing:.35px}
+.nl-live-duration{font-size:9px;font-weight:800;letter-spacing:.8px;color:#d8e5ff;font-variant-numeric:tabular-nums}
+.nl-live-top-reworked>.nl-live-total-likes{
+  display:flex;align-items:center;gap:5px;margin-left:auto;padding:8px 10px;
+  border:1px solid #75ddff55;border-radius:12px;background:linear-gradient(120deg,#10243be8,#241637e8);
+  color:#8ceaff;font-size:12px;font-weight:950;box-shadow:0 5px 18px #0007;
+}
+.nl-live-total-likes>span{font-size:16px}
+.nl-live-total-likes strong{font-variant-numeric:tabular-nums}
+.nl-live-top-reworked .nl-close-live{flex:0 0 42px;width:42px;height:42px;margin-left:0;font-size:27px}
+.nl-live-viewer-row{
+  position:absolute;z-index:7;top:calc(max(18px,env(safe-area-inset-top)) + 78px);left:16px;
+  display:flex;align-items:center;gap:7px;color:#fff;text-shadow:0 1px 5px #000b;
+}
+.nl-live-viewer-avatars{display:flex;align-items:center;padding-left:2px}
+.nl-live-viewer-avatar{
+  width:27px;height:27px;display:grid;place-items:center;flex:0 0 27px;margin-left:-5px;
+  border:1.5px solid #c6c9ff;border-radius:50%;background:linear-gradient(145deg,#203d61,#48265f);
+  box-shadow:0 2px 8px #0009;
+}
+.nl-live-viewer-avatar:first-child{margin-left:0}
+.nl-live-viewer-avatar:nth-child(2){border-color:#8deaff}
+.nl-live-viewer-avatar:nth-child(3){border-color:#e5a0e9}
+.nl-live-viewer-avatar svg{width:15px;height:15px;fill:none;stroke:#f4f7ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nl-live-viewer-row>strong{font-size:12px;font-weight:950;font-variant-numeric:tabular-nums}
+.nl-live-viewer-row>span{font-size:9px;font-weight:800;color:#e0e8ff}
+.nl-live-side{z-index:9}
+.nl-live-heart-action svg,.nl-heart-action svg{fill:url(#nexora-heart-gradient)}
+.nl-live-action.nl-heart-action small{font-size:9px;font-weight:900}
+.nl-gift-backdrop{z-index:1200;padding:10px;align-items:flex-end}
+.nl-gift-panel{width:min(100%,520px);max-height:min(84dvh,760px);overflow-y:auto;overscroll-behavior:contain;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+.nl-gift-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nl-gift-options button{min-width:0;min-height:96px;display:grid;align-content:center;justify-items:center;gap:5px}
+.nl-gift-loading{grid-column:1/-1;margin:12px 0;padding:18px 8px;text-align:center;color:#b9c6e4;font-size:11px;line-height:1.5}
+.nl-gift-error{margin:10px 0;padding:10px;border-radius:10px;background:#ff526b18;color:#ffb2bd;font-size:10px}
+@media(max-width:420px){
+  .nl-live-top-reworked{left:10px;right:10px;gap:6px}
+  .nl-live-status-reworked{padding:7px 8px}
+  .nl-live-status-title>span:nth-child(2){font-size:9px}
+  .nl-live-status-title .nl-live-preview-tag{display:none}
+  .nl-live-top-reworked>.nl-live-total-likes{padding:7px 8px;font-size:10px}
+  .nl-live-top-reworked .nl-close-live{flex-basis:36px;width:36px;height:36px}
+  .nl-live-viewer-row{left:12px;top:calc(max(18px,env(safe-area-inset-top)) + 70px)}
+  .nl-gift-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .nl-gift-options button{min-height:92px;padding:9px 4px}
+  .nl-gift-options button span{font-size:30px}
+}
