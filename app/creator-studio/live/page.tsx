@@ -51,6 +51,21 @@ function LiveIcon({ kind }: { kind: "heart" | "audience" | "gift" | "stats" }) {
   return <svg className="nl-live-symbol" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nl-live-symbol-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#54dcff"/><stop offset="52%" stopColor="#8a73ff"/><stop offset="100%" stopColor="#ed72d2"/></linearGradient></defs><g fill="none" stroke="url(#nl-live-symbol-gradient)" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round">{paths[kind]}</g></svg>;
 }
 
+type GiftCategory = "Todos" | "Carinho" | "Reconhecimento" | "Natureza" | "Especiais";
+const liveGifts: { id: string; name: string; symbol: string; category: Exclude<GiftCategory, "Todos">; meaning: string; tone: string }[] = [
+  { id: "flor", name: "Flor de Luz", symbol: "✿", category: "Carinho", meaning: "Admiração e bom trabalho", tone: "pearl" },
+  { id: "trofeu", name: "Troféu Nexora", symbol: "🏆", category: "Reconhecimento", meaning: "Conquista e excelência", tone: "gold" },
+  { id: "borboleta", name: "Borboleta Aurora", symbol: "🦋", category: "Natureza", meaning: "Inspiração e criatividade", tone: "aurora" },
+  { id: "coracao", name: "Coração Prisma", symbol: "💎", category: "Carinho", meaning: "Apoio e apreciação", tone: "prism" },
+  { id: "estrela", name: "Estrela Cadente", symbol: "🌠", category: "Especiais", meaning: "Você merece brilhar", tone: "starlight" },
+  { id: "cegonha", name: "Entrega de Estrelas", symbol: "🕊️", category: "Natureza", meaning: "Novidades e boas notícias", tone: "pearl" },
+  { id: "universo", name: "Universo", symbol: "🪐", category: "Especiais", meaning: "Algo extraordinário", tone: "cosmos" },
+  { id: "pomba", name: "Pomba da Paz", symbol: "🕊", category: "Natureza", meaning: "Paz e boas energias", tone: "pearl" },
+  { id: "orquidea", name: "Orquídea Rara", symbol: "🌺", category: "Natureza", meaning: "Talento e singularidade", tone: "orchid" },
+  { id: "diamante", name: "Diamante Estelar", symbol: "💠", category: "Reconhecimento", meaning: "Valor e reconhecimento", tone: "prism" },
+];
+const giftCategories: GiftCategory[] = ["Todos", "Carinho", "Reconhecimento", "Natureza", "Especiais"];
+
 export default function NexoraLivePage() {
   const [screen, setScreen] = useState<"live" | "summary">("live");
   const [cameraReady, setCameraReady] = useState(false);
@@ -59,6 +74,8 @@ export default function NexoraLivePage() {
   const [comments, setComments] = useState(initialComments);
   const [likes, setLikes] = useState(25600);
   const [activePanel, setActivePanel] = useState<"audience" | "gifts" | "stats" | null>(null);
+  const [giftCategory, setGiftCategory] = useState<GiftCategory>("Todos");
+  const [selectedGift, setSelectedGift] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -195,11 +212,30 @@ export default function NexoraLivePage() {
                 ))}
               </div>
             ) : activePanel === "gifts" ? (
-              <div className="nl-live-gift-categories">
-                {["Clássicos", "Afetivos", "Especiais", "Exclusivos"].map((name) => (
-                  <button type="button" key={name} className="nl-live-gift-category" disabled>{name}</button>
-                ))}
-                <p>O catálogo e o envio de presentes serão ativados na etapa de comércio da Nexora.</p>
+              <div className="nl-live-gift-shop">
+                <div className="nl-live-gift-tabs" role="tablist" aria-label="Categorias de presentes">
+                  {giftCategories.map((category) => (
+                    <button type="button" role="tab" aria-selected={giftCategory === category} key={category}
+                      className={giftCategory === category ? "active" : ""}
+                      onClick={() => setGiftCategory(category)}>{category}</button>
+                  ))}
+                </div>
+                <div className="nl-live-gift-grid">
+                  {liveGifts.filter(gift => giftCategory === "Todos" || gift.category === giftCategory).map(gift => (
+                    <button type="button" key={gift.id}
+                      className={`nl-live-gift-card tone-${gift.tone} ${selectedGift === gift.id ? "selected" : ""}`}
+                      aria-pressed={selectedGift === gift.id} onClick={() => setSelectedGift(gift.id)}>
+                      <span className="nl-live-gift-art" aria-hidden="true">{gift.symbol}</span>
+                      <strong>{gift.name}</strong>
+                      <small>{gift.meaning}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="nl-live-gift-footer">
+                  <span>{selectedGift ? `${liveGifts.find(g => g.id === selectedGift)?.name} selecionado` : "Escolha um presente para visualizar"}</span>
+                  <button type="button" disabled={!selectedGift} onClick={() => setSelectedGift(null)}>Pré-visualizar</button>
+                </div>
+                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
               </div>
             ) : (
               <div className="nl-live-panel-list">
