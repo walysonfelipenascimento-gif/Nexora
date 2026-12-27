@@ -213,3 +213,21 @@
 @media(prefers-reduced-motion:reduce){.nl-live-panel{animation:none}}
 
 .nl-live-gift-preview{flex:0 0 auto;border:1px solid #9b83ff55;border-radius:11px;background:linear-gradient(100deg,#54dcff16,#8a73ff24,#ed72d216);padding:8px 10px;color:#f2efff;font-size:10px}
+
+
+/* Ilustrações autorais SVG individuais — sem emojis no catálogo */
+.nl-live-gift-art{width:100%;height:84px;display:block;overflow:hidden;border-radius:12px;background:transparent;filter:none}
+.nl-live-gift-art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px;filter:drop-shadow(0 5px 10px #080b1680)}
+.nl-live-gift-card{padding:7px 6px 9px;gap:7px}
+.nl-live-gift-card strong{font-size:10px;letter-spacing:.01em}
+.nl-live-gift-card small{min-height:22px}
+.nl-live-gift-preview{display:flex;align-items:center;gap:12px;min-height:76px;padding:7px 10px;border:1px solid #9b83ff55;border-radius:13px;background:linear-gradient(100deg,#54dcff16,#8a73ff24,#ed72d216);color:#f2efff}
+.nl-live-gift-preview img{width:82px;height:64px;object-fit:cover;border-radius:9px}
+.nl-live-gift-preview span{display:flex;flex-direction:column;gap:4px}
+.nl-live-gift-preview strong{font-size:11px}
+.nl-live-gift-preview small{font-size:10px;color:#c0c4d6}
+@media(max-width:650px){
+ .nl-live-gift-art{height:72px}
+ .nl-live-gift-card{padding:6px 4px 8px}
+ .nl-live-gift-preview img{width:72px;height:58px}
+}
