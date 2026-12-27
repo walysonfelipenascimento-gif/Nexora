@@ -33,7 +33,23 @@
 .nl-live-input input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:12px}
 .nl-live-input input::placeholder{color:#ffffffb0}
 .nl-live-input button{border:0;background:transparent;color:#fff;font-size:21px;padding:6px}
-.nl-gift{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d44b58;color:#fff;font-size:18px}
+.nl-gift{width:34px;height:34px;flex-shrink:0;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#328cff,#a34dff 65%,#e34fc4);color:#fff;font-size:18px;cursor:pointer}
+.nl-gift-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:#03040bd9;backdrop-filter:blur(12px)}
+.nl-gift-panel{width:min(100%,520px);max-height:min(78dvh,680px);overflow:auto;padding:18px;border:1px solid #8b78ff55;border-radius:24px 24px 18px 18px;background:radial-gradient(ellipse at 100% 0%,#7e4dff30,transparent 42%),linear-gradient(145deg,#15192a,#0a0d18);color:#f8f7ff;box-shadow:0 24px 80px #0009}
+.nl-gift-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.nl-gift-panel header strong{display:block;font-size:17px}.nl-gift-panel header small{display:block;margin-top:4px;color:#aeb9d5;font-size:11px}
+.nl-gift-panel header button{width:34px;height:34px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#fff;font-size:22px}
+.nl-gift-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nl-gift-options button{min-width:0;display:grid;justify-items:center;gap:5px;padding:11px 5px;border:1px solid #ffffff1a;border-radius:14px;background:#ffffff08;color:#fff}
+.nl-gift-options button[aria-pressed="true"]{border-color:#9b82ff;background:linear-gradient(140deg,#287eff26,#a34dff35)}
+.nl-gift-options button span{font-size:27px}.nl-gift-options button b{font-size:10px;text-align:center}.nl-gift-options button small{font-size:9px;color:#b6c2dd}
+.nl-gift-recipient{display:grid;gap:7px;margin:15px 0 10px;color:#c5c9df;font-size:11px}
+.nl-gift-recipient input{width:100%;box-sizing:border-box;border:1px solid #ffffff24;border-radius:12px;padding:12px;background:#080b15;color:#fff;font-size:13px}
+.nl-gift-send{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(100deg,#287eff,#9253ff 65%,#d34fcb);color:#fff;font-weight:850}
+.nl-gift-send:disabled{opacity:.45}
+.nl-gift-error,.nl-gift-success{font-size:11px;line-height:1.5}.nl-gift-error{color:#ff9cae}.nl-gift-success{color:#9cecff}
+.nl-gift-footnote{margin:12px 0 0;color:#929db9;font-size:9px;line-height:1.5}
+@media(max-width:420px){.nl-gift-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nl-camera-error{position:absolute;left:18px;right:18px;bottom:78px;background:#190d13dd;border:1px solid #ff788366;color:#ffe3e7;padding:9px 12px;border-radius:10px;font-size:11px}
 .nl-home-indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:95px;height:4px;border-radius:9px;background:#fff}
 .nl-implementation-note{font-size:10px;color:#8e96a8;margin:8px 0 0;text-align:center}
