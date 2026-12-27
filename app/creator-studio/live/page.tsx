@@ -215,7 +215,7 @@ export default function NexoraLivePage() {
         )}
         <div className="nl-live-top nl-live-top-reworked">
           <div className="nl-live-status nl-live-status-reworked">
-            <div className="nl-live-status-title"><span className="nl-live-dot">●</span><span>NEXORA LIVE</span><small>PRÉVIA LOCAL</small></div>
+            <div className="nl-live-status-title"><span className="nl-live-dot">●</span><span>NEXORA LIVE</span><small className="nl-live-onair">AO VIVO</small><small className="nl-live-preview-tag">PRÉVIA LOCAL</small></div>
             <small className="nl-live-duration">{formatDuration(elapsedSeconds)}</small>
           </div>
           <div className="nl-live-total-likes" aria-label={likes + " curtidas gerais na prévia"}>
