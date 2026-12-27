@@ -5,7 +5,7 @@ import "./live-modes.css";
 
 export type NexoraLiveMode = "traditional" | "friendship" | "anonymous" | "community";
 
-type SetupProps = { onStart: (mode: NexoraLiveMode) => void };
+type SetupProps = { onStart: (mode: NexoraLiveMode, audience: "public" | "participants") => void };
 
 const modes: { id: NexoraLiveMode; title: string; description: string; icon: string; tag: string }[] = [
   { id: "traditional", title: "LIVE tradicional", description: "Abra sua transmissão para o público que você escolher.", icon: "◉", tag: "Clássica" },
@@ -25,6 +25,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
   const [showJoin, setShowJoin] = useState(false);
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [audience, setAudience] = useState<"public" | "participants">("public");
 
   return (
     <main className="nlm-setup">
@@ -81,6 +82,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
             {mode === "anonymous" && <div className="nlm-format-note"><strong>Modo anônimo protegido</strong><span>Use um nome de exibição temporário. A conta continua identificável pelos sistemas de segurança e moderação.</span></div>}
             <label className="nlm-field-label">Tema da transmissão</label>
             <div className="nlm-category-list">{categories.map(item => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
+            <div className="nlm-audience-choice"><div><strong>Quem pode assistir?</strong><small>Espectadores não ocupam as telas reservadas aos participantes.</small></div><div className="nlm-audience-options"><button type="button" className={audience === "public" ? "active" : ""} onClick={() => setAudience("public")}><strong>🌐 Pública</strong><small>Outras pessoas podem assistir.</small></button><button type="button" className={audience === "participants" ? "active" : ""} onClick={() => setAudience("participants")}><strong>◉ Restrita</strong><small>Somente convidados e participantes.</small></button></div></div>
             <div className="nlm-fields">
               <label><span>Título <small>(opcional)</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Dê um nome à sua LIVE" /></label>
               <label><span>Descrição <small>(opcional)</small></span><textarea value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Conte um pouco sobre o assunto…" rows={2} /></label>
