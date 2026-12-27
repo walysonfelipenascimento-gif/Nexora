@@ -27,6 +27,7 @@ export default function NexoraLivePage() {
   const [message, setMessage] = useState("");
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [likes, setLikes] = useState(0);
+  const [myLikes, setMyLikes] = useState(0);
   const [giftOpen, setGiftOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<"audience" | "analytics" | null>(null);
   const [giftSnapshot, setGiftSnapshot] = useState<NexoraWalletSnapshot | null>(null);
@@ -181,22 +182,19 @@ export default function NexoraLivePage() {
           </div>
         )}
         <div className="nl-live-top">
-          <div className="nl-live-status"><span>◉</span> PRÉVIA</div>
+          <div className="nl-live-status"><span>◉</span> PRÉVIA <small className="nl-live-total-likes">♡ {likes.toLocaleString("pt-BR")} curtidas</small></div>
           
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
         </div>
-        <div className="nl-supporter-podium" aria-label="Pódio dos três maiores apoiadores">
-          <div className="nl-podium-title"><span className="nl-podium-spark">✦</span> TOP APOIADORES <span className="nl-podium-live">LIVE</span></div>
-          <div className="nl-podium-places">
-            {[{rank:2,label:"2º",style:"second"},{rank:1,label:"1º",style:"first"},{rank:3,label:"3º",style:"third"}].map(item => <div className={"nl-podium-place " + item.style} key={item.rank}>
-              <div className="nl-podium-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"/></svg><span>{item.label}</span></div>
-              <strong>—</strong><small>Aguardando</small>
-              <div className="nl-podium-step">{item.rank}</div>
-            </div>)}
-          </div>
+        <div className="nl-supporter-podium" aria-label="Top três apoiadores">
+          <div className="nl-podium-title">TOP 3 APOIADORES</div>
+          <div className="nl-podium-stack">{[{rank:2,style:"second"},{rank:1,style:"first"},{rank:3,style:"third"}].map(item => <div className={"nl-podium-person " + item.style} key={item.rank}>
+            <div className="nl-podium-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"/></svg><span>{item.rank}</span></div>
+            <div className="nl-podium-data"><b>—</b><small>— interações</small></div>
+          </div>)}</div>
         </div>
         <div className="nl-live-side" aria-label="Interações da LIVE">
-          <button type="button" className="nl-live-action nl-heart-action" onClick={() => setLikes(value => value + 1)} aria-label="Curtir"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small>{likes.toLocaleString("pt-BR")}</small></button>
+          <button type="button" className="nl-live-action nl-heart-action" onClick={() => { setLikes(value => value + 1); setMyLikes(value => value + 1); }} aria-label="Curtir"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small>{myLikes.toLocaleString("pt-BR")}</small></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("audience")} aria-label="Participantes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-people-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><g stroke="url(#nexora-people-gradient)"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.6-6 6.2-6s5.8 2 6.2 6M16 5.2a3 3 0 0 1 0 5.8M17 14c2.7.6 4.1 2.5 4.3 5"/></g></svg></button>
           <button type="button" className="nl-live-action" onClick={() => void openGiftPanel()} aria-label="Presentes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-gift-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-gift-gradient)" d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("analytics")} aria-label="Estatísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-stats-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-stats-gradient)" d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></button>
