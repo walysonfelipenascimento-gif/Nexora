@@ -200,7 +200,7 @@ export default function NexoraLivePage() {
           </div>
         )}
         <div className="nl-live-top">
-          <div className="nl-live-status"><div className="nl-live-status-title"><span>◉ NEXORA LIVE</span><small>PRÉVIA LOCAL</small></div><div className="nl-live-header-metrics"><small className="nl-live-total-likes">♡ {likes.toLocaleString("pt-BR")} curtidas gerais</small><small className="nl-live-teptep-total">✦ Tep tep {myLikes.toLocaleString("pt-BR")}</small></div></div>
+          <div className="nl-live-status"><div className="nl-live-status-title"><span>◉ NEXORA LIVE</span><small>PRÉVIA LOCAL</small></div><div className="nl-live-header-metrics"><small className="nl-live-total-likes">♡ {likes.toLocaleString("pt-BR")} curtidas na prévia</small><small className="nl-live-teptep-total">✦ Tep tep {myLikes.toLocaleString("pt-BR")}</small></div></div>
           
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
         </div>
@@ -208,7 +208,7 @@ export default function NexoraLivePage() {
           <div className="nl-podium-title">TOP 3 APOIADORES</div>
           <div className="nl-podium-stack">{[{rank:2,style:"second"},{rank:1,style:"first"},{rank:3,style:"third"}].map(item => <div className={"nl-podium-person " + item.style} key={item.rank}>
             <div className="nl-podium-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"/></svg><span>{item.rank}</span></div>
-            <div className="nl-podium-data"><b>—</b><small>— interações</small></div>
+            <div className="nl-podium-data"><b>Aguardando</b><small>dados reais</small></div>
           </div>)}</div>
         </div>
         <div className="nl-live-side" aria-label="Interações da LIVE">
