@@ -1,0 +1,55 @@
+"use client";
+
+import { getNexoraWalletClient } from "./supabase";
+
+export type NexoraGift = { code: string; name: string; coin_cost: number; visual_key: string; sort_order: number };
+export type NexoraGiftTransfer = {
+  id: string; sender_id: string | null; recipient_id: string; gift_code: string;
+  gift_name: string; coin_amount: number; created_at: string;
+};
+export type NexoraWalletSnapshot = {
+  userId: string; balance: number; transfers: NexoraGiftTransfer[]; gifts: NexoraGift[];
+};
+
+export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
+  const supabase = getNexoraWalletClient();
+  if (!supabase) throw new Error("A conexão da carteira não está configurada no ambiente.");
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("Entre na sua conta Nexora para acessar a carteira.");
+  const [wallet, transfers, gifts] = await Promise.all([
+    supabase.from("nexora_wallets").select("balance").eq("user_id", auth.user.id).single(),
+    supabase.from("nexora_gift_transfers")
+      .select("id,sender_id,recipient_id,gift_code,gift_name,coin_amount,created_at")
+      .or("sender_id.eq." + auth.user.id + ",recipient_id.eq." + auth.user.id)
+      .order("created_at", { ascending: false }).limit(50),
+    supabase.from("nexora_gifts").select("code,name,coin_cost,visual_key,sort_order")
+      .eq("active", true).neq("code", "credito-inicial").order("sort_order"),
+  ]);
+  if (wallet.error) throw wallet.error;
+  if (transfers.error) throw transfers.error;
+  if (gifts.error) throw gifts.error;
+  return {
+    userId: auth.user.id, balance: Number(wallet.data.balance),
+    transfers: (transfers.data || []) as NexoraGiftTransfer[],
+    gifts: (gifts.data || []) as NexoraGift[],
+  };
+}
+
+export async function sendNexoraGift(username: string, giftCode: string) {
+  const supabase = getNexoraWalletClient();
+  if (!supabase) throw new Error("A conexão da carteira não está configurada no ambiente.");
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("Entre na sua conta para enviar um presente.");
+  const cleanUsername = username.trim().replace(/^@/, "").toLowerCase();
+  if (cleanUsername.length < 3) throw new Error("Informe o @usuário de quem vai receber.");
+  const { data: recipient, error: recipientError } = await supabase
+    .from("profiles").select("id,username").eq("username", cleanUsername).maybeSingle();
+  if (recipientError) throw recipientError;
+  if (!recipient) throw new Error("Não encontramos esse perfil na Nexora.");
+  if (recipient.id === auth.user.id) throw new Error("Escolha outra pessoa para receber o presente.");
+  const { data, error } = await supabase.rpc("nexora_send_gift", {
+    p_recipient_id: recipient.id, p_gift_code: giftCode, p_idempotency_key: crypto.randomUUID(),
+  });
+  if (error) throw error;
+  return data as { transfer_id: string; balance: number; replayed: boolean };
+}
