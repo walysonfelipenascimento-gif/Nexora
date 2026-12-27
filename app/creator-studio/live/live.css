@@ -679,3 +679,43 @@
   box-shadow:none;
 }
 .nl-live-viewer-avatar-idle:first-child{margin-left:0}
+
+
+/* Cabeçalho compacto: selo, perfis em destaque, curtidas gerais e audiência */
+.nl-live-top-reworked{display:flex;align-items:flex-start;justify-content:flex-start;gap:8px}
+.nl-live-audience-summary{
+  display:flex;align-items:center;justify-content:flex-end;gap:7px;
+  min-width:0;margin-left:auto;padding-top:5px;color:#fff;
+  text-shadow:0 1px 5px #000b;
+}
+.nl-live-audience-summary .nl-live-viewer-avatars{display:flex;align-items:center;padding-left:3px}
+.nl-live-audience-summary .nl-live-viewer-avatar-idle{
+  width:21px;height:21px;flex:0 0 21px;margin-left:-5px;
+  border:1px solid #c2c5ce88;border-radius:50%;background:#747985;
+}
+.nl-live-audience-summary .nl-live-viewer-avatar-idle:first-child{margin-left:0}
+.nl-live-audience-summary .nl-live-total-likes{
+  display:inline-flex;align-items:center;gap:3px;padding:0;margin:0;
+  border:0;background:transparent;box-shadow:none;color:#fff;font-size:10px;
+  font-weight:900;white-space:nowrap;
+}
+.nl-live-audience-summary .nl-live-total-likes>span{font-size:10px;color:#ff8296}
+.nl-live-audience-summary .nl-live-total-likes strong{font-size:10px;font-variant-numeric:tabular-nums}
+.nl-live-audience-summary .nl-live-viewer-row{
+  position:static;display:inline-flex;align-items:center;gap:3px;
+  color:#fff;text-shadow:none;white-space:nowrap;
+}
+.nl-live-audience-summary .nl-live-viewer-row strong{font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.nl-live-audience-summary .nl-live-viewer-row::after{
+  content:"pessoas";font-size:8px;font-weight:750;color:#e0e8ff;
+}
+.nl-live-top-reworked .nl-close-live{flex:0 0 30px;width:30px;height:30px;margin:3px 0 0 0}
+@media(max-width:420px){
+  .nl-live-top-reworked{left:9px;right:9px;gap:5px}
+  .nl-live-audience-summary{gap:5px;padding-top:5px}
+  .nl-live-audience-summary .nl-live-viewer-avatar-idle{width:18px;height:18px;flex-basis:18px;margin-left:-5px}
+  .nl-live-audience-summary .nl-live-total-likes,.nl-live-audience-summary .nl-live-total-likes strong{font-size:9px}
+  .nl-live-audience-summary .nl-live-viewer-row strong{font-size:9px}
+  .nl-live-audience-summary .nl-live-viewer-row::after{font-size:7px}
+  .nl-live-top-reworked .nl-close-live{flex-basis:26px;width:26px;height:26px}
+}
