@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNexoraCameraStream } from "../../../lib/nexora/camera";
-import { loadNexoraWallet, sendNexoraGift, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
+import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
 
 type CommentItem = { name: string; message: string; avatar: string; gift?: boolean };
