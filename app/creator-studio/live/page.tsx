@@ -76,6 +76,7 @@ export default function NexoraLivePage() {
   const [activePanel, setActivePanel] = useState<"audience" | "gifts" | "stats" | null>(null);
   const [giftCategory, setGiftCategory] = useState<GiftCategory>("Todos");
   const [selectedGift, setSelectedGift] = useState<string | null>(null);
+  const [giftPreviewOpen, setGiftPreviewOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -224,7 +225,7 @@ export default function NexoraLivePage() {
                   {liveGifts.filter(gift => giftCategory === "Todos" || gift.category === giftCategory).map(gift => (
                     <button type="button" key={gift.id}
                       className={`nl-live-gift-card tone-${gift.tone} ${selectedGift === gift.id ? "selected" : ""}`}
-                      aria-pressed={selectedGift === gift.id} onClick={() => setSelectedGift(gift.id)}>
+                      aria-pressed={selectedGift === gift.id} onClick={() => { setSelectedGift(gift.id); setGiftPreviewOpen(false); }}>
                       <span className="nl-live-gift-art" aria-hidden="true">{gift.symbol}</span>
                       <strong>{gift.name}</strong>
                       <small>{gift.meaning}</small>
@@ -233,9 +234,9 @@ export default function NexoraLivePage() {
                 </div>
                 <div className="nl-live-gift-footer">
                   <span>{selectedGift ? `${liveGifts.find(g => g.id === selectedGift)?.name} selecionado` : "Escolha um presente para visualizar"}</span>
-                  <button type="button" disabled={!selectedGift} onClick={() => setSelectedGift(null)}>Pré-visualizar</button>
+                  <button type="button" disabled={!selectedGift} onClick={() => setGiftPreviewOpen(true)}>Ver prévia</button>
                 </div>
-                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
+                {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview">Prévia: {liveGifts.find(g => g.id === selectedGift)?.symbol} {liveGifts.find(g => g.id === selectedGift)?.name} — {liveGifts.find(g => g.id === selectedGift)?.meaning}</div>}\n                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
               </div>
             ) : (
               <div className="nl-live-panel-list">
