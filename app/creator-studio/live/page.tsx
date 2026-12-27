@@ -57,6 +57,7 @@ export default function NexoraLivePage() {
   const [message, setMessage] = useState("");
   const [comments, setComments] = useState(initialComments);
   const [likes, setLikes] = useState(25600);
+  const [activePanel, setActivePanel] = useState<"audience" | "gifts" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -171,11 +172,40 @@ export default function NexoraLivePage() {
           <div className="nl-guest-avatar">N<span>+</span></div>
           <button type="button" className="nl-live-action nl-heart-action" onClick={() => setLikes(value => value + 1)} aria-label="Curtir a LIVE"><LiveIcon kind="heart"/></button>
           <span className="nl-like-count">{(likes / 1000).toFixed(1)}k</span>
-          <div className="nl-live-action nl-view-action" aria-label="Visualizações da LIVE"><LiveIcon kind="audience"/></div>
+          <button type="button" className="nl-live-action nl-view-action" onClick={() => setActivePanel(current => current === "audience" ? null : "audience")} aria-label="Abrir audiência da LIVE"><LiveIcon kind="audience"/></button>
           <span className="nl-side-count">800</span>
-          <div className="nl-live-action nl-gift-action" aria-label="Presentes enviados"><LiveIcon kind="gift"/></div>
+          <button type="button" className="nl-live-action nl-gift-action" onClick={() => setActivePanel(current => current === "gifts" ? null : "gifts")} aria-label="Abrir painel de presentes"><LiveIcon kind="gift"/></button>
           <span className="nl-side-count">415</span>
         </div>
+        {activePanel && (
+          <section className="nl-live-panel" aria-label={activePanel === "audience" ? "Audiência da LIVE" : "Presentes da LIVE"}>
+            <div className="nl-live-panel-grabber"/>
+            <header>
+              <div>
+                <strong>{activePanel === "audience" ? "Audiência" : "Presentes da LIVE"}</strong>
+                <span>{activePanel === "audience" ? "Pessoas acompanhando agora" : "Catálogo de presentes"}</span>
+              </div>
+              <button type="button" onClick={() => setActivePanel(null)} aria-label="Fechar painel">×</button>
+            </header>
+            {activePanel === "audience" ? (
+              <div className="nl-live-panel-list">
+                {["GamerPro", "StreamMod", "Cool Viewer"].map((name, index) => (
+                  <div className="nl-live-panel-person" key={name}>
+                    <span>{name.slice(0, 1)}</span><strong>{name}</strong>
+                    <small>{index === 0 ? "Curtiu e comentou" : index === 1 ? "Comentou" : "Assistindo"}</small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="nl-live-gift-categories">
+                {["Clássicos", "Afetivos", "Especiais", "Exclusivos"].map((name) => (
+                  <button type="button" key={name} className="nl-live-gift-category" disabled>{name}</button>
+                ))}
+                <p>O catálogo e o envio de presentes serão ativados na etapa de comércio da Nexora.</p>
+              </div>
+            )}
+          </section>
+        )}
         <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
             <div className="nl-live-comment" key={index}>
