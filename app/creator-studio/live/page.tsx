@@ -28,6 +28,7 @@ export default function NexoraLivePage() {
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [likes, setLikes] = useState(0);
   const [myLikes, setMyLikes] = useState(0);
+  const myLikesRef = useRef(0);
   const [giftOpen, setGiftOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<"audience" | "analytics" | null>(null);
   const [giftSnapshot, setGiftSnapshot] = useState<NexoraWalletSnapshot | null>(null);
@@ -116,6 +117,22 @@ export default function NexoraLivePage() {
     }
   }
 
+  function handleLike() {
+    setLikes(current => current + 1);
+    const nextMyLikes = myLikesRef.current + 1;
+    myLikesRef.current = nextMyLikes;
+    setMyLikes(nextMyLikes);
+
+    // Um aviso no chat por marco individual, sem gerar spam a cada curtida.
+    if (nextMyLikes % 500 === 0) {
+      setComments(current => [...current, {
+        name: "Você",
+        message: "❤️ Você deu tep tep na telinha! (" + nextMyLikes.toLocaleString("pt-BR") + " curtidas)",
+        avatar: "V"
+      }]);
+    }
+  }
+
   function finishLive() {
     setPreviewDuration(Math.max(0, Math.floor((Date.now() - previewStartedAt) / 1000)));
     stopCamera();
@@ -148,7 +165,7 @@ export default function NexoraLivePage() {
         </section>
         <div className="nl-metric-grid">
           <article className="nl-metric-card"><span className="nl-metric-icon">◷</span><h3>Duração da prévia</h3><strong>{formatDuration(previewDuration)}</strong><p>Tempo entre abrir e encerrar esta tela.</p></article>
-          <article className="nl-metric-card"><span className="nl-metric-icon">♡</span><h3>Curtidas locais</h3><strong>{likes.toLocaleString("pt-BR")}</strong><p>Toques no botão de curtir neste aparelho.</p></article>
+          <article className="nl-metric-card"><span className="nl-metric-icon">♡</span><h3>Curtidas locais</h3><strong>{likes.toLocaleString("pt-BR")}</strong><p>Curtidas enviadas por você nesta prévia.</p></article>
           <article className="nl-metric-card"><span className="nl-metric-icon">☷</span><h3>Comentários locais</h3><strong>{comments.length.toLocaleString("pt-BR")}</strong><p>Mensagens escritas nesta prévia.</p></article>
           <article className="nl-metric-card nl-metric-unavailable"><span className="nl-metric-icon">◉</span><h3>Espectadores</h3><strong>—</strong><p>Indisponível sem transmissão conectada.</p></article>
         </div>
@@ -159,7 +176,7 @@ export default function NexoraLivePage() {
         <section className="nl-analytics-section">
           <div className="nl-section-heading"><div><h3>Interações e comunidade</h3><p>O que esta prévia consegue medir localmente.</p></div></div>
           <div className="nl-local-breakdown">
-            <div><span>Curtidas locais</span><strong>{likes.toLocaleString("pt-BR")}</strong></div>
+            <div><span>Suas curtidas</span><strong>{likes.toLocaleString("pt-BR")}</strong></div>
             <div><span>Comentários locais</span><strong>{comments.length.toLocaleString("pt-BR")}</strong></div>
             <div><span>Presentes associados à LIVE</span><strong>—</strong></div>
           </div>
@@ -194,7 +211,7 @@ export default function NexoraLivePage() {
           </div>)}</div>
         </div>
         <div className="nl-live-side" aria-label="Interações da LIVE">
-          <button type="button" className="nl-live-action nl-heart-action" onClick={() => { setLikes(value => value + 1); setMyLikes(value => value + 1); }} aria-label="Curtir"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small>{myLikes.toLocaleString("pt-BR")}</small></button>
+          <button type="button" className="nl-live-action nl-heart-action" onClick={handleLike} aria-label="Curtir"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small>{myLikes.toLocaleString("pt-BR")}</small></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("audience")} aria-label="Participantes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-people-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><g stroke="url(#nexora-people-gradient)"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.6-6 6.2-6s5.8 2 6.2 6M16 5.2a3 3 0 0 1 0 5.8M17 14c2.7.6 4.1 2.5 4.3 5"/></g></svg></button>
           <button type="button" className="nl-live-action" onClick={() => void openGiftPanel()} aria-label="Presentes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-gift-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-gift-gradient)" d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("analytics")} aria-label="Estatísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-stats-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-stats-gradient)" d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></button>
