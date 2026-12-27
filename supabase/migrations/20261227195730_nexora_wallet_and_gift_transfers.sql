@@ -47,12 +47,19 @@ using((select auth.uid())=sender_id or (select auth.uid())=recipient_id);
 grant select on public.nexora_gift_transfers to authenticated;
 
 create or replace function nexora_private.ensure_wallet_for_user(p_user_id uuid)
-returns void language plpgsql security definer set search_path='' as $$
-declare inserted_user uuid;
+returns void language plpgsql security definer set search_path='' as $
+declare
+ v_initial_balance bigint := case when p_user_id='c22224fa-c802-4758-8485-250e0f6611a4'::uuid then 10000 else 0 end;
+ inserted_user uuid;
 begin
- insert into public.nexora_wallets(user_id,balance) values(p_user_id,0)
+ insert into public.nexora_wallets(user_id,balance) values(p_user_id,v_initial_balance)
  on conflict(user_id) do nothing returning user_id into inserted_user;
-end; $$;
+ if inserted_user is not null and v_initial_balance>0 then
+  insert into public.nexora_gift_transfers(sender_id,recipient_id,gift_code,gift_name,coin_amount,idempotency_key)
+  values(null,p_user_id,'credito-inicial','Crédito inicial Nexora',10000,'initial-credit:'||p_user_id::text)
+  on conflict do nothing;
+ end if;
+end; $;
 
 create or replace function public.nexora_send_gift(p_recipient_id uuid,p_gift_code text,p_idempotency_key text)
 returns jsonb language plpgsql security definer set search_path='' as $$
