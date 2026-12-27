@@ -94,6 +94,7 @@ export default function WalletPanel() {
         .wallet-note{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid #55e8ff20;border-radius:13px;background:#55e8ff08;color:#aebbd5;font-size:9px;line-height:1.55}
         .wallet-note b{color:#d5eaff}
         @media(max-width:420px){.wallet-hero{padding:16px}.wallet-heading h2{font-size:15px}.wallet-private{font-size:8px}.wallet-stat{padding:11px}.wallet-stat strong{font-size:19px}}
+        @media(prefers-reduced-motion:reduce){.wallet-coin,.coin-rim{animation:none!important}}
         @media(prefers-reduced-motion:no-preference){.wallet-coin{animation:wallet-float 4.5s ease-in-out infinite}@keyframes wallet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
       `}</style>
 
