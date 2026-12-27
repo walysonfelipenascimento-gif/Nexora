@@ -44,11 +44,18 @@ function NexoraCoin({ size = 58 }: { size?: number }) {
   );
 }
 
-const sections: { id: WalletSection; label: string; icon: string }[] = [
-  { id: "overview", label: "Visão geral", icon: "◈" },
-  { id: "history", label: "Histórico", icon: "↗" },
-  { id: "gifts", label: "Presentes", icon: "✧" },
+const sections: { id: WalletSection; label: string }[] = [
+  { id: "overview", label: "Visão geral" },
+  { id: "history", label: "Histórico" },
+  { id: "gifts", label: "Presentes" },
 ];
+
+function WalletSectionIcon({ section, size = 15 }: { section: WalletSection; size?: number }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (section === "overview") return <svg {...common}><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>;
+  if (section === "history") return <svg {...common}><path d="M4 16.5 9 11.5l3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>;
+  return <svg {...common}><path d="M3 10h18v10H3z"/><path d="M2 6h20v4H2z"/><path d="M12 6v14"/><path d="M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6Zm0 0h3.5A2.5 2.5 0 1 0 13 3.5V6Z"/></svg>;
+}
 
 export default function WalletPanel() {
   const [section, setSection] = useState<WalletSection>("overview");
@@ -78,7 +85,7 @@ export default function WalletPanel() {
         .wallet-dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#55e8ff,#a66cff)}
         .wallet-dot.pending{background:linear-gradient(135deg,#b18cff,#ec75d7)}
         .wallet-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #ffffff12;background:#ffffff05;border-radius:14px}
-        .wallet-tab{border:0;border-radius:10px;padding:10px 5px;background:transparent;color:#969bb5;font-size:10px;font-weight:800;cursor:pointer}
+        .wallet-tab{border:0;border-radius:10px;padding:10px 5px;background:transparent;color:#969bb5;font-size:10px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
         .wallet-tab[aria-pressed="true"]{color:#fff;background:linear-gradient(110deg,#287eff3d,#8a52ff45);box-shadow:inset 0 0 0 1px #8b71ff55}
         .wallet-empty{border:1px dashed #ffffff24;background:linear-gradient(145deg,#111421,#0b0d17);border-radius:18px;padding:22px 16px;text-align:center}
         .wallet-empty-icon{width:43px;height:43px;display:grid;place-items:center;margin:0 auto 10px;border-radius:15px;background:linear-gradient(135deg,#55e8ff20,#a66cff24,#e65cff20);border:1px solid #9b8cff35;color:#d9ceff;font-size:20px}
@@ -123,26 +130,26 @@ export default function WalletPanel() {
       <div className="wallet-tabs" role="tablist" aria-label="Seções da carteira">
         {sections.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={section === item.id} aria-pressed={section === item.id} className="wallet-tab" onClick={() => setSection(item.id)}>
-            <span aria-hidden="true">{item.icon} </span>{item.label}
+            <WalletSectionIcon section={item.id} />{item.label}
           </button>
         ))}
       </div>
 
       {section === "overview" ? (
         <div className="wallet-empty">
-          <div className="wallet-empty-icon">✦</div>
+          <div className="wallet-empty-icon"><WalletSectionIcon section="overview" size={21} /></div>
           <strong>Sua carteira está sendo preparada</strong>
           <p>Os 10.000 créditos atuais são apenas demonstrativos para testar a apresentação dos presentes. Nenhuma compra ou transação real foi realizada.</p>
         </div>
       ) : section === "history" ? (
         <div className="wallet-empty">
-          <div className="wallet-empty-icon">↗</div>
+          <div className="wallet-empty-icon"><WalletSectionIcon section="history" size={21} /></div>
           <strong>Nenhuma movimentação ainda</strong>
           <p>Este histórico está vazio. Os créditos demonstrativos não geram movimentações financeiras reais.</p>
         </div>
       ) : (
         <div className="wallet-empty">
-          <div className="wallet-empty-icon">✧</div>
+          <div className="wallet-empty-icon"><WalletSectionIcon section="gifts" size={21} /></div>
           <strong>Seus presentes aparecerão aqui</strong>
           <p>Esta área será ligada ao fluxo de presentes de teste. Nenhum presente ou pagamento real será enviado.</p>
         </div>
