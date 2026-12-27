@@ -67,7 +67,7 @@ export default function WalletPanel() {
     <style jsx>{`
       .nex-wallet{color:#f7f7ff;display:grid;gap:15px}
       .wallet-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-      .wallet-heading h2{font-size:17px;letter-spacing:-.3px;margin:0}
+      .wallet-heading h2{font-size:17px;letter-spacing:-.3px;margin:0}.wallet-refresh{border:1px solid #7b8cff45;border-radius:10px;padding:7px 10px;background:#8b7cff12;color:#c9d8ff;font-size:9px;font-weight:850;cursor:pointer}.wallet-refresh:disabled{opacity:.5;cursor:wait}
       .wallet-private{border:1px solid #a78bfa38;background:#9b7aff10;color:#cfc3ff;border-radius:999px;padding:6px 9px;font-size:9px;font-weight:800}
       .wallet-hero{position:relative;overflow:hidden;border:1px solid #7d78ff50;border-radius:22px;padding:19px;background:radial-gradient(ellipse at 90% 0%,#9d5cff35,transparent 38%),radial-gradient(ellipse at 0% 100%,#24cfff25,transparent 45%),linear-gradient(125deg,#111d37,#17112f 58%,#1d1232);box-shadow:0 16px 42px #0004,inset 0 1px #ffffff12}
       .wallet-hero-top{display:flex;align-items:center;gap:13px}
@@ -87,7 +87,7 @@ export default function WalletPanel() {
       .wallet-stat small{font-size:10px;color:#a5abc3}.wallet-stat strong{display:block;font-size:21px;margin-top:7px}
       .gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       .gift-option{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #ffffff17;border-radius:13px;background:#ffffff06;color:#fff;padding:10px;cursor:pointer}
-      .gift-option[aria-pressed="true"]{border-color:#8d7bff;background:linear-gradient(120deg,#347bff20,#a45bff25)}
+      .gift-option[aria-pressed="true"]{border-color:#8d7bff;background:linear-gradient(120deg,#347bff20,#a45bff25);box-shadow:0 0 0 1px #8d7bff22,inset 0 0 20px #8b67ff12}.gift-option{transition:border-color .2s ease,background .2s ease,transform .2s ease}.gift-option:active{transform:scale(.98)}.wallet-send{transition:filter .2s ease,transform .2s ease}.wallet-send:not(:disabled):active{transform:scale(.99);filter:brightness(1.12)}
       .gift-emoji{font-size:25px}.gift-option b{display:block;font-size:10px}.gift-option small{display:block;color:#aeb6d0;font-size:9px;margin-top:3px}
       .wallet-field{display:grid;gap:6px;margin:12px 0}.wallet-field label{font-size:10px;color:#b9c0d8}
       .wallet-field input{width:100%;box-sizing:border-box;background:#090d18;border:1px solid #ffffff24;border-radius:11px;padding:12px;color:#fff;font:inherit;font-size:12px;outline:none}
@@ -102,7 +102,7 @@ export default function WalletPanel() {
       @media(prefers-reduced-motion:no-preference){.wallet-coin{animation:wallet-float 4.5s ease-in-out infinite}@keyframes wallet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
       @media(prefers-reduced-motion:reduce){.wallet-coin{animation:none}}
     `}</style>
-    <div className="wallet-heading"><h2>Minha carteira</h2><span className="wallet-private">PRIVADA</span></div>
+    <div className="wallet-heading"><h2>Minha carteira</h2><div style={{display:"flex",alignItems:"center",gap:7}}><button className="wallet-refresh" type="button" onClick={()=>void refresh()} disabled={loading}>{loading?"Atualizando…":"Atualizar"}</button><span className="wallet-private">PRIVADA</span></div></div>
     <div className="wallet-hero">
       <div className="wallet-hero-top"><div className="wallet-coin"><NexoraCoin/></div><div>
         <div className="wallet-eyebrow">Saldo Nexora</div>
@@ -113,8 +113,8 @@ export default function WalletPanel() {
     </div>
     {error&&<p className="wallet-feedback wallet-error" role="alert">{error}</p>}
     <div className="wallet-stats">
-      <div className="wallet-stat"><small>Presentes recebidos</small><strong>{snapshot?.transfers.reduce((sum,t)=>sum+(t.recipient_id===snapshot.userId&&t.sender_id!==null?t.quantity:0),0)??0}</strong></div>
-      <div className="wallet-stat"><small>Presentes enviados</small><strong>{snapshot?.transfers.reduce((sum,t)=>sum+(t.sender_id===snapshot.userId?t.quantity:0),0)??0}</strong></div>
+      <div className="wallet-stat"><small>Presentes recebidos</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.recipient_id===snapshot.userId&&t.sender_id!==null?t.quantity:0),0)??0}</strong></div>
+      <div className="wallet-stat"><small>Presentes enviados</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.sender_id===snapshot.userId?t.quantity:0),0)??0}</strong></div>
     </div>
     <div className="wallet-tabs" role="tablist" aria-label="Seções da carteira">
       {(["overview","history","gifts"] as WalletSection[]).map(id=><button key={id} type="button" role="tab" aria-selected={section===id} aria-pressed={section===id} className="wallet-tab" onClick={()=>setSection(id)}>{id==="overview"?"Visão geral":id==="history"?"Histórico":"Presentes"}</button>)}
