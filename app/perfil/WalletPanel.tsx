@@ -113,8 +113,8 @@ export default function WalletPanel() {
     </div>
     {error&&<p className="wallet-feedback wallet-error" role="alert">{error}</p>}
     <div className="wallet-stats">
-      <div className="wallet-stat"><small>Presentes recebidos</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.recipient_id===snapshot.userId&&t.sender_id!==null?t.quantity:0),0)??0}</strong></div>
-      <div className="wallet-stat"><small>Presentes enviados</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.sender_id===snapshot.userId?t.quantity:0),0)??0}</strong></div>
+      <div className="wallet-stat"><small>Unidades recebidas · recentes</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.recipient_id===snapshot.userId&&t.sender_id!==null?t.quantity:0),0)??0}</strong></div>
+      <div className="wallet-stat"><small>Unidades enviadas · recentes</small><strong>{loading&&!snapshot?"…":snapshot?.transfers.reduce((sum,t)=>sum+(t.sender_id===snapshot.userId?t.quantity:0),0)??0}</strong></div>
     </div>
     <div className="wallet-tabs" role="tablist" aria-label="Seções da carteira">
       {(["overview","history","gifts"] as WalletSection[]).map(id=><button key={id} type="button" role="tab" aria-selected={section===id} aria-pressed={section===id} className="wallet-tab" onClick={()=>setSection(id)}>{id==="overview"?"Visão geral":id==="history"?"Histórico":"Presentes"}</button>)}
