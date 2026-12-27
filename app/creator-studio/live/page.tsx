@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNexoraCameraStream } from "../../../lib/nexora/camera";
+import { loadNexoraWallet, sendNexoraGift, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
 
 type CommentItem = { name: string; message: string; tag?: string; avatar: string };
@@ -48,6 +49,13 @@ export default function NexoraLivePage() {
   const [message, setMessage] = useState("");
   const [comments, setComments] = useState(initialComments);
   const [likes, setLikes] = useState(25600);
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftSnapshot, setGiftSnapshot] = useState<NexoraWalletSnapshot | null>(null);
+  const [giftSelected, setGiftSelected] = useState("");
+  const [giftRecipient, setGiftRecipient] = useState("");
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [giftError, setGiftError] = useState("");
+  const [giftNotice, setGiftNotice] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -83,6 +91,31 @@ export default function NexoraLivePage() {
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
   }, []);
+
+  async function openGiftPanel() {
+    setGiftOpen(true); setGiftError(""); setGiftNotice("");
+    try {
+      const wallet = await loadNexoraWallet();
+      setGiftSnapshot(wallet);
+      setGiftSelected(current => current || wallet.gifts[0]?.code || "");
+    } catch (error) {
+      setGiftError(error instanceof Error ? error.message : "Não foi possível abrir os presentes.");
+    }
+  }
+
+  async function confirmGift() {
+    if (!giftSelected || !giftRecipient.trim()) return;
+    setGiftBusy(true); setGiftError(""); setGiftNotice("");
+    try {
+      const gift = giftSnapshot?.gifts.find(item => item.code === giftSelected);
+      await sendNexoraGift(giftRecipient, giftSelected);
+      setGiftNotice((gift?.name || "Presente") + " enviado com sucesso.");
+      const updated = await loadNexoraWallet();
+      setGiftSnapshot(updated);
+    } catch (error) {
+      setGiftError(error instanceof Error ? error.message : "Não foi possível enviar o presente.");
+    } finally { setGiftBusy(false); }
+  }
 
   function finishLive() {
     stopCamera();
@@ -181,11 +214,12 @@ export default function NexoraLivePage() {
         <form className="nl-live-input" onSubmit={sendComment}>
           <input value={message} onChange={event => setMessage(event.target.value)} placeholder="Say something nice..." aria-label="Escreva um comentário"/>
           <button type="submit" aria-label="Enviar comentário">➤</button>
-          <span className="nl-gift">♙</span>
+          <button type="button" className="nl-gift" onClick={() => void openGiftPanel()} aria-label="Abrir presentes">♙</button>
         </form>
         {cameraError && <p className="nl-camera-error" role="status">{cameraError}</p>}
         <div className="nl-home-indicator"/>
       </div>
+      {giftOpen && <div className="nl-gift-backdrop" role="presentation" onClick={() => setGiftOpen(false)}><section className="nl-gift-panel" role="dialog" aria-modal="true" aria-label="Enviar presente" onClick={event => event.stopPropagation()}><header><div><strong>Presentes Nexora</strong><small>Saldo: {giftSnapshot ? new Intl.NumberFormat("pt-BR").format(giftSnapshot.balance) + " moedas" : "carregando…"}</small></div><button type="button" onClick={() => setGiftOpen(false)} aria-label="Fechar">×</button></header><div className="nl-gift-options">{(giftSnapshot?.gifts || []).map(gift => <button type="button" key={gift.code} aria-pressed={giftSelected === gift.code} onClick={() => setGiftSelected(gift.code)}><span>{({rosa:"🌹","coracao-prisma":"💗","borboleta-aurora":"🦋","trofeu-nexora":"🏆","estrela-cadente":"🌠","orquidea-rara":"🌺","diamante-estelar":"💎","cegonha-da-sorte":"🪽","pomba-da-paz":"🕊️",universo:"🌌"} as Record<string,string>)[gift.code] || "🎁"}</span><b>{gift.name}</b><small>{gift.coin_cost} moedas</small></button>)}</div><label className="nl-gift-recipient">Enviar para @usuário<input value={giftRecipient} onChange={event => setGiftRecipient(event.target.value)} placeholder="nome.de.usuario"/></label><button className="nl-gift-send" type="button" disabled={giftBusy || !giftSelected || !giftRecipient.trim() || !giftSnapshot || (giftSnapshot.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) > giftSnapshot.balance} onClick={() => void confirmGift()}>{giftBusy ? "Enviando…" : "Enviar presente"}</button>{giftError && <p className="nl-gift-error" role="alert">{giftError}</p>}{giftNotice && <p className="nl-gift-success" role="status">{giftNotice}</p>}<p className="nl-gift-footnote">Moedas internas da Nexora, sem valor monetário.</p></section></div>}
       <p className="nl-implementation-note">Prévia local — a transmissão pública ainda não está conectada.</p>
     </main>
   );
