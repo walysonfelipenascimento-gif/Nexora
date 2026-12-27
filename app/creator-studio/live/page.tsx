@@ -236,7 +236,8 @@ export default function NexoraLivePage() {
                   <span>{selectedGift ? `${liveGifts.find(g => g.id === selectedGift)?.name} selecionado` : "Escolha um presente para visualizar"}</span>
                   <button type="button" disabled={!selectedGift} onClick={() => setGiftPreviewOpen(true)}>Ver prévia</button>
                 </div>
-                {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview"><img src={`/gifts/${selectedGift}.svg`} alt="" /><span><strong>{liveGifts.find(g => g.id === selectedGift)?.name}</strong><small>{liveGifts.find(g => g.id === selectedGift)?.meaning}</small></span></div>}\n                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
+                {giftPreviewOpen && selectedGift && <div className="nl-live-gift-preview"><img src={`/gifts/${selectedGift}.svg`} alt="" /><span><strong>{liveGifts.find(g => g.id === selectedGift)?.name}</strong><small>{liveGifts.find(g => g.id === selectedGift)?.meaning}</small></span></div>}
+                <p className="nl-live-gift-note">Catálogo inicial de demonstração. Envio, valores e pagamentos só serão ativados em uma etapa própria, com confirmação explícita.</p>
               </div>
             ) : (
               <div className="nl-live-panel-list">
