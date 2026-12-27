@@ -52,17 +52,17 @@ function LiveIcon({ kind }: { kind: "heart" | "audience" | "gift" | "stats" }) {
 }
 
 type GiftCategory = "Todos" | "Carinho" | "Reconhecimento" | "Natureza" | "Especiais";
-const liveGifts: { id: string; name: string; symbol: string; category: Exclude<GiftCategory, "Todos">; meaning: string; tone: string }[] = [
-  { id: "flor", name: "Flor de Luz", symbol: "✿", category: "Carinho", meaning: "Admiração e bom trabalho", tone: "pearl" },
-  { id: "trofeu", name: "Troféu Nexora", symbol: "🏆", category: "Reconhecimento", meaning: "Conquista e excelência", tone: "gold" },
-  { id: "borboleta", name: "Borboleta Aurora", symbol: "🦋", category: "Natureza", meaning: "Inspiração e criatividade", tone: "aurora" },
-  { id: "coracao", name: "Coração Prisma", symbol: "💎", category: "Carinho", meaning: "Apoio e apreciação", tone: "prism" },
-  { id: "estrela", name: "Estrela Cadente", symbol: "🌠", category: "Especiais", meaning: "Você merece brilhar", tone: "starlight" },
-  { id: "cegonha", name: "Entrega de Estrelas", symbol: "🕊️", category: "Natureza", meaning: "Novidades e boas notícias", tone: "pearl" },
-  { id: "universo", name: "Universo", symbol: "🪐", category: "Especiais", meaning: "Algo extraordinário", tone: "cosmos" },
-  { id: "pomba", name: "Pomba da Paz", symbol: "🕊", category: "Natureza", meaning: "Paz e boas energias", tone: "pearl" },
-  { id: "orquidea", name: "Orquídea Rara", symbol: "🌺", category: "Natureza", meaning: "Talento e singularidade", tone: "orchid" },
-  { id: "diamante", name: "Diamante Estelar", symbol: "💠", category: "Reconhecimento", meaning: "Valor e reconhecimento", tone: "prism" },
+const liveGifts: { id: string; name: string; category: Exclude<GiftCategory, "Todos">; meaning: string; tone: string }[] = [
+  { id: "flor", name: "Flor de Luz", category: "Carinho", meaning: "Admiração e bom trabalho", tone: "pearl" },
+  { id: "trofeu", name: "Troféu Nexora", category: "Reconhecimento", meaning: "Conquista e excelência", tone: "gold" },
+  { id: "borboleta", name: "Borboleta Aurora", category: "Natureza", meaning: "Inspiração e criatividade", tone: "aurora" },
+  { id: "coracao", name: "Coração Prisma", category: "Carinho", meaning: "Apoio e apreciação", tone: "prism" },
+  { id: "estrela", name: "Estrela Cadente", category: "Especiais", meaning: "Você merece brilhar", tone: "starlight" },
+  { id: "cegonha", name: "Entrega de Estrelas", category: "Natureza", meaning: "Novidades e boas notícias", tone: "pearl" },
+  { id: "universo", name: "Universo", category: "Especiais", meaning: "Algo extraordinário", tone: "cosmos" },
+  { id: "pomba", name: "Pomba da Paz", category: "Natureza", meaning: "Paz e boas energias", tone: "pearl" },
+  { id: "orquidea", name: "Orquídea Rara", category: "Natureza", meaning: "Talento e singularidade", tone: "orchid" },
+  { id: "diamante", name: "Diamante Estelar", category: "Reconhecimento", meaning: "Valor e reconhecimento", tone: "prism" },
 ];
 const giftCategories: GiftCategory[] = ["Todos", "Carinho", "Reconhecimento", "Natureza", "Especiais"];
 
@@ -225,7 +225,7 @@ export default function NexoraLivePage() {
                   {liveGifts.filter(gift => giftCategory === "Todos" || gift.category === giftCategory).map(gift => (
                     <button type="button" key={gift.id}
                       className={`nl-live-gift-card tone-${gift.tone} ${selectedGift === gift.id ? "selected" : ""}`}
-                      aria-pressed={selectedGift === gift.id} onClick={() => { setSelectedGift(gift.id); setGiftPreviewOpen(false); }}>
+                      aria-label={`Selecionar presente ${gift.name}`} aria-pressed={selectedGift === gift.id} onClick={() => { setSelectedGift(gift.id); setGiftPreviewOpen(false); }}>
                       <span className="nl-live-gift-art"><img src={`/gifts/${gift.id}.svg`} alt="" loading="lazy" /></span>
                       <strong>{gift.name}</strong>
                       <small>{gift.meaning}</small>
