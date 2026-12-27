@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getNexoraCameraStream } from "../../../lib/nexora/camera";
 import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
+import { LiveModeSetup, LiveStageManager, type NexoraLiveMode } from "./LiveModeSetup";
 
 type CommentItem = { name: string; message: string; avatar: string; gift?: boolean; teptep?: boolean };
 
@@ -33,6 +34,9 @@ function formatCompactCount(value: number) {
 
 export default function NexoraLivePage() {
   const [screen, setScreen] = useState<"live" | "summary">("live");
+  const [setupOpen, setSetupOpen] = useState(true);
+  const [liveMode, setLiveMode] = useState<NexoraLiveMode>("traditional");
+  const [stageManagerOpen, setStageManagerOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const [message, setMessage] = useState("");
@@ -169,6 +173,10 @@ export default function NexoraLivePage() {
     setMessage("");
   }
 
+  if (setupOpen) {
+    return <LiveModeSetup onStart={(mode) => { setLiveMode(mode); setSetupOpen(false); }} />;
+  }
+
   if (screen === "summary") {
     return (
       <main className="nl-summary-page">
@@ -241,6 +249,7 @@ export default function NexoraLivePage() {
           <button type="button" className="nl-live-action nl-heart-action" onClick={handleLike} aria-label={"Enviar tep tep. Total pessoal: " + formatCompactCount(myLikes)}><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path fill="url(#nexora-heart-gradient)" stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small className="nl-live-personal-count">{formatCompactCount(myLikes)}</small></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("audience")} aria-label="Participantes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-people-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><g stroke="url(#nexora-people-gradient)"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.6-6 6.2-6s5.8 2 6.2 6M16 5.2a3 3 0 0 1 0 5.8M17 14c2.7.6 4.1 2.5 4.3 5"/></g></svg></button>
           <button type="button" className="nl-live-action" onClick={() => void openGiftPanel()} aria-label="Presentes"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-gift-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-gift-gradient)" d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></button>
+          <button type="button" className="nl-live-action" onClick={() => setStageManagerOpen(true)} aria-label="Gerenciar telas e participantes"><span className="nl-stage-manager-glyph">▦</span></button>
           <button type="button" className="nl-live-action" onClick={() => setActivePanel("analytics")} aria-label="Estatísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-stats-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path stroke="url(#nexora-stats-gradient)" d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></button>
         </div>
         {activeGiftAnimation && (() => {
@@ -273,9 +282,10 @@ export default function NexoraLivePage() {
         {cameraError && <p className="nl-camera-error" role="status">{cameraError}</p>}
         <div className="nl-home-indicator"/>
       </div>
+      {stageManagerOpen && <LiveStageManager onClose={() => setStageManagerOpen(false)} />}
       {activePanel && <div className="nl-live-panel-backdrop" onClick={() => setActivePanel(null)}><section className="nl-live-info-panel" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}><header><div><strong>{activePanel === "audience" ? "Audiência da prévia" : "Estatísticas da prévia"}</strong><small>{activePanel === "audience" ? "Sem participantes conectados" : "Indicadores locais e pendências"}</small></div><button type="button" onClick={() => setActivePanel(null)} aria-label="Fechar">×</button></header>{activePanel === "audience" ? <div className="nl-live-panel-empty"><span className="nl-panel-symbol">♙</span><strong>Aguardando participantes</strong><p>Os perfis e a quantidade de pessoas aparecerão aqui quando houver uma transmissão conectada a uma sessão real.</p></div> : <div className="nl-live-panel-empty"><span className="nl-panel-symbol">⌁</span><strong>Dados ainda indisponíveis</strong><p>Visualizações, alcance, média de espectadores e presentes por LIVE serão exibidos quando os eventos reais da transmissão estiverem conectados.</p></div>}</section></div>}
       {giftOpen && <div className="nl-gift-backdrop" role="presentation" onClick={() => setGiftOpen(false)}><section className="nl-gift-panel" role="dialog" aria-modal="true" aria-label="Presentes da LIVE" onClick={event => event.stopPropagation()}><header><div><strong>Presentes da LIVE</strong><small>Seu saldo · {giftSnapshot ? new Intl.NumberFormat("pt-BR").format(giftSnapshot.balance) + " moedas" : "carregando…"}</small></div><button type="button" onClick={() => setGiftOpen(false)} aria-label="Fechar">×</button></header><div className="nl-gift-options">{(giftSnapshot?.gifts || []).map(gift => <button type="button" key={gift.code} aria-pressed={giftSelected === gift.code} onClick={() => setGiftSelected(gift.code)}><span className="nl-gift-art"><img src={gift.code === "pomba-da-paz" ? "/gifts/pomba-live.svg" : `/gifts/${giftAssetIds[gift.code] || "universo"}.svg`} alt="" loading="lazy" /></span><b>{gift.name}</b><small>{new Intl.NumberFormat("pt-BR").format(gift.coin_cost)} moedas</small></button>)}{!giftSnapshot && !giftError && <p className="nl-gift-loading">Carregando presentes da sua carteira…</p>}{giftSnapshot?.gifts.length === 0 && <p className="nl-gift-loading">Nenhum presente disponível no catálogo.</p>}</div><div className="nl-gift-quantity"><span>Quantidade</span><div>{[1,5,10,20].map(quantity => <button type="button" key={quantity} aria-pressed={giftQuantity===quantity} onClick={() => setGiftQuantity(quantity)}>{quantity}x</button>)}</div></div><div className="nl-gift-total"><span>Total</span><strong>{(giftSnapshot?.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity} moedas</strong></div><button className="nl-gift-send" type="button" disabled={giftBusy || !giftSelected || !giftSnapshot || ((giftSnapshot.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity) > giftSnapshot.balance} onClick={() => void confirmGift()}>{giftBusy ? "Preparando…" : "Exibir na prévia"}</button><p className="nl-gift-preview-note">Prévia local: o presente aparece apenas nesta tela. Não há débito de moedas, transferência para outro perfil ou envio a espectadores.</p>{giftError && <p className="nl-gift-error" role="alert">{giftError}</p>}{giftNotice && <p className="nl-gift-success" role="status">{giftNotice}</p>}<p className="nl-gift-footnote">Moedas internas da Nexora, sem valor monetário.</p></section></div>}
-      <p className="nl-implementation-note">Prévia local — não há transmissão pública nem espectadores conectados.</p>
+      <p className="nl-implementation-note">Prévia local — modo: {liveMode === "traditional" ? "tradicional" : liveMode === "friendship" ? "encontro e amizade" : liveMode === "anonymous" ? "anônimo protegido" : "comunidades"}. Não há transmissão pública nem convidados conectados.</p>
     </main>
   );
 }
