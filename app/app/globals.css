@@ -3055,3 +3055,112 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
     animation:none!important;
   }
 }
+
+
+/* Nexora owner Story — acabamento visual, símbolos consistentes e motion refinado. */
+.story-owner-panel-overlay{
+  padding:max(env(safe-area-inset-top),12px) 12px calc(env(safe-area-inset-bottom) + 8px)!important;
+  gap:10px!important;
+  background:
+    radial-gradient(ellipse at 16% 20%,rgba(40,190,230,.10),transparent 36%),
+    radial-gradient(ellipse at 86% 70%,rgba(175,73,220,.12),transparent 42%),
+    linear-gradient(180deg,rgba(1,5,14,.24),rgba(1,3,10,.82))!important;
+  animation:nexora-owner-overlay-in .28s ease both;
+}
+.story-owner-panel-overlay>section.story-owner-panel-sheet{
+  height:49dvh!important;
+  min-height:230px!important;
+  max-height:49dvh!important;
+  overflow:hidden!important;
+  border:1px solid rgba(112,202,255,.24)!important;
+  border-bottom:0!important;
+  box-shadow:0 -16px 54px rgba(0,0,0,.52),0 0 26px rgba(77,145,255,.09)!important;
+  animation:nexora-owner-sheet-in .34s cubic-bezier(.2,.78,.2,1) both;
+}
+.story-owner-panel-overlay>section.story-owner-panel-sheet[data-expanded="true"]{
+  height:72dvh!important;
+  min-height:0!important;
+  max-height:72dvh!important;
+  border-radius:25px 25px 0 0!important;
+}
+.story-owner-panel-overlay>section.story-owner-panel-sheet::before{
+  opacity:.88!important;
+  animation:nexora-owner-aurora 11s ease-in-out infinite alternate!important;
+}
+.story-owner-panel-grabber{
+  display:block!important;width:52px!important;height:4px!important;border-radius:99px!important;
+  background:linear-gradient(90deg,#35e7ff 0%,#6683ff 48%,#e65bd7 100%)!important;
+  box-shadow:0 0 9px rgba(67,220,255,.55),0 0 17px rgba(197,83,225,.28)!important;
+  transition:width .22s ease,height .22s ease,filter .22s ease!important;
+}
+.story-owner-panel-sheet [role="button"]:active .story-owner-panel-grabber{
+  width:66px!important;height:5px!important;filter:brightness(1.2)!important;
+}
+.story-owner-interaction-symbols{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+  min-height:17px!important;
+}
+.story-owner-interaction-symbols>span{
+  display:grid!important;place-items:center!important;
+  filter:drop-shadow(0 0 5px rgba(97,184,255,.25))!important;
+  animation:nexora-owner-symbol-in .22s ease both;
+}
+.story-owner-metric{
+  min-width:0!important;padding:11px 3px 9px!important;text-align:center!important;
+  display:grid!important;justify-items:center!important;gap:5px!important;
+  border:1px solid rgba(140,184,255,.15)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(23,44,72,.78),rgba(21,18,46,.78))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease!important;
+}
+.story-owner-metric>span{display:grid!important;place-items:center!important;min-height:19px!important}
+.story-owner-metric>b{font-size:17px!important;line-height:1.15!important;font-weight:800!important;color:#f4f7ff!important;font-variant-numeric:tabular-nums!important}
+.story-owner-metric>small{font-size:9px!important;line-height:1.2!important;color:#a9b6d0!important;white-space:nowrap!important}
+.story-owner-setting-action{
+  min-height:48px!important;border-radius:14px!important;
+  box-shadow:0 5px 18px rgba(15,111,190,.10),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+.story-owner-setting-action svg{flex:0 0 20px!important;filter:drop-shadow(0 0 5px rgba(73,191,255,.25))!important}
+.story-owner-setting-action:not(:disabled):active{transform:scale(.985)!important;filter:brightness(1.16)!important}
+.story-owner-panel-sheet input{
+  accent-color:#70cfff!important;
+  outline-color:rgba(87,202,255,.5)!important;
+}
+.story-owner-panel-sheet input:focus-visible,
+.story-owner-panel-sheet button:focus-visible,
+.story-owner-panel-sheet [role="button"]:focus-visible{
+  outline:2px solid rgba(100,213,255,.82)!important;
+  outline-offset:3px!important;
+}
+.story-owner-panel-sheet button:disabled{filter:saturate(.55)!important}
+.story-owner-panel-sheet>header{
+  flex:0 0 auto!important;
+  background:linear-gradient(90deg,rgba(44,189,220,.045),rgba(127,103,255,.045),rgba(214,82,209,.045))!important;
+}
+.story-owner-panel-sheet>header>b{
+  box-shadow:0 0 18px rgba(77,184,255,.14),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.story-owner-panel-sheet>div[style*="overflow-y: auto"]{
+  scrollbar-width:thin!important;scrollbar-color:rgba(116,154,226,.45) transparent!important;
+}
+@keyframes nexora-owner-overlay-in{
+  from{opacity:0}to{opacity:1}
+}
+@keyframes nexora-owner-sheet-in{
+  from{opacity:.7;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}
+}
+@keyframes nexora-owner-symbol-in{
+  from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}
+}
+@media(max-width:380px){
+  .story-owner-panel-overlay{padding-left:8px!important;padding-right:8px!important}
+  .story-owner-panel-overlay>section.story-owner-panel-sheet{padding-left:13px!important;padding-right:13px!important}
+  .story-owner-metric>small{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .story-owner-panel-overlay,
+  .story-owner-panel-overlay>section.story-owner-panel-sheet,
+  .story-owner-interaction-symbols>span{animation:none!important}
+  .story-owner-panel-grabber,.story-owner-setting-action,.story-owner-metric{transition:none!important}
+}
