@@ -251,7 +251,7 @@ function previewGiftAnimation(giftId: string) {
                     <button type="button" key={gift.id}
                       className={`nl-live-gift-card tone-${gift.tone} ${selectedGift === gift.id ? "selected" : ""}`}
                       aria-label={`Selecionar presente ${gift.name}`} aria-pressed={selectedGift === gift.id} onClick={() => { setSelectedGift(gift.id); setGiftPreviewOpen(false); }}>
-                      <span className="nl-live-gift-art"><img src={`/gifts/${gift.id}.svg`} alt="" loading="lazy" /></span>
+                      <span className="nl-live-gift-art"><img src={gift.id === "pomba" ? "/gifts/pomba-live.svg" : `/gifts/${gift.id}.svg`} alt="" loading="lazy" /></span>
                       <strong>{gift.name}</strong>
                       <small>{gift.meaning}</small>
                     </button>
