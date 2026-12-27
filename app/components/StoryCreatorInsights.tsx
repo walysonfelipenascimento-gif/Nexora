@@ -25,6 +25,25 @@ const actionStyle: CSSProperties = {
   width: "100%", textAlign: "left", cursor: "pointer"
 };
 const mutedStyle: CSSProperties = { ...actionStyle, opacity: .45, cursor: "not-allowed" };
+type SymbolKind = "heart" | "comment" | "share" | "eye" | "users" | "reply" | "chart" | "edit" | "download" | "trash" | "star" | "lock";
+function SymbolIcon({ kind, size = 18 }: { kind: SymbolKind; size?: number }) {
+  const common = { fill: "none", stroke: "url(#nexora-owner-action-gradient)", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const paths: Record<SymbolKind, ReactNode> = {
+    heart: <path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>,
+    comment: <path d="M20.5 11.5a8 8 0 0 1-8 8H5l-2 2v-6a8 8 0 1 1 17.5-4Z"/>,
+    share: <><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></>,
+    eye: <><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></>,
+    users: <><circle cx="9" cy="8" r="3"/><path d="M3 20v-1.2A4.8 4.8 0 0 1 7.8 14h2.4a4.8 4.8 0 0 1 4.8 4.8V20"/><path d="M16 5.3a3 3 0 0 1 0 5.8M17 14h.7a3.8 3.8 0 0 1 3.8 3.8V20"/></>,
+    reply: <><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-4-3 4 3-4 3"/></>,
+    chart: <><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/></>,
+    edit: <><path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5 4 16.5Z"/><path d="m13.8 6.7 3.5 3.5"/></>,
+    download: <><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v3h16v-3"/></>,
+    trash: <><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></>,
+    star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>
+  };
+  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...common}>{paths[kind]}</svg>;
+}
 const number = (v: number | null | undefined) => typeof v === "number" && Number.isFinite(v) && v >= 0 ? new Intl.NumberFormat("pt-BR").format(v) : "—";
 
 export default function StoryCreatorInsights({
@@ -72,17 +91,17 @@ export default function StoryCreatorInsights({
   };
   const interactionIcons = (items?: string[]) => {
     const kinds = (items || []).map(item => item.toLocaleLowerCase("pt-BR"));
-    return <span style={{ display: "flex", gap: 8, color: "#b7dfff" }} aria-label="Interações">
-      {kinds.some(v => v.includes("curti") || v.includes("like") || v.includes("reag")) && <span title="Curtiu" style={{color:"#f078b8"}}>♥</span>}
-      {kinds.some(v => v.includes("coment") || v.includes("respost") || v.includes("reply")) && <span title="Comentou" style={{color:"#62dfff"}}>▱</span>}
-      {kinds.some(v => v.includes("compart") || v.includes("share")) && <span title="Compartilhou" style={{color:"#b28cff"}}>↗</span>}
+    return <span className="story-owner-interaction-symbols" aria-label="Interações">
+      {kinds.some(v => v.includes("curti") || v.includes("like") || v.includes("reag")) && <span title="Curtiu"><SymbolIcon kind="heart" size={15}/></span>}
+      {kinds.some(v => v.includes("coment") || v.includes("respost") || v.includes("reply")) && <span title="Comentou"><SymbolIcon kind="comment" size={15}/></span>}
+      {kinds.some(v => v.includes("compart") || v.includes("share")) && <span title="Compartilhou"><SymbolIcon kind="share" size={15}/></span>}
     </span>;
   };
   const heading: Record<Panel, string> = { views: "Visualizações", comments: "Comentários", settings: "Configurações", stats: "Dados do Story", highlight: "Destacar Story" };
   const panelContent: Record<Panel, ReactNode> = {
     views: <div style={{display:"grid",gap:12}}>
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:7}}>
-        {[["Pessoas",number(viewers.length),"♙"],["Curtidas",number(likes),"♡"],["Respostas",number(replies),"▱"],["Compart.",number(shares),"↗"]].map(([label,value,icon])=><div key={label} style={{padding:"10px 4px",textAlign:"center",border:"1px solid #ffffff18",borderRadius:12,background:"#142039"}}><span style={{color:"#8deaff"}}>{icon}</span><b style={{display:"block",fontSize:17}}>{value}</b><small style={{fontSize:9,color:"#9ba8c0"}}>{label}</small></div>)}
+        {([["Pessoas",number(viewers.length),"users"],["Curtidas",number(likes),"heart"],["Respostas",number(replies),"reply"],["Compart.",number(shares),"share"]] as const).map(([label,value,kind])=><div className="story-owner-metric" key={label}><span><SymbolIcon kind={kind} size={17}/></span><b>{value}</b><small>{label}</small></div>)}
       </div>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><strong>Quem visualizou</strong><span style={{color:"#9ba8c0",fontSize:11}}>{viewers.length} perfis</span></div>
       <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Pesquisar nome ou @usuário" aria-label="Pesquisar visualizadores" style={{padding:12,borderRadius:11,border:"1px solid #ffffff24",background:"#101727",color:"white"}}/>
@@ -100,12 +119,12 @@ export default function StoryCreatorInsights({
       {!onAddComment&&<small style={{color:"#9ba8c0"}}>O envio de comentários ainda não está conectado.</small>}
     </div>,
     settings: <div style={{display:"grid",gap:9}}>
-      <button type="button" disabled={!onEdit||busy} onClick={()=>void run(onEdit)} style={onEdit?actionStyle:mutedStyle}>✎ <span style={{flex:1}}>Editar Story</span>{!onEdit&&<small>Indisponível</small>}</button>
-      <button type="button" disabled={!onSave||busy} onClick={()=>void run(onSave)} style={onSave?actionStyle:mutedStyle}>⇩ <span style={{flex:1}}>Salvar no dispositivo</span>{!onSave&&<small>Indisponível</small>}</button>
-      <button type="button" onClick={()=>open("stats")} style={actionStyle}>▥ <span style={{flex:1}}>Dados e estatísticas</span>›</button>
-      <button type="button" disabled={!onDelete||busy} onClick={()=>{if(onDelete&&window.confirm("Excluir este Story permanentemente?"))void run(onDelete);}} style={onDelete?actionStyle:mutedStyle}>⌫ <span style={{flex:1}}>Excluir Story</span>{!onDelete&&<small>Indisponível</small>}</button>
-      <button type="button" onClick={()=>open("highlight")} style={actionStyle}>☆ <span style={{flex:1}}>Adicionar aos Destaques</span>›</button>
-      <div style={{padding:13,border:"1px solid #ffffff20",borderRadius:13,background:"#111d31"}}><b style={{display:"block",marginBottom:10}}>Privacidade do Story</b><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>{(["private","close-friends"] as const).map(value=><button key={value} type="button" disabled={!onPrivacyChange||busy} aria-pressed={privacy===value} onClick={()=>void run(async()=>{await onPrivacyChange?.(value);setPrivacy(value);})} style={{...actionStyle,justifyContent:"center",padding:"11px 5px",opacity:!onPrivacyChange ? .48:1,borderColor:privacy===value?"#62dcff":"transparent"}}>{value==="private"?"Privado":"Amigos íntimos"}</button>)}</div>{!onPrivacyChange&&<small style={{display:"block",marginTop:8,color:"#9ba8c0"}}>A alteração de privacidade depende da integração de permissões do Story.</small>}</div>
+      <button type="button" disabled={!onEdit||busy} onClick={()=>void run(onEdit)} style={onEdit?actionStyle:mutedStyle}><SymbolIcon kind="edit"/><span style={{flex:1}}>Editar Story</span>{!onEdit&&<small>Indisponível</small>}</button>
+      <button type="button" disabled={!onSave||busy} onClick={()=>void run(onSave)} style={onSave?actionStyle:mutedStyle}><SymbolIcon kind="download"/><span style={{flex:1}}>Salvar no dispositivo</span>{!onSave&&<small>Indisponível</small>}</button>
+      <button type="button" onClick={()=>open("stats")} style={actionStyle}><SymbolIcon kind="chart"/><span style={{flex:1}}>Dados e estatísticas</span>›</button>
+      <button type="button" disabled={!onDelete||busy} onClick={()=>{if(onDelete&&window.confirm("Excluir este Story permanentemente?"))void run(onDelete);}} style={onDelete?actionStyle:mutedStyle}><SymbolIcon kind="trash"/><span style={{flex:1}}>Excluir Story</span>{!onDelete&&<small>Indisponível</small>}</button>
+      <button type="button" onClick={()=>open("highlight")} style={actionStyle}><SymbolIcon kind="star"/><span style={{flex:1}}>Adicionar aos Destaques</span>›</button>
+      <div style={{padding:13,border:"1px solid #ffffff20",borderRadius:13,background:"#111d31"}}><b style={{display:"block",marginBottom:10}}>Privacidade do Story</b><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>{(["private","close-friends"] as const).map(value=><button key={value} type="button" disabled={!onPrivacyChange||busy} aria-pressed={privacy===value} onClick={()=>void run(async()=>{await onPrivacyChange?.(value);setPrivacy(value);})} style={{...actionStyle,justifyContent:"center",padding:"11px 5px",opacity:!onPrivacyChange ? .48:1,borderColor:privacy===value?"#62dcff":"transparent"}}><SymbolIcon kind={value==="private"?"lock":"users"} size={15}/>{value==="private"?"Privado":"Amigos íntimos"}</button>)}</div>{!onPrivacyChange&&<small style={{display:"block",marginTop:8,color:"#9ba8c0"}}>A alteração de privacidade depende da integração de permissões do Story.</small>}</div>
     </div>,
     stats: <StoryStatistics storyName={storyName} image={image} data={{views,likes,replies,shares,followers,nonFollowers}} dataNote="Os indicadores aparecem somente quando existem dados disponíveis; nenhum número é estimado."/>,
     highlight: <div style={{display:"grid",gap:12}}><img src={image} alt="Prévia do Story" style={{width:72,height:104,objectFit:"cover",borderRadius:11}}/><label htmlFor="nx-story-highlight-name">Nome do destaque</label><input id="nx-story-highlight-name" value={highlightName} onChange={e=>setHighlightName(e.target.value)} maxLength={24} style={{padding:12,borderRadius:11,border:"1px solid #ffffff24",background:"#101727",color:"white"}}/><button type="button" disabled={!onAddToHighlights||!highlightName.trim()||busy} onClick={()=>void run(()=>onAddToHighlights?.(highlightName.trim()))} style={onAddToHighlights?actionStyle:mutedStyle}>Adicionar aos Destaques</button>{!onAddToHighlights&&<small style={{color:"#9ba8c0"}}>A integração para salvar destaques ainda não está conectada.</small>}</div>
@@ -125,8 +144,8 @@ export default function StoryCreatorInsights({
         <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%,rgba(0,0,0,.45))"}}/>
         <strong style={{position:"absolute",left:12,bottom:11,fontSize:12,textShadow:"0 1px 5px #000"}}>{storyName}</strong>
       </div>
-      <section onClick={e=>e.stopPropagation()} data-expanded={expanded?"true":"false"} style={{width:"min(100%,680px)",height:expanded?"min(72dvh,760px)":"min(49dvh,500px)",minHeight:230,flex:"0 1 auto",display:"flex",flexDirection:"column",overflow:"hidden",border:"1px solid #ffffff22",borderBottom:0,borderRadius:"24px 24px 0 0",padding:"0 17px calc(env(safe-area-inset-bottom) + 12px)",background:"radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.98)",boxShadow:"0 -18px 65px #0008",backdropFilter:"blur(22px)"}}>
-        <div onPointerDown={dragDown} onPointerUp={dragUp} onPointerCancel={dragUp} role="button" tabIndex={0} aria-label={expanded?"Recolher painel":"Expandir painel"} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpanded(v=>!v);}}} style={{height:30,flex:"0 0 30px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none"}}><span style={{width:44,height:4,borderRadius:9,background:"linear-gradient(90deg,#43dcff,#8270ff,#ef59d2)",boxShadow:"0 0 12px #8d70ff88"}}/></div>
+      <section onClick={e=>e.stopPropagation()} data-expanded={expanded?"true":"false"} className="story-owner-panel-sheet" style={{width:"min(100%,680px)",height:expanded?"min(72dvh,760px)":"min(49dvh,500px)",minHeight:230,flex:"0 1 auto",display:"flex",flexDirection:"column",overflow:"hidden",border:"1px solid #ffffff22",borderBottom:0,borderRadius:"24px 24px 0 0",padding:"0 17px calc(env(safe-area-inset-bottom) + 12px)",background:"radial-gradient(ellipse at 0 0,#0b2a5570,transparent 42%),radial-gradient(ellipse at 100% 95%,#55208055,transparent 36%),rgba(5,8,18,.98)",boxShadow:"0 -18px 65px #0008",backdropFilter:"blur(22px)"}}>
+        <div onPointerDown={dragDown} onPointerUp={dragUp} onPointerCancel={dragUp} role="button" tabIndex={0} aria-label={expanded?"Recolher painel":"Expandir painel"} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpanded(v=>!v);}}} style={{height:30,flex:"0 0 30px",display:"grid",placeItems:"center",cursor:"grab",touchAction:"none"}}><span className="story-owner-panel-grabber"/></div>
         <header style={{display:"flex",alignItems:"center",gap:10,padding:"3px 0 13px",borderBottom:"1px solid #ffffff17"}}><b style={{width:34,height:34,display:"grid",placeItems:"center",borderRadius:10,background:"linear-gradient(140deg,#12384b,#241a48)",color:"#a7f3ff"}}>N</b><span><small style={{display:"block",fontSize:9,letterSpacing:2,color:"#7deaff"}}>NEXORA · STORY</small><strong>{heading[panel]}</strong></span></header>
         <div style={{flex:1,minHeight:0,overflowY:"auto",overscrollBehavior:"contain",padding:"14px 0 8px"}}>{panelContent[panel]}</div>
         {notice&&<small role="status" style={{color:"#ffb7c9",paddingTop:7}}>{notice}</small>}
