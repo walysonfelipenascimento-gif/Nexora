@@ -231,3 +231,57 @@
  .nl-live-comments{right:64px}
 }
 @media(prefers-reduced-motion:reduce){.nl-live-action{transition:none}}
+
+
+/* Nexora LIVE gift catalog and TikTok-inspired podium, with original Nexora identity */
+.nl-gift-panel{padding:20px 18px calc(20px + env(safe-area-inset-bottom));}
+.nl-gift-panel header{margin-bottom:17px}
+.nl-gift-panel header strong{font-size:19px;letter-spacing:-.3px}
+.nl-gift-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.nl-gift-options button{
+  min-height:112px;align-content:center;padding:12px 5px 10px;border-radius:15px;
+  border:1px solid #ffffff16;background:linear-gradient(155deg,#ffffff0c,#ffffff03);
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.nl-gift-options button[aria-pressed="true"]{
+  border-color:#8b83ff;background:linear-gradient(145deg,#36d9ff20,#866bff2b,#e66bd51c);
+  box-shadow:0 0 0 1px #9c82ff33,inset 0 0 22px #8b72ff12;
+}
+.nl-gift-options button span{font-size:34px;line-height:1.2;filter:drop-shadow(0 4px 9px #0008)}
+.nl-gift-options button b{font-size:10px;line-height:1.25}
+.nl-gift-options button small{font-size:10px;font-weight:850}
+.nl-gift-quantity{margin-top:16px;padding-top:13px;border-top:1px solid #ffffff12}
+.nl-gift-quantity button{min-width:39px;padding:9px 11px;border-radius:10px}
+.nl-gift-total{margin-top:13px;padding:13px 14px;border:1px solid #8b7aff25;background:linear-gradient(100deg,#268dff12,#a14dff18,#e45bd012)}
+.nl-gift-send{margin-top:13px;min-height:48px;border-radius:14px;font-size:14px;letter-spacing:.2px;background:linear-gradient(100deg,#24bff0,#7565ff 53%,#d84ec8);box-shadow:0 8px 24px #7d5bff35}
+.nl-gift-preview-note{margin:10px 2px 0;color:#a9b4d0;font-size:9px;line-height:1.5;text-align:center}
+.nl-supporter-podium{
+  position:absolute;z-index:3;top:82px;left:14px;width:204px;padding:9px 10px 8px;
+  border:1px solid #8c7bff55;border-radius:17px;
+  background:linear-gradient(145deg,#101b2bd9,#1d1230df 65%,#17172bd9);
+  box-shadow:0 8px 28px #0006,inset 0 1px #ffffff14;backdrop-filter:blur(16px);
+}
+.nl-podium-title{display:flex;align-items:center;gap:5px;font-size:8px;font-weight:950;letter-spacing:1px;color:#eaf8ff}
+.nl-podium-spark{font-size:12px;background:linear-gradient(120deg,#49e4ff,#a77aff,#f27bd8);background-clip:text;-webkit-background-clip:text;color:transparent}
+.nl-podium-live{margin-left:auto;padding:3px 6px;border-radius:6px;background:#a06bff24;color:#c8b8ff;font-size:7px}
+.nl-podium-places{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:8px}
+.nl-podium-place{width:52px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff}
+.nl-podium-avatar{position:relative;width:32px;height:32px;display:grid;place-items:center;border:1.5px solid #9d8bff;border-radius:50%;background:linear-gradient(145deg,#263b5d,#41265b);box-shadow:0 0 14px #8d70ff22}
+.nl-podium-avatar svg{width:18px;height:18px;fill:none;stroke:#eafaff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nl-podium-avatar span{position:absolute;right:-5px;bottom:-4px;min-width:15px;height:15px;padding:0 2px;display:grid;place-items:center;border:1px solid #171328;border-radius:8px;background:linear-gradient(120deg,#39dfff,#9172ff,#e36bd4);font-size:7px;font-weight:950;color:#fff}
+.nl-podium-place strong{font-size:9px;line-height:1}
+.nl-podium-place small{font-size:7px;color:#aeb8d3}
+.nl-podium-step{width:100%;height:15px;display:grid;place-items:center;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#ffffff12,#ffffff05);font-size:8px;font-weight:900;color:#cbd5f2}
+.nl-podium-place.first{transform:translateY(-3px)}
+.nl-podium-place.first .nl-podium-avatar{width:39px;height:39px;border:2px solid #f1d27c;box-shadow:0 0 17px #e8c76c42}
+.nl-podium-place.first .nl-podium-step{height:23px;background:linear-gradient(100deg,#d6ad4d55,#8b70ff55,#d85dbe44)}
+.nl-podium-place.second .nl-podium-avatar{border-color:#d8e6f5}
+.nl-podium-place.third .nl-podium-avatar{border-color:#d59a79}
+.nl-podium-place.second .nl-podium-step{height:17px}
+.nl-podium-place.third .nl-podium-step{height:13px}
+@media(max-width:420px){
+ .nl-gift-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .nl-gift-options button{min-height:104px}
+ .nl-supporter-podium{top:76px;left:10px;width:190px;padding:8px}
+ .nl-podium-places{gap:5px}
+}
