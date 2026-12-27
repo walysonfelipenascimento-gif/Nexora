@@ -100,3 +100,9 @@
 .nl-gift-total strong{font-size:13px;background:linear-gradient(90deg,#49dcff,#7d8cff 48%,#e879df);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nl-gift-success{font-weight:800;background:linear-gradient(90deg,#55ddff 0%,#8d78ff 52%,#ec73d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .nl-gift-options button small{font-weight:800;background:linear-gradient(90deg,#57ddff,#9a82ff,#e778db);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.nl-live-gift-comment .nl-comment-copy b,.nl-live-gift-comment .nl-comment-copy p{font-weight:850;background:linear-gradient(90deg,#54e4ff 0%,#788bff 45%,#e77cde 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.nl-gift-burst{position:absolute;z-index:5;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;animation:nl-gift-burst-in 2.6s ease both;filter:drop-shadow(0 8px 22px #0009)}
+.nl-gift-burst span{font-size:clamp(64px,18vw,104px);line-height:1}
+.nl-gift-burst strong{font-size:15px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#54e4ff,#9c7cff,#f17bda);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes nl-gift-burst-in{0%{opacity:0;transform:translate(-50%,-30%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}32%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(.92)}}
