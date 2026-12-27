@@ -23,6 +23,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
   const [description, setDescription] = useState("");
   const [joinId, setJoinId] = useState("");
   const [showJoin, setShowJoin] = useState(false);
+  const [personalizeOpen, setPersonalizeOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   return (
@@ -35,48 +36,59 @@ export function LiveModeSetup({ onStart }: SetupProps) {
       </header>
 
       <section className="nlm-intro">
-        <span className="nlm-eyebrow">SUA PRÓXIMA EXPERIÊNCIA COMEÇA AQUI</span>
-        <h1>Como será sua <em>LIVE</em> hoje?</h1>
-        <p>Escolha um formato. Você pode começar simples e personalizar sua transmissão depois.</p>
+        <span className="nlm-eyebrow">ESTÚDIO DE TRANSMISSÃO</span>
+        <h1>Prepare sua <em>LIVE</em></h1>
+        <p>Confira sua preparação e comece uma transmissão. Se quiser, personalize o formato antes de iniciar.</p>
       </section>
 
-      <section className="nlm-mode-grid" aria-label="Formatos de transmissão">
-        {modes.map((item) => (
-          <button key={item.id} type="button" className={`nlm-mode-card ${mode === item.id ? "is-selected" : ""}`} onClick={() => { setMode(item.id); setNotice(""); }}>
-            <span className="nlm-mode-icon">{item.icon}</span>
-            <span className="nlm-mode-tag">{item.tag}</span>
-            <strong>{item.title}</strong>
-            <small>{item.description}</small>
-            <span className="nlm-mode-check">{mode === item.id ? "✓" : "+"}</span>
-          </button>
-        ))}
+      <section className="nlm-camera-stage">
+        <div className="nlm-camera-glow" />
+        <div className="nlm-camera-symbol">N</div>
+        <strong>Sua câmera aparecerá aqui</strong>
+        <span>Você poderá conferir o enquadramento antes de entrar ao vivo.</span>
       </section>
 
-      {mode !== "traditional" && (
-        <section className="nlm-customize">
-          <div className="nlm-section-title"><div><span className="nlm-eyebrow">PERSONALIZAÇÃO</span><h2>Monte sua experiência</h2></div><span className="nlm-selected-mode">{modes.find(item => item.id === mode)?.title}</span></div>
-          {mode === "friendship" && <div className="nlm-format-note"><strong>Formato de conversa</strong><span>Duas telas começam uma acima da outra. Durante a LIVE, o anfitrião poderá administrar espaços de participantes e escolher o layout.</span><div className="nlm-split-preview"><div>ANFITRIÃO</div><div>ESPAÇO DO CONVIDADO</div></div></div>}
-          {mode === "anonymous" && <div className="nlm-format-note"><strong>Privacidade com segurança</strong><span>O nome público pode ser temporário ou protegido. A Nexora ainda mantém os controles necessários de segurança, denúncia e moderação.</span></div>}
-          <label className="nlm-field-label">Tema da transmissão</label>
-          <div className="nlm-category-list">{categories.map(item => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
-          <div className="nlm-fields">
-            <label><span>Título <small>(opcional)</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Dê um nome à sua LIVE" /></label>
-            <label><span>Descrição <small>(opcional)</small></span><textarea value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Conte um pouco sobre o assunto…" rows={2} /></label>
-          </div>
-        </section>
-      )}
+      <div className="nlm-selected-summary">
+        <span>Formato selecionado</span>
+        <strong>{modes.find(item => item.id === mode)?.title}</strong>
+        {mode !== "traditional" && <small>{category}{title.trim() ? " · " + title.trim() : ""}</small>}
+      </div>
 
       <div className="nlm-actions">
         <button type="button" className="nlm-start" onClick={() => onStart(mode)}><span>Iniciar LIVE</span><b>→</b></button>
-        <button type="button" className="nlm-secondary" onClick={() => { setShowJoin(value => !value); setNotice(""); }}><span>⌁</span> Entrar em uma LIVE</button>
+        <button type="button" className="nlm-secondary" onClick={() => setPersonalizeOpen(true)}><span>☷</span> Personalizar</button>
       </div>
+      <button type="button" className="nlm-join-link" onClick={() => { setShowJoin(value => !value); setNotice(""); }}>Entrar em uma LIVE por ID <span>→</span></button>
 
       {showJoin && <section className="nlm-join">
-        <div><strong>Participar de uma transmissão</strong><small>Entre com um identificador compartilhado pelo anfitrião.</small></div>
+        <div><strong>Participar de uma transmissão</strong><small>Insira o identificador compartilhado pelo anfitrião.</small></div>
         <div className="nlm-join-row"><input value={joinId} onChange={event => { setJoinId(event.target.value); setNotice(""); }} placeholder="Digite o ID da LIVE" aria-label="ID da LIVE" /><button type="button" disabled={!joinId.trim()} onClick={() => setNotice("A entrada por ID ficará disponível quando as sessões reais de transmissão forem conectadas. Nenhuma sala foi aberta.")}>Continuar</button></div>
-        <p>Você também poderá escolher entrar com nome de exibição protegido quando essa modalidade estiver disponível. O anonimato não oculta a conta da moderação.</p>
+        <p>O acesso anônimo protegido também será oferecido quando as sessões estiverem conectadas. A conta continuará disponível para moderação e segurança.</p>
         {notice && <div className="nlm-notice" role="status">{notice}</div>}
       </section>}
+
+      {personalizeOpen && <div className="nlm-personalize-backdrop" role="presentation" onClick={() => setPersonalizeOpen(false)}>
+        <section className="nlm-personalize-panel" role="dialog" aria-modal="true" aria-label="Personalizar LIVE" onClick={event => event.stopPropagation()}>
+          <header><div><span className="nlm-eyebrow">OPÇÕES DA TRANSMISSÃO</span><h2>Personalizar LIVE</h2><p>Escolha um formato. O tradicional continua sendo o padrão.</p></div><button type="button" onClick={() => setPersonalizeOpen(false)} aria-label="Fechar">×</button></header>
+          <section className="nlm-mode-grid" aria-label="Formatos de transmissão">
+            {modes.map(item => <button key={item.id} type="button" className={`nlm-mode-card ${mode === item.id ? "is-selected" : ""}`} onClick={() => setMode(item.id)}>
+              <span className="nlm-mode-icon">{item.icon}</span><span className="nlm-mode-tag">{item.tag}</span><strong>{item.title}</strong><small>{item.description}</small><span className="nlm-mode-check">{mode === item.id ? "✓" : "+"}</span>
+            </button>)}
+          </section>
+          {mode !== "traditional" && <section className="nlm-customize">
+            <div className="nlm-section-title"><div><span className="nlm-eyebrow">PERSONALIZAÇÃO</span><h2>Monte sua experiência</h2></div><span className="nlm-selected-mode">{modes.find(item => item.id === mode)?.title}</span></div>
+            {mode === "friendship" && <div className="nlm-format-note"><strong>Encontro e amizade</strong><span>Duas telas começam uma acima da outra. Durante a LIVE, o anfitrião poderá administrar os espaços e escolher o layout.</span><div className="nlm-split-preview"><div>ANFITRIÃO</div><div>ESPAÇO DO CONVIDADO</div></div></div>}
+            {mode === "anonymous" && <div className="nlm-format-note"><strong>Modo anônimo protegido</strong><span>Use um nome de exibição temporário. A conta continua identificável pelos sistemas de segurança e moderação.</span></div>}
+            <label className="nlm-field-label">Tema da transmissão</label>
+            <div className="nlm-category-list">{categories.map(item => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
+            <div className="nlm-fields">
+              <label><span>Título <small>(opcional)</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Dê um nome à sua LIVE" /></label>
+              <label><span>Descrição <small>(opcional)</small></span><textarea value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Conte um pouco sobre o assunto…" rows={2} /></label>
+            </div>
+          </section>}
+          <button type="button" className="nlm-manager-primary nlm-apply" onClick={() => setPersonalizeOpen(false)}>Aplicar personalização</button>
+        </section>
+      </div>}
 
       <footer className="nlm-footer"><span>◈</span> Sua privacidade e segurança fazem parte da experiência Nexora.</footer>
     </main>
