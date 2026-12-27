@@ -5,7 +5,7 @@ import { getNexoraWalletClient } from "./supabase";
 export type NexoraGift = { code: string; name: string; coin_cost: number; visual_key: string; sort_order: number };
 export type NexoraGiftTransfer = {
   id: string; sender_id: string | null; recipient_id: string; gift_code: string;
-  gift_name: string; coin_amount: number; created_at: string;
+  gift_name: string; coin_amount: number; quantity: number; created_at: string;
 };
 export type NexoraWalletSnapshot = {
   userId: string; balance: number; transfers: NexoraGiftTransfer[]; gifts: NexoraGift[];
@@ -21,7 +21,7 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
   const [wallet, transfers, gifts] = await Promise.all([
     supabase.from("nexora_wallets").select("balance").eq("user_id", auth.user.id).single(),
     supabase.from("nexora_gift_transfers")
-      .select("id,sender_id,recipient_id,gift_code,gift_name,coin_amount,created_at")
+      .select("id,sender_id,recipient_id,gift_code,gift_name,coin_amount,quantity,created_at")
       .or("sender_id.eq." + auth.user.id + ",recipient_id.eq." + auth.user.id)
       .order("created_at", { ascending: false }).limit(50),
     supabase.from("nexora_gifts").select("code,name,coin_cost,visual_key,sort_order")
