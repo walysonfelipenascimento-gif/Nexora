@@ -155,3 +155,22 @@
  .nl-live-comments{left:14px;right:18px;bottom:calc(151px + env(safe-area-inset-bottom));max-width:78%}
  .nl-live-input{left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom))}
 }
+
+
+/* Ajuste fino da referência: ícones lado a lado; comentários menores e mais baixos */
+.nl-live-actions{position:absolute;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:clamp(14px,3.8vw,25px);right:max(20px,env(safe-area-inset-right));bottom:calc(83px + env(safe-area-inset-bottom));z-index:4}
+.nl-live-actions .nl-live-action{flex:0 0 38px;width:38px;height:38px;min-width:38px;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;display:grid;place-items:center}
+.nl-live-actions .nl-live-symbol{display:block;width:34px;height:34px;filter:drop-shadow(0 2px 5px #080b1688)}
+.nl-live-actions .nl-view-action .nl-live-symbol,.nl-live-actions .nl-gift-action .nl-live-symbol,.nl-live-actions .nl-stats-action .nl-live-symbol{width:35px;height:35px}
+.nl-live-comments{left:16px;right:88px;bottom:calc(168px + env(safe-area-inset-bottom));max-width:min(68%,520px);z-index:2;transform:scale(.91);transform-origin:left bottom}
+.nl-live-comment{gap:7px;padding-top:3px;padding-bottom:3px}
+.nl-comment-avatar{width:27px;height:27px;min-width:27px;font-size:11px}
+.nl-comment-copy{font-size:12px;line-height:1.25}
+.nl-comment-copy p{font-size:12px;line-height:1.3;margin-top:2px}
+.nl-comment-copy b{font-size:11px}
+@media(max-width:650px){
+ .nl-live-actions{left:auto;right:17px;bottom:calc(84px + env(safe-area-inset-bottom));gap:clamp(12px,4vw,19px)}
+ .nl-live-actions .nl-live-action{flex-basis:36px;width:36px;height:36px;min-width:36px}
+ .nl-live-actions .nl-live-symbol,.nl-live-actions .nl-view-action .nl-live-symbol,.nl-live-actions .nl-gift-action .nl-live-symbol,.nl-live-actions .nl-stats-action .nl-live-symbol{width:33px;height:33px}
+ .nl-live-comments{left:12px;right:76px;bottom:calc(164px + env(safe-area-inset-bottom));max-width:67%;transform:scale(.88)}
+}
