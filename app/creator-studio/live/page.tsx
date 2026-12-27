@@ -224,16 +224,18 @@ export default function NexoraLivePage() {
             <span className="nl-live-status-word">AO VIVO</span>
             <small className="nl-live-duration">{formatDuration(elapsedSeconds)}</small>
           </div>
-          <div className="nl-live-total-likes" aria-label={likes + " curtidas gerais na prévia"}>
-            <strong>{formatCompactCount(likes)}</strong>
+          <div className="nl-live-audience-summary" aria-label="Resumo da audiência da LIVE">
+            <div className="nl-live-viewer-avatars" aria-label="Três perfis em destaque">
+              {[0, 1, 2].map(item => <span className="nl-live-viewer-avatar nl-live-viewer-avatar-idle" key={item} />)}
+            </div>
+            <span className="nl-live-total-likes" aria-label={likes + " curtidas gerais na LIVE"}>
+              <span aria-hidden="true">♥</span><strong>{formatCompactCount(likes)}</strong>
+            </span>
+            <span className="nl-live-viewer-row" aria-label="Pessoas assistindo">
+              <strong>0</strong>
+            </span>
           </div>
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
-        </div>
-        <div className="nl-live-viewer-row" aria-label="Pessoas assistindo à prévia">
-          <div className="nl-live-viewer-avatars" aria-hidden="true">
-            {[0, 1, 2].map(item => <span className="nl-live-viewer-avatar nl-live-viewer-avatar-idle" key={item} />)}
-          </div>
-          <strong>0</strong>
         </div>
         <div className="nl-live-side" aria-label="Interações da LIVE">
           <button type="button" className="nl-live-action nl-heart-action" onClick={handleLike} aria-label={"Enviar tep tep. Total pessoal: " + formatCompactCount(myLikes)}><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nexora-heart-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#42e8ff"/><stop offset=".52" stopColor="#8875ff"/><stop offset="1" stopColor="#f078dc"/></linearGradient></defs><path fill="url(#nexora-heart-gradient)" stroke="url(#nexora-heart-gradient)" d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small className="nl-live-personal-count">{formatCompactCount(myLikes)}</small></button>
