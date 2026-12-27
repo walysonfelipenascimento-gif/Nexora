@@ -220,8 +220,8 @@ export default function NexoraLivePage() {
           </div>
         )}
         <div className="nl-live-top nl-live-top-reworked">
-          <div className="nl-live-status nl-live-status-reworked" aria-label={"LIVE, duração " + formatDuration(elapsedSeconds)}>
-            <span className="nl-live-status-word">LIVE</span>
+          <div className="nl-live-status nl-live-status-reworked" aria-label={"Ao Vivo, duração " + formatDuration(elapsedSeconds)}>
+            <span className="nl-live-status-word">AO VIVO</span>
             <small className="nl-live-duration">{formatDuration(elapsedSeconds)}</small>
           </div>
           <div className="nl-live-total-likes" aria-label={likes + " curtidas gerais na prévia"}>
