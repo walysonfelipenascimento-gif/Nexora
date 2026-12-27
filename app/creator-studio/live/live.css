@@ -127,3 +127,31 @@
 .nl-live-gift-categories p{width:100%;margin:8px 0 0}
 @media(min-width:651px){.nl-live-comments{left:24px;right:92px}.nl-live-input{left:24px;right:24px;bottom:max(24px,env(safe-area-inset-bottom))}}
 @media(max-width:650px){.nl-live-page,.nl-live-video{width:100%;height:100svh;min-height:100svh}.nl-live-side{right:max(10px,env(safe-area-inset-right));bottom:25%}.nl-live-comments{right:70px;bottom:100px}.nl-live-input{bottom:max(22px,env(safe-area-inset-bottom));left:12px;right:12px}.nl-live-panel{max-height:52%;padding-left:14px;padding-right:14px}}
+
+
+/* Layout aprovado pelo criador: video imersivo + quatro acoes horizontais */
+.nl-live-page{width:100%;height:100svh;min-height:100svh;padding:0;margin:0;align-items:stretch;justify-content:stretch;overflow:hidden;background:#050608}
+.nl-live-video{position:relative;width:100%;height:100svh;min-height:100svh;max-height:none;border-radius:0;box-shadow:none;overflow:hidden}
+.nl-live-video>video{object-fit:cover}
+.nl-live-top{top:max(18px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
+.nl-live-actions{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:flex-end;gap:clamp(16px,4vw,30px);z-index:3}
+.nl-live-actions .nl-live-action{width:42px;height:42px;display:grid;place-items:center;appearance:none;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nl-live-actions .nl-live-symbol{width:40px;height:40px;filter:drop-shadow(0 2px 7px #080b1688)}
+.nl-live-actions .nl-heart-action .nl-live-symbol{width:41px;height:41px}
+.nl-live-actions .nl-view-action .nl-live-symbol{width:43px;height:43px}
+.nl-live-actions .nl-gift-action .nl-live-symbol{width:42px;height:42px}
+.nl-live-actions .nl-stats-action .nl-live-symbol{width:42px;height:42px}
+.nl-live-actions .nl-live-action:active{transform:scale(.94)}
+.nl-live-actions .nl-live-action:focus-visible{outline:2px solid #72dcff;outline-offset:4px;border-radius:8px}
+.nl-live-comments{left:18px;right:22px;bottom:calc(145px + env(safe-area-inset-bottom));max-width:min(72%,620px);z-index:2}
+.nl-live-input{left:16px;right:16px;bottom:max(22px,env(safe-area-inset-bottom));height:52px;z-index:3}
+.nl-live-panel{z-index:5}
+.nl-implementation-note{display:none}
+@media(max-width:650px){
+ .nl-live-page,.nl-live-video{width:100%;height:100svh;min-height:100svh;border-radius:0}
+ .nl-live-actions{right:18px;left:18px;bottom:calc(88px + env(safe-area-inset-bottom));justify-content:flex-end;gap:clamp(18px,5.5vw,30px)}
+ .nl-live-actions .nl-live-action{width:40px;height:40px}
+ .nl-live-actions .nl-live-symbol,.nl-live-actions .nl-heart-action .nl-live-symbol,.nl-live-actions .nl-view-action .nl-live-symbol,.nl-live-actions .nl-gift-action .nl-live-symbol,.nl-live-actions .nl-stats-action .nl-live-symbol{width:37px;height:37px}
+ .nl-live-comments{left:14px;right:18px;bottom:calc(151px + env(safe-area-inset-bottom));max-width:78%}
+ .nl-live-input{left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom))}
+}
