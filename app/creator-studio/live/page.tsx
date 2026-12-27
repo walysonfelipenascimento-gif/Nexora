@@ -28,6 +28,7 @@ export default function NexoraLivePage() {
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [likes, setLikes] = useState(0);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<"audience" | "analytics" | null>(null);
   const [giftSnapshot, setGiftSnapshot] = useState<NexoraWalletSnapshot | null>(null);
   const [giftSelected, setGiftSelected] = useState("");
   const [giftRecipient, setGiftRecipient] = useState("");
@@ -179,15 +180,15 @@ export default function NexoraLivePage() {
           
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
         </div>
-        <div className="nl-supporter-strip" aria-label="Ranking de apoiadores aguardando dados da transmissão">
-          <div className="nl-supporter-title"><strong>Top apoiadores</strong><span>Por esta LIVE</span></div>
-          {[1,2,3].map(rank => <div className="nl-supporter-slot" key={rank}><span className={"nl-supporter-rank rank-" + rank}>{rank}</span><span className="nl-supporter-avatar">—</span><small>Aguardando</small></div>)}
-          <div className="nl-supporter-audience"><strong>—</strong><small>pessoas</small><span>ao vivo</span></div>
-          <p>O ranking será preenchido quando houver eventos de presentes vinculados a uma sessão real.</p>
+        <div className="nl-supporter-strip" aria-label="Top três apoiadores desta LIVE">
+          <span className="nl-supporter-caption">TOP 3</span>
+          {[1,2,3].map(rank => <span className={"nl-supporter-avatar rank-avatar rank-avatar-" + rank} key={rank} aria-label={"Posição " + rank + ", aguardando apoiador"}><span>{rank}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"/></svg></span>)}
         </div>
-        <div className="nl-live-side">
-          <button type="button" className="nl-heart-action" onClick={() => setLikes(value => value + 1)} aria-label="Curtir prévia">♡</button>
-          <span className="nl-like-count">{likes.toLocaleString("pt-BR")}</span>
+        <div className="nl-live-side" aria-label="Interações da LIVE">
+          <button type="button" className="nl-live-action nl-heart-action" onClick={() => setLikes(value => value + 1)} aria-label="Curtir"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg><small>{likes.toLocaleString("pt-BR")}</small></button>
+          <button type="button" className="nl-live-action" onClick={() => setActivePanel("audience")} aria-label="Participantes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-4 2.6-6 6.2-6s5.8 2 6.2 6M16 5.2a3 3 0 0 1 0 5.8M17 14c2.7.6 4.1 2.5 4.3 5"/></svg></button>
+          <button type="button" className="nl-live-action" onClick={() => void openGiftPanel()} aria-label="Presentes"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></button>
+          <button type="button" className="nl-live-action" onClick={() => setActivePanel("analytics")} aria-label="Estatísticas"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></button>
         </div>
         {giftAnimation && <div className="nl-gift-burst" aria-live="polite"><span>{giftAnimation.emoji}</span><strong>{giftAnimation.quantity}x {giftAnimation.name}</strong></div>}
         <div className="nl-live-comments">
@@ -202,11 +203,12 @@ export default function NexoraLivePage() {
         <form className="nl-live-input" onSubmit={sendComment}>
           <input value={message} onChange={event => setMessage(event.target.value)} placeholder="Escreva um comentário…" aria-label="Escreva um comentário"/>
           <button type="submit" aria-label="Enviar comentário">➤</button>
-          <button type="button" className="nl-gift" onClick={() => void openGiftPanel()} aria-label="Abrir carteira e presentes">✧</button>
+
         </form>
         {cameraError && <p className="nl-camera-error" role="status">{cameraError}</p>}
         <div className="nl-home-indicator"/>
       </div>
+      {activePanel && <div className="nl-live-panel-backdrop" onClick={() => setActivePanel(null)}><section className="nl-live-info-panel" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}><header><div><strong>{activePanel === "audience" ? "Pessoas na LIVE" : "Estatísticas da LIVE"}</strong><small>{activePanel === "audience" ? "Audiência da sessão" : "Desempenho da transmissão"}</small></div><button type="button" onClick={() => setActivePanel(null)} aria-label="Fechar">×</button></header>{activePanel === "audience" ? <div className="nl-live-panel-empty"><span className="nl-panel-symbol">♙</span><strong>Aguardando participantes</strong><p>Os perfis e a quantidade de pessoas aparecerão aqui quando houver uma transmissão conectada a uma sessão real.</p></div> : <div className="nl-live-panel-empty"><span className="nl-panel-symbol">⌁</span><strong>Dados ainda indisponíveis</strong><p>Visualizações, alcance, média de espectadores e presentes por LIVE serão exibidos quando os eventos reais da transmissão estiverem conectados.</p></div>}</section></div>}
       {giftOpen && <div className="nl-gift-backdrop" role="presentation" onClick={() => setGiftOpen(false)}><section className="nl-gift-panel" role="dialog" aria-modal="true" aria-label="Enviar presente para perfil" onClick={event => event.stopPropagation()}><header><div><strong>Presentes Nexora</strong><small>Saldo: {giftSnapshot ? new Intl.NumberFormat("pt-BR").format(giftSnapshot.balance) + " moedas" : "carregando…"}</small></div><button type="button" onClick={() => setGiftOpen(false)} aria-label="Fechar">×</button></header><p className="nl-gift-context">Envio direto para um perfil. Esta transferência não é contabilizada como presente de uma LIVE.</p><div className="nl-gift-options">{(giftSnapshot?.gifts || []).map(gift => <button type="button" key={gift.code} aria-pressed={giftSelected === gift.code} onClick={() => setGiftSelected(gift.code)}><span>{giftEmojis[gift.code] || "🎁"}</span><b>{gift.name}</b><small>{gift.coin_cost} moedas</small></button>)}</div><div className="nl-gift-quantity"><span>Quantidade</span><div>{[1,5,10,20].map(quantity => <button type="button" key={quantity} aria-pressed={giftQuantity===quantity} onClick={() => setGiftQuantity(quantity)}>{quantity}x</button>)}</div></div><div className="nl-gift-total">Total <strong>{(giftSnapshot?.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity} moedas</strong></div><label className="nl-gift-recipient">Enviar para @usuário<input value={giftRecipient} onChange={event => setGiftRecipient(event.target.value)} placeholder="nome.de.usuario"/></label><button className="nl-gift-send" type="button" disabled={giftBusy || !giftSelected || !giftRecipient.trim() || !giftSnapshot || ((giftSnapshot.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity) > giftSnapshot.balance} onClick={() => void confirmGift()}>{giftBusy ? "Enviando…" : "Enviar " + giftQuantity + "x presente · " + ((giftSnapshot?.gifts.find(g => g.code === giftSelected)?.coin_cost || 0) * giftQuantity) + " moedas"}</button>{giftError && <p className="nl-gift-error" role="alert">{giftError}</p>}{giftNotice && <p className="nl-gift-success" role="status">{giftNotice}</p>}<p className="nl-gift-footnote">Moedas internas da Nexora, sem valor monetário.</p></section></div>}
       <p className="nl-implementation-note">Prévia local — não há transmissão pública nem espectadores conectados.</p>
     </main>
