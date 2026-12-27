@@ -165,3 +165,10 @@
 @media(max-width:700px){.nl-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nl-supporter-strip{top:76px;left:12px;right:12px}.nl-live-top{left:12px;right:12px}.nl-viewer-count{font-size:9px;padding:7px 8px}.nl-live-status{padding:8px 10px}.nl-live-side{right:12px;bottom:22%}}
 @media(max-width:390px){.nl-supporter-strip{gap:5px;padding:8px}.nl-supporter-slot{padding:5px 2px}.nl-supporter-strip>p{font-size:7px}.nl-local-breakdown{grid-template-columns:1fr}.nl-section-heading{flex-direction:column}.nl-data-state{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){.nl-gift-burst{animation:none;opacity:1}.nl-heart-action{transition:none}}
+
+.nl-supporter-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nl-supporter-audience{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border:1px solid #6adfff35;border-radius:11px;background:linear-gradient(145deg,#2a9bff20,#a64dff20)}
+.nl-supporter-audience strong{font-size:20px;line-height:1;color:#f5f8ff;font-variant-numeric:tabular-nums}
+.nl-supporter-audience small{font-size:8px;color:#d9e5ff;font-weight:800}
+.nl-supporter-audience span{font-size:7px;color:#8deaff;letter-spacing:.7px;text-transform:uppercase}
+@media(max-width:390px){.nl-supporter-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.nl-supporter-audience strong{font-size:17px}}
