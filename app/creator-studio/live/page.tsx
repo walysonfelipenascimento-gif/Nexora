@@ -5,7 +5,7 @@ import { getNexoraCameraStream } from "../../../lib/nexora/camera";
 import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
 
-type CommentItem = { name: string; message: string; avatar: string; gift?: boolean };
+type CommentItem = { name: string; message: string; avatar: string; gift?: boolean; teptep?: boolean };
 
 const giftEmojis: Record<string,string> = {
   rosa:"🌹", "coracao-prisma":"💗", "borboleta-aurora":"🦋", "trofeu-nexora":"🏆",
@@ -127,8 +127,9 @@ export default function NexoraLivePage() {
     if (nextMyLikes % 500 === 0) {
       setComments(current => [...current, {
         name: "Você",
-        message: "❤️ Você deu tep tep na telinha! (" + nextMyLikes.toLocaleString("pt-BR") + " curtidas)",
-        avatar: "V"
+        message: "Tep tep na telinha! • " + nextMyLikes.toLocaleString("pt-BR") + " curtidas",
+        avatar: "V",
+        teptep: true
       }]);
     }
   }
@@ -199,7 +200,7 @@ export default function NexoraLivePage() {
           </div>
         )}
         <div className="nl-live-top">
-          <div className="nl-live-status"><span>◉</span> PRÉVIA <small className="nl-live-total-likes">♡ {likes.toLocaleString("pt-BR")} curtidas</small></div>
+          <div className="nl-live-status"><div className="nl-live-status-title"><span>◉ NEXORA LIVE</span><small>PRÉVIA LOCAL</small></div><div className="nl-live-header-metrics"><small className="nl-live-total-likes">♡ {likes.toLocaleString("pt-BR")} curtidas gerais</small><small className="nl-live-teptep-total">✦ Tep tep {myLikes.toLocaleString("pt-BR")}</small></div></div>
           
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
         </div>
@@ -219,7 +220,7 @@ export default function NexoraLivePage() {
         {giftAnimation && <div className="nl-gift-burst" aria-live="polite"><span>{giftAnimation.emoji}</span><strong>{giftAnimation.quantity}x {giftAnimation.name}</strong></div>}
         <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
-            <div className={"nl-live-comment" + (item.gift ? " nl-live-gift-comment" : "")} key={index}>
+            <div className={"nl-live-comment" + (item.gift ? " nl-live-gift-comment" : "") + (item.teptep ? " nl-live-teptep-comment" : "")} key={index}>
               <div className="nl-comment-avatar">{item.avatar}</div>
               <div className="nl-comment-copy"><b>{item.name}</b><p>{item.message}</p></div>
             </div>
