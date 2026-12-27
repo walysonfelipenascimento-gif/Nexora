@@ -174,3 +174,40 @@
  .nl-live-actions .nl-live-symbol,.nl-live-actions .nl-view-action .nl-live-symbol,.nl-live-actions .nl-gift-action .nl-live-symbol,.nl-live-actions .nl-stats-action .nl-live-symbol{width:33px;height:33px}
  .nl-live-comments{left:12px;right:76px;bottom:calc(164px + env(safe-area-inset-bottom));max-width:67%;transform:scale(.88)}
 }
+
+
+/* Presentes: painel inferior sobreposto, estilo live-commerce, sem reduzir o video */
+.nl-live-panel{position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;height:min(69svh,680px);max-height:82svh;overflow:hidden;display:flex;flex-direction:column;padding:9px 16px max(14px,env(safe-area-inset-bottom));border:1px solid #ffffff20;border-bottom:0;border-radius:25px 25px 0 0;background:linear-gradient(155deg,rgba(23,25,43,.97),rgba(7,9,18,.985));backdrop-filter:blur(26px) saturate(1.25);box-shadow:0 -18px 65px rgba(0,0,0,.42);animation:nl-live-sheet-in .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes nl-live-sheet-in{from{transform:translateY(28px);opacity:.75}to{transform:translateY(0);opacity:1}}
+.nl-live-panel-grabber{flex:0 0 auto;width:42px;height:4px;border-radius:8px;background:linear-gradient(90deg,#54dcff,#8a73ff,#ed72d2);margin:0 auto 12px}
+.nl-live-panel header{flex:0 0 auto;margin-bottom:12px}
+.nl-live-gift-shop{min-height:0;display:flex;flex:1;flex-direction:column;gap:10px;overflow:hidden}
+.nl-live-gift-tabs{display:flex;gap:7px;overflow-x:auto;flex:0 0 auto;padding:1px 0 5px;scrollbar-width:none}
+.nl-live-gift-tabs::-webkit-scrollbar{display:none}
+.nl-live-gift-tabs button{flex:0 0 auto;border:1px solid #ffffff20;border-radius:18px;background:#ffffff09;color:#c8c9d8;padding:7px 12px;font-size:11px;white-space:nowrap}
+.nl-live-gift-tabs button.active{border-color:#9d83ff;background:linear-gradient(100deg,#54dcff24,#9b75ff38,#ed72d224);color:#fff;box-shadow:0 0 18px #8a73ff20}
+.nl-live-gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow-y:auto;overscroll-behavior:contain;padding:2px 1px 8px;scrollbar-width:thin;scrollbar-color:#806cba44 transparent}
+.nl-live-gift-card{min-width:0;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:10px 6px 9px;border:1px solid #ffffff12;border-radius:15px;background:linear-gradient(155deg,#ffffff0d,#ffffff04);color:#fff;text-align:center;transition:border-color .16s,background .16s,transform .16s}
+.nl-live-gift-card.selected{border-color:#b38aff;background:linear-gradient(150deg,#54dcff20,#8a73ff2b,#ed72d225);box-shadow:0 0 20px #8a73ff25;transform:translateY(-2px)}
+.nl-live-gift-art{width:61px;height:57px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle at 50% 35%,#ffffff22,transparent 68%),linear-gradient(145deg,#263653,#17162e);font-size:34px;line-height:1;filter:drop-shadow(0 4px 9px #8a73ff45)}
+.nl-live-gift-card.tone-gold .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#ffe6a344,transparent 70%),linear-gradient(145deg,#584327,#211b27)}
+.nl-live-gift-card.tone-pearl .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#ffffff55,transparent 70%),linear-gradient(145deg,#3d5266,#20253a)}
+.nl-live-gift-card.tone-cosmos .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#8b71ff66,transparent 70%),linear-gradient(145deg,#222b63,#16152d)}
+.nl-live-gift-card.tone-starlight .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#ffe28b66,transparent 70%),linear-gradient(145deg,#253b68,#20172f)}
+.nl-live-gift-card.tone-orchid .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#e987ff55,transparent 70%),linear-gradient(145deg,#502d65,#211a35)}
+.nl-live-gift-card.tone-aurora .nl-live-gift-art,.nl-live-gift-card.tone-prism .nl-live-gift-art{background:radial-gradient(circle at 50% 35%,#70e5ff55,transparent 70%),linear-gradient(145deg,#28486a,#321d51)}
+.nl-live-gift-card strong{font-size:10px;line-height:1.2}
+.nl-live-gift-card small{font-size:9px;line-height:1.25;color:#aeb4c7}
+.nl-live-gift-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff14;padding-top:9px;font-size:10px;color:#d7d5e6}
+.nl-live-gift-footer button{border:0;border-radius:18px;padding:9px 15px;background:linear-gradient(100deg,#54dcff,#8a73ff,#ed72d2);color:#090b16;font-size:11px;font-weight:700}
+.nl-live-gift-footer button:disabled{opacity:.45;filter:saturate(.5)}
+.nl-live-gift-note{flex:0 0 auto;margin:0;font-size:9px;line-height:1.35;color:#8990a7}
+@media(max-width:650px){
+ .nl-live-panel{height:min(70svh,650px);max-height:82svh;padding-left:12px;padding-right:12px}
+ .nl-live-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .nl-live-gift-card{min-height:116px;padding:8px 4px}
+ .nl-live-gift-art{width:54px;height:51px;font-size:30px}
+ .nl-live-gift-card strong{font-size:9px}
+ .nl-live-gift-card small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.nl-live-panel{animation:none}}
