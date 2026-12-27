@@ -74,3 +74,27 @@
 .nl-breakdown-track i{display:block;height:100%;background:#c99af8}
 .nl-demo-note{text-align:center;color:#777985;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:600px}
 @media(max-width:650px){.nl-live-page{padding:0;background:#050608}.nl-live-video{width:100%;height:100svh;min-height:0;border-radius:0;box-shadow:none}.nl-live-top{top:max(18px,env(safe-area-inset-top));left:18px;right:18px}.nl-live-side{right:14px;bottom:24%}.nl-live-comments{left:14px;right:78px;bottom:100px}.nl-live-input{bottom:max(22px,env(safe-area-inset-bottom));left:12px;right:12px}.nl-implementation-note{position:absolute;bottom:2px;opacity:.01}.nl-summary-page{padding:0 12px 28px}.nl-analytics-header{height:54px}.nl-back{top:66px;left:10px}.nl-summary-heading{padding:11px 0 16px}.nl-summary-heading h2{font-size:20px}.nl-metric-grid,.nl-chart-grid,.nl-breakdown-grid{gap:10px}.nl-metric-card{min-height:126px;padding:14px 12px}.nl-metric-card h3{font-size:13px}.nl-metric-card p{font-size:10px;margin-bottom:15px}.nl-metric-card strong{font-size:25px}.nl-chart-card{padding:13px 10px}.nl-chart-card h3{font-size:14px}.nl-chart-card p{font-size:10px;min-height:28px}.nl-chart{height:170px;gap:4px}.nl-chart-column small{font-size:7px}.nl-breakdown-card{padding:14px 12px}.nl-breakdown-card h3{font-size:14px}}
+
+
+/* Nexora LIVE — controles laterais sem balões */
+.nl-live-side{right:12px;bottom:23%;gap:5px;width:52px}
+.nl-live-action{width:48px;height:42px;display:grid;place-items:center;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;padding:0;color:#fff}
+.nl-live-symbol{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 7px #080b1688)}
+.nl-heart-action{width:48px;height:42px;background:transparent!important;border:0;border-radius:0;line-height:1}
+.nl-heart-action .nl-live-symbol{width:37px;height:37px}
+.nl-view-action .nl-live-symbol{width:36px;height:36px}
+.nl-gift-action .nl-live-symbol{width:35px;height:35px}
+.nl-like-count,.nl-side-count{font-size:12px;font-weight:700;letter-spacing:.1px;color:#fff;text-shadow:0 2px 7px #000b;margin-bottom:5px}
+.nl-guest-avatar{margin-bottom:1px}
+.nl-live-comments{right:76px}
+.nl-gift{border:0;box-shadow:0 0 16px #e65fca35}
+.nl-gift .nl-live-symbol{width:20px;height:20px;filter:none}
+@media(max-width:650px){
+  .nl-live-side{right:10px;bottom:24%;gap:3px;width:48px}
+  .nl-live-action,.nl-heart-action{width:44px;height:39px}
+  .nl-live-symbol{width:32px;height:32px}
+  .nl-heart-action .nl-live-symbol{width:35px;height:35px}
+  .nl-view-action .nl-live-symbol,.nl-gift-action .nl-live-symbol{width:33px;height:33px}
+  .nl-like-count,.nl-side-count{font-size:11px;margin-bottom:4px}
+  .nl-live-comments{right:70px}
+}
