@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import StoryStatistics from "./StoryStatistics";
 
 type Viewer = { id: string; name: string; username?: string; avatar?: string | null; time?: string; viewCount?: number; interactions?: string[] };
@@ -18,13 +18,13 @@ type Props = {
   onPanelChange?: (open: boolean) => void;
 };
 
-const actionStyle: React.CSSProperties = {
+const actionStyle: CSSProperties = {
   border: "1px solid transparent", borderRadius: 13, padding: "13px 14px",
   background: "linear-gradient(135deg,#14243a,#17132b) padding-box,linear-gradient(115deg,#43dcff,#786cff 55%,#d65bdc) border-box",
   color: "#f7f8ff", fontWeight: 750, display: "flex", alignItems: "center", gap: 11,
   width: "100%", textAlign: "left", cursor: "pointer"
 };
-const mutedStyle: React.CSSProperties = { ...actionStyle, opacity: .45, cursor: "not-allowed" };
+const mutedStyle: CSSProperties = { ...actionStyle, opacity: .45, cursor: "not-allowed" };
 const number = (v: number | null | undefined) => typeof v === "number" && Number.isFinite(v) && v >= 0 ? new Intl.NumberFormat("pt-BR").format(v) : "—";
 
 export default function StoryCreatorInsights({
@@ -64,7 +64,7 @@ export default function StoryCreatorInsights({
     else if (delta > 45) { if (expanded) setExpanded(false); else close(); }
     dragStart.current = null;
   };
-  const submitComment = (e: React.FormEvent) => {
+  const submitComment = (e: FormEvent) => {
     e.preventDefault();
     const value = draft.trim();
     if (!value || !onAddComment) return;
@@ -96,7 +96,7 @@ export default function StoryCreatorInsights({
       <div style={{display:"grid",gap:10,overflowY:"auto",maxHeight:expanded?"48dvh":"25dvh"}}>
         {comments.length ? comments.map((comment,i)=><div key={i} style={{display:"flex",gap:10,padding:"10px 2px",borderBottom:"1px solid #ffffff12"}}><span style={{width:34,height:34,flex:"0 0 34px",borderRadius:"50%",display:"grid",placeItems:"center",background:"#20304b"}}>N</span><span style={{fontSize:13,lineHeight:1.5}}><b style={{display:"block",fontSize:11,color:"#9deaff"}}>Licinhosz.bb</b>{comment}</span></div>) : <p style={{textAlign:"center",padding:20,color:"#9ba8c0",fontSize:12}}>Ainda não há comentários neste Story.</p>}
       </div>
-      <form onSubmit={submitComment} style={{display:"flex",gap:8,marginTop:"auto"}}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Adicionar comentário..." maxLength={300} aria-label="Adicionar comentário" style={{minWidth:0,flex:1,padding:12,borderRadius:12,border:"1px solid #ffffff24",background:"#101727",color:"white"}}/><button type="submit" disabled={!draft.trim()||!onAddComment||busy} style={{...actionStyle,width:"auto",opacity:!draft.trim()||!onAddComment?.valueOf()? .45:1}}>Enviar</button></form>
+      <form onSubmit={submitComment} style={{display:"flex",gap:8,marginTop:"auto"}}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Adicionar comentário..." maxLength={300} aria-label="Adicionar comentário" style={{minWidth:0,flex:1,padding:12,borderRadius:12,border:"1px solid #ffffff24",background:"#101727",color:"white"}}/><button type="submit" disabled={!draft.trim()||!onAddComment||busy} style={{...actionStyle,width:"auto",opacity:!draft.trim()||!onAddComment ? .45:1}}>Enviar</button></form>
       {!onAddComment&&<small style={{color:"#9ba8c0"}}>O envio de comentários ainda não está conectado.</small>}
     </div>,
     settings: <div style={{display:"grid",gap:9}}>
@@ -105,7 +105,7 @@ export default function StoryCreatorInsights({
       <button type="button" onClick={()=>open("stats")} style={actionStyle}>▥ <span style={{flex:1}}>Dados e estatísticas</span>›</button>
       <button type="button" disabled={!onDelete||busy} onClick={()=>{if(onDelete&&window.confirm("Excluir este Story permanentemente?"))void run(onDelete);}} style={onDelete?actionStyle:mutedStyle}>⌫ <span style={{flex:1}}>Excluir Story</span>{!onDelete&&<small>Indisponível</small>}</button>
       <button type="button" onClick={()=>open("highlight")} style={actionStyle}>☆ <span style={{flex:1}}>Adicionar aos Destaques</span>›</button>
-      <div style={{padding:13,border:"1px solid #ffffff20",borderRadius:13,background:"#111d31"}}><b style={{display:"block",marginBottom:10}}>Privacidade do Story</b><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>{(["private","close-friends"] as const).map(value=><button key={value} type="button" disabled={!onPrivacyChange||busy} aria-pressed={privacy===value} onClick={()=>void run(async()=>{await onPrivacyChange?.(value);setPrivacy(value);})} style={{...actionStyle,justifyContent:"center",padding:"11px 5px",opacity:!onPrivacyChange?.valueOf()?.valueOf()? .48:1,borderColor:privacy===value?"#62dcff":"transparent"}}>{value==="private"?"Privado":"Amigos íntimos"}</button>)}</div>{!onPrivacyChange&&<small style={{display:"block",marginTop:8,color:"#9ba8c0"}}>A alteração de privacidade depende da integração de permissões do Story.</small>}</div>
+      <div style={{padding:13,border:"1px solid #ffffff20",borderRadius:13,background:"#111d31"}}><b style={{display:"block",marginBottom:10}}>Privacidade do Story</b><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>{(["private","close-friends"] as const).map(value=><button key={value} type="button" disabled={!onPrivacyChange||busy} aria-pressed={privacy===value} onClick={()=>void run(async()=>{await onPrivacyChange?.(value);setPrivacy(value);})} style={{...actionStyle,justifyContent:"center",padding:"11px 5px",opacity:!onPrivacyChange ? .48:1,borderColor:privacy===value?"#62dcff":"transparent"}}>{value==="private"?"Privado":"Amigos íntimos"}</button>)}</div>{!onPrivacyChange&&<small style={{display:"block",marginTop:8,color:"#9ba8c0"}}>A alteração de privacidade depende da integração de permissões do Story.</small>}</div>
     </div>,
     stats: <StoryStatistics storyName={storyName} image={image} data={{views,likes,replies,shares,followers,nonFollowers}} dataNote="Os indicadores aparecem somente quando existem dados disponíveis; nenhum número é estimado."/>,
     highlight: <div style={{display:"grid",gap:12}}><img src={image} alt="Prévia do Story" style={{width:72,height:104,objectFit:"cover",borderRadius:11}}/><label htmlFor="nx-story-highlight-name">Nome do destaque</label><input id="nx-story-highlight-name" value={highlightName} onChange={e=>setHighlightName(e.target.value)} maxLength={24} style={{padding:12,borderRadius:11,border:"1px solid #ffffff24",background:"#101727",color:"white"}}/><button type="button" disabled={!onAddToHighlights||!highlightName.trim()||busy} onClick={()=>void run(()=>onAddToHighlights?.(highlightName.trim()))} style={onAddToHighlights?actionStyle:mutedStyle}>Adicionar aos Destaques</button>{!onAddToHighlights&&<small style={{color:"#9ba8c0"}}>A integração para salvar destaques ainda não está conectada.</small>}</div>
