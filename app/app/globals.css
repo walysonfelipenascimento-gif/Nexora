@@ -2916,6 +2916,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:clamp(12px,5vw,30px)!important;width:min(calc(100% - 48px),360px)!important;
   max-width:360px!important;margin:0!important;transform:translateX(-50%)!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
 }
 .story-overlay .story-viewer.story-owner-viewer .story-owner-action,
 .story-overlay .story-viewer.story-owner-viewer .story-owner-action:hover,
@@ -2928,7 +2929,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:fo
 }
 .story-overlay .story-viewer.story-owner-viewer .story-owner-action svg{
   width:29px!important;height:29px!important;flex:0 0 29px!important;
-  fill:none!important;stroke:url(#story-comment-gradient)!important;stroke-width:1.9!important;
+  fill:none!important;stroke:url(#nexora-owner-action-gradient)!important;stroke-width:1.9!important;
   filter:drop-shadow(0 0 6px rgba(91,180,255,.38))!important;
 }
 .story-overlay .story-viewer.story-owner-viewer .story-owner-action-label{display:none!important}
