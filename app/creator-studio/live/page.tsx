@@ -45,7 +45,7 @@ function LiveIcon({ kind }: { kind: "heart" | "audience" | "gift" | "stats" }) {
   const paths = {
     heart: <path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" />,
     audience: <><circle cx="12" cy="9" r="3.1"/><path d="M5.5 19c.6-3 2.9-4.7 6.5-4.7s5.9 1.7 6.5 4.7"/><path d="M3 7.5a10 10 0 0 1 0 9M21 7.5a10 10 0 0 1 0 9M6.5 4.5a14 14 0 0 1 0 15M17.5 4.5a14 14 0 0 1 0 15"/></>,
-    gift: <><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15"/><path d="M12 6H7.8a2.8 2.8 0 1 1 2.8-2.8C10.6 4.8 12 6 12 6Zm0 0h4.2A2.8 2.8 0 1 0 13.4 3.2C13.4 4.8 12 6 12 6Z"/>,
+    gift: <><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15"/><path d="M12 6H7.8a2.8 2.8 0 1 1 2.8-2.8C10.6 4.8 12 6 12 6Zm0 0h4.2A2.8 2.8 0 1 0 13.4 3.2C13.4 4.8 12 6 12 6Z"/></>,
     stats: <><path d="M3 20V12M9 20V8M15 20V4M21 20V2"/><path d="m3 9 6-4 6 2 6-6"/></>
   };
   return <svg className="nl-live-symbol" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nl-live-symbol-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#54dcff"/><stop offset="52%" stopColor="#8a73ff"/><stop offset="100%" stopColor="#ed72d2"/></linearGradient></defs><g fill="none" stroke="url(#nl-live-symbol-gradient)" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round">{paths[kind]}</g></svg>;
@@ -169,17 +169,14 @@ export default function NexoraLivePage() {
           <div className="nl-viewer-count"><span>◉</span> 100k</div>
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar LIVE">×</button>
         </div>
-        <div className="nl-live-side">
-          <div className="nl-guest-avatar">N<span>+</span></div>
+        <div className="nl-live-actions" aria-label="Controles da LIVE">
           <button type="button" className="nl-live-action nl-heart-action" onClick={() => setLikes(value => value + 1)} aria-label="Curtir a LIVE"><LiveIcon kind="heart"/></button>
-          <span className="nl-like-count">{(likes / 1000).toFixed(1)}k</span>
           <button type="button" className="nl-live-action nl-view-action" onClick={() => setActivePanel(current => current === "audience" ? null : "audience")} aria-label="Abrir audiência da LIVE"><LiveIcon kind="audience"/></button>
-          <span className="nl-side-count">800</span>
           <button type="button" className="nl-live-action nl-gift-action" onClick={() => setActivePanel(current => current === "gifts" ? null : "gifts")} aria-label="Abrir painel de presentes"><LiveIcon kind="gift"/></button>
-          <span className="nl-side-count">415</span>
+          <button type="button" className="nl-live-action nl-stats-action" onClick={() => setActivePanel(current => current === "stats" ? null : "stats")} aria-label="Abrir estatísticas da LIVE"><LiveIcon kind="stats"/></button>
         </div>
         {activePanel && (
-          <section className="nl-live-panel" aria-label={activePanel === "audience" ? "Audiência da LIVE" : "Presentes da LIVE"}>
+          <section className="nl-live-panel" aria-label={activePanel === "audience" ? "Audiência da LIVE" : activePanel === "gifts" ? "Presentes da LIVE" : "Estatísticas da LIVE"}>
             <div className="nl-live-panel-grabber"/>
             <header>
               <div>
@@ -197,12 +194,18 @@ export default function NexoraLivePage() {
                   </div>
                 ))}
               </div>
-            ) : (
+            ) : activePanel === "gifts" ? (
               <div className="nl-live-gift-categories">
                 {["Clássicos", "Afetivos", "Especiais", "Exclusivos"].map((name) => (
                   <button type="button" key={name} className="nl-live-gift-category" disabled>{name}</button>
                 ))}
                 <p>O catálogo e o envio de presentes serão ativados na etapa de comércio da Nexora.</p>
+              </div>
+            ) : (
+              <div className="nl-live-panel-list">
+                <div className="nl-live-panel-person"><span>♥</span><strong>Curtidas</strong><small>{(likes / 1000).toFixed(1)} mil</small></div>
+                <div className="nl-live-panel-person"><span>◉</span><strong>Audiência atual</strong><small>100k</small></div>
+                <div className="nl-live-panel-person"><span>▤</span><strong>Comentários</strong><small>Em andamento</small></div>
               </div>
             )}
           </section>
