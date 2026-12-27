@@ -641,3 +641,81 @@
 /* Artes SVG oficiais na grade de presentes */
 .nl-gift-options button .nl-gift-art{width:100%;height:70px;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#ffffff18,transparent 70%);border-radius:10px}.nl-gift-options button .nl-gift-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 12px #050713aa)}
 .nl-gift-animation{z-index:15}
+
+
+/* Ajuste solicitado: selo compacto AO VIVO com duração dentro do mesmo selo */
+.nl-live-status-reworked{
+  display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;width:64px;min-width:64px;height:38px;padding:3px 5px;
+  border:1px solid #ff657866;border-radius:8px;
+  background:rgba(190,38,62,.22);box-shadow:none;backdrop-filter:blur(8px);
+}
+.nl-live-status-word{font-size:9px;line-height:12px;font-weight:900;letter-spacing:.45px;color:#ff9aa9;white-space:nowrap}
+.nl-live-status-reworked .nl-live-duration{
+  display:block;max-width:100%;font-size:8px;line-height:10px;letter-spacing:0;
+  font-weight:750;color:#ffe0e5;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.nl-live-top-reworked>.nl-live-total-likes{
+  border:0;border-radius:0;background:transparent;box-shadow:none;padding:4px 2px;
+  color:#fff;font-size:11px;
+}
+.nl-live-top-reworked>.nl-live-total-likes strong{font-size:11px}
+.nl-live-viewer-row{
+  left:auto;right:62px;top:calc(max(18px,env(safe-area-inset-top)) + 5px);
+  gap:4px;
+}
+.nl-live-viewer-row>span{display:none}
+.nl-live-personal-count{font-size:9px;font-weight:900;line-height:12px;color:#fff}
+@media(max-width:420px){
+  .nl-live-status-reworked{width:64px;min-width:64px;height:38px;padding:3px 5px}
+  .nl-live-top-reworked>.nl-live-total-likes{padding:4px 2px}
+  .nl-live-viewer-row{right:54px;top:calc(max(18px,env(safe-area-inset-top)) + 5px)}
+}
+
+.nl-live-viewer-avatars{display:flex;align-items:center;padding-left:3px}
+.nl-live-viewer-avatar-idle{
+  display:block;width:22px;height:22px;flex:0 0 22px;margin-left:-4px;
+  border:1px solid #aeb3bf66;border-radius:50%;background:#777d89;
+  box-shadow:none;
+}
+.nl-live-viewer-avatar-idle:first-child{margin-left:0}
+
+
+/* Cabeçalho compacto: selo, perfis em destaque, curtidas gerais e audiência */
+.nl-live-top-reworked{display:flex;align-items:flex-start;justify-content:flex-start;gap:8px}
+.nl-live-audience-summary{
+  display:flex;align-items:center;justify-content:flex-end;gap:7px;
+  min-width:0;margin-left:auto;padding-top:5px;color:#fff;
+  text-shadow:0 1px 5px #000b;
+}
+.nl-live-audience-summary .nl-live-viewer-avatars{display:flex;align-items:center;padding-left:3px}
+.nl-live-audience-summary .nl-live-viewer-avatar-idle{
+  width:21px;height:21px;flex:0 0 21px;margin-left:-5px;
+  border:1px solid #c2c5ce88;border-radius:50%;background:#747985;
+}
+.nl-live-audience-summary .nl-live-viewer-avatar-idle:first-child{margin-left:0}
+.nl-live-audience-summary .nl-live-total-likes{
+  display:inline-flex;align-items:center;gap:3px;padding:0;margin:0;
+  border:0;background:transparent;box-shadow:none;color:#fff;font-size:10px;
+  font-weight:900;white-space:nowrap;
+}
+.nl-live-audience-summary .nl-live-total-likes>span{font-size:10px;color:#ff8296}
+.nl-live-audience-summary .nl-live-total-likes strong{font-size:10px;font-variant-numeric:tabular-nums}
+.nl-live-audience-summary .nl-live-viewer-row{
+  position:static;display:inline-flex;align-items:center;gap:3px;
+  color:#fff;text-shadow:none;white-space:nowrap;
+}
+.nl-live-audience-summary .nl-live-viewer-row strong{font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.nl-live-audience-summary .nl-live-viewer-row::after{
+  content:"pessoas";font-size:8px;font-weight:750;color:#e0e8ff;
+}
+.nl-live-top-reworked .nl-close-live{flex:0 0 30px;width:30px;height:30px;margin:3px 0 0 0}
+@media(max-width:420px){
+  .nl-live-top-reworked{left:9px;right:9px;gap:5px}
+  .nl-live-audience-summary{gap:5px;padding-top:5px}
+  .nl-live-audience-summary .nl-live-viewer-avatar-idle{width:18px;height:18px;flex-basis:18px;margin-left:-5px}
+  .nl-live-audience-summary .nl-live-total-likes,.nl-live-audience-summary .nl-live-total-likes strong{font-size:9px}
+  .nl-live-audience-summary .nl-live-viewer-row strong{font-size:9px}
+  .nl-live-audience-summary .nl-live-viewer-row::after{font-size:7px}
+  .nl-live-top-reworked .nl-close-live{flex-basis:26px;width:26px;height:26px}
+}
