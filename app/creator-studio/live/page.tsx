@@ -48,7 +48,8 @@ export default function NexoraLivePage() {
   const [giftBusy, setGiftBusy] = useState(false);
   const [giftError, setGiftError] = useState("");
   const [giftNotice, setGiftNotice] = useState("");
-  const [activeGiftAnimation, setActiveGiftAnimation] = useState<string | null>(null);\n  const giftAnimationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [activeGiftAnimation, setActiveGiftAnimation] = useState<string | null>(null);
+  const giftAnimationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [previewStartedAt] = useState(() => Date.now());
   const [previewDuration, setPreviewDuration] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -93,6 +94,7 @@ export default function NexoraLivePage() {
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
+    if (giftAnimationTimer.current) clearTimeout(giftAnimationTimer.current);
   }, []);
 
   async function openGiftPanel() {
