@@ -81,6 +81,9 @@ export default function StoryCreatorInsights({
   const formattedViews = formatMetric(views);
 
   return <>
+    <svg aria-hidden="true" width="0" height="0" style={{position:"absolute",overflow:"hidden"}}>
+      <defs><linearGradient id="nexora-owner-action-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#35e7ff"/><stop offset="52%" stopColor="#8270ff"/><stop offset="100%" stopColor="#ef59d2"/></linearGradient></defs>
+    </svg>
     <div data-story-creator-controls className="story-owner-actions" onClick={e => e.stopPropagation()} aria-label="Ações do Story publicado">
       <button type="button" className="story-owner-action story-owner-views-trigger" aria-label={`Visualizações: ${formattedViews}`} title="Visualizações" onClick={openActivity}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
