@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" role="img" aria-label="Pomba branca da paz voando entre luzes azuladas e rosadas">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8da9bd"/><stop offset=".38" stop-color="#28647a"/><stop offset=".72" stop-color="#17435d"/><stop offset="1" stop-color="#111b35"/></linearGradient>
+ <radialGradient id="warm"><stop stop-color="#ffd5e7" stop-opacity=".8"/><stop offset="1" stop-color="#f5b9df" stop-opacity="0"/></radialGradient>
+ <linearGradient id="plume" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#f3fbff"/><stop offset="1" stop-color="#a8c9dc"/></linearGradient>
+ <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e7f5ff"/><stop offset="1" stop-color="#9abbd2"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="shine"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="240" height="190" rx="28" fill="url(#sky)"/>
+<ellipse cx="194" cy="22" rx="74" ry="58" fill="url(#warm)" filter="url(#soft)"/>
+<circle cx="42" cy="148" r="44" fill="#40d4e6" opacity=".1" filter="url(#soft)"/>
+<g opacity=".2" fill="#e9faff"><circle cx="32" cy="39" r="2"/><circle cx="57" cy="61" r="1.5"/><circle cx="203" cy="91" r="2"/><circle cx="177" cy="145" r="1.5"/></g>
+<!-- asa levantada, construída em camadas de penas -->
+<g filter="url(#shine)">
+ <path d="M112 111Q79 48 54 28q-8-6-12 3-3 10 8 30 12 23 31 40-24-18-41-16-10 2-7 12 4 13 30 25 23 10 50 8Z" fill="url(#wing)" stroke="#fff" stroke-width="1.4"/>
+ <g fill="none" stroke="#b7d3e4" stroke-width="2" stroke-linecap="round" opacity=".9">
+  <path d="M103 111Q67 57 49 34"/><path d="M101 112Q62 76 43 65"/><path d="M102 115Q64 91 36 91"/><path d="M103 117Q76 111 57 119"/>
+ </g>
+ <!-- asa superior direita -->
+ <path d="M116 105Q117 41 143 24q11-7 15 5 4 12-4 35-9 25-26 48 22-25 43-26 12 0 12 11-1 14-23 30-20 14-44 19Z" fill="url(#wing)" stroke="#fff" stroke-width="1.5"/>
+ <g fill="none" stroke="#b7d3e4" stroke-width="2" stroke-linecap="round">
+  <path d="M119 105Q131 48 151 31"/><path d="M121 109Q147 65 177 48"/><path d="M122 112Q158 83 190 78"/><path d="M123 116Q155 108 180 112"/>
+ </g>
+</g>
+<!-- corpo, cauda e penas -->
+<path d="M70 116Q91 87 125 91q29 3 49 31-18 2-29 18-28 31-64 7-14-9-11-31Z" fill="url(#plume)" stroke="#fff" stroke-width="1.5"/>
+<path d="M150 127q40-7 54 10 7 8-1 14-11 8-31-1l-28-12Z" fill="url(#plume)" stroke="#fff" stroke-width="1.4"/>
+<path d="M78 135q-27 2-38 18 25 4 45-7m69-14q24 14 42 7" fill="none" stroke="#c4dcea" stroke-width="3" stroke-linecap="round"/>
+<path d="M107 96q-7-22 7-35 9-8 19-1 9 7 2 20-7 13-28 16Z" fill="url(#plume)" stroke="#fff" stroke-width="1.5"/>
+<path d="m129 63 24 5-22 7Z" fill="#e8b66e"/>
+<circle cx="124" cy="64" r="2.2" fill="#24354a"/>
+<path d="M89 119q17 11 33 7m-21 15q19 8 34-3" fill="none" stroke="#c3d9e9" stroke-width="2" opacity=".8"/>
+<g fill="#fff" filter="url(#shine)"><circle cx="43" cy="44" r="2"/><circle cx="199" cy="49" r="2.5"/><path d="m190 119 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+</svg>
