@@ -36,6 +36,10 @@ export default function NexoraLivePage() {
   const [screen, setScreen] = useState<"live" | "summary">("live");
   const [setupOpen, setSetupOpen] = useState(true);
   const [liveMode, setLiveMode] = useState<NexoraLiveMode>("traditional");
+  const [liveAudienceScope, setLiveAudienceScope] = useState<"public" | "participants">("public");
+  const [callMicEnabled, setCallMicEnabled] = useState(true);
+  const [callCameraEnabled, setCallCameraEnabled] = useState(true);
+  const [callNotice, setCallNotice] = useState("");
   const [stageManagerOpen, setStageManagerOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -174,7 +178,7 @@ export default function NexoraLivePage() {
   }
 
   if (setupOpen) {
-    return <LiveModeSetup onStart={(mode) => { setLiveMode(mode); setSetupOpen(false); }} />;
+    return <LiveModeSetup onStart={(mode, audience) => { setLiveMode(mode); setLiveAudienceScope(audience); setSetupOpen(false); }} />;
   }
 
   if (screen === "summary") {
@@ -265,6 +269,15 @@ export default function NexoraLivePage() {
             {assetId === "universo" && <div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
           </div>;
         })()}
+        {liveMode !== "traditional" && <div className="nl-call-controls" aria-label="Controles da chamada">
+          <button type="button" onClick={() => void openGiftPanel()} aria-label="Enviar presente"><span>♧</span><small>Presente</small></button>
+          <button type="button" className={!callMicEnabled ? "is-off" : ""} onClick={() => { const next = !callMicEnabled; setCallMicEnabled(next); streamRef.current?.getAudioTracks().forEach(track => { track.enabled = next; }); }} aria-label={callMicEnabled ? "Silenciar microfone" : "Ativar microfone"}><span>{callMicEnabled ? "♩" : "⊘"}</span><small>Microfone</small></button>
+          <button type="button" className={!callCameraEnabled ? "is-off" : ""} onClick={() => { const next = !callCameraEnabled; setCallCameraEnabled(next); streamRef.current?.getVideoTracks().forEach(track => { track.enabled = next; }); }} aria-label={callCameraEnabled ? "Desligar câmera" : "Ligar câmera"}><span>{callCameraEnabled ? "▣" : "◧"}</span><small>Câmera</small></button>
+          <button type="button" onClick={() => setCallNotice("A opção Próxima ficará ativa quando a descoberta de salas compatíveis estiver conectada.")} aria-label="Próxima LIVE"><span>⟳</span><small>Próxima</small></button>
+          <button type="button" className="nl-call-leave" onClick={finishLive} aria-label="Sair da chamada"><span>⌕</span><small>Sair</small></button>
+          {callNotice && <div className="nl-call-notice" role="status">{callNotice}<button type="button" onClick={() => setCallNotice("")}>×</button></div>}
+        </div>}
+        {liveMode !== "traditional" && <div className="nl-call-audience-badge">{liveAudienceScope === "public" ? "PÚBLICA · espectadores podem assistir sem ocupar uma tela" : "RESTRITA · somente convidados e participantes"}</div>}
         <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
             <div className={"nl-live-comment" + (item.gift ? " nl-live-gift-comment" : "") + (item.teptep ? " nl-live-teptep-comment" : "")} key={index}>
