@@ -49,7 +49,7 @@ export default function NexoraLivePage() {
   const [giftError, setGiftError] = useState("");
   const [giftNotice, setGiftNotice] = useState("");
   const [activeGiftAnimation, setActiveGiftAnimation] = useState<string | null>(null);
-  const giftAnimationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const giftAnimationTimer = useRef<number | null>(null);
   const [previewStartedAt] = useState(() => Date.now());
   const [previewDuration, setPreviewDuration] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -94,7 +94,7 @@ export default function NexoraLivePage() {
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
-    if (giftAnimationTimer.current) clearTimeout(giftAnimationTimer.current);
+    if (giftAnimationTimer.current) window.clearTimeout(giftAnimationTimer.current);
   }, []);
 
   async function openGiftPanel() {
@@ -127,7 +127,7 @@ export default function NexoraLivePage() {
       const giftLabel = gift.name || "Presente";
       setComments(current => [...current, { name: "Você", message: "enviou " + giftQuantity + "x " + giftLabel, avatar: "V", gift: true }]);
       setGiftNotice(giftLabel + " exibido na prévia. Nenhum crédito foi debitado.");
-      if (giftAnimationTimer.current) clearTimeout(giftAnimationTimer.current);
+      if (giftAnimationTimer.current) window.clearTimeout(giftAnimationTimer.current);
       setActiveGiftAnimation(giftSelected);
       giftAnimationTimer.current = window.setTimeout(() => setActiveGiftAnimation(null), giftAnimationDurations[giftSelected] || 5000);
     } catch (error) {
