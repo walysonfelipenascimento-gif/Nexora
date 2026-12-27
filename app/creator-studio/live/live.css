@@ -307,3 +307,42 @@
 .nl-live-heart-action{position:relative}
 .nl-live-action small{font-variant-numeric:tabular-nums}
 @media(max-width:420px){.nl-supporter-podium{top:76px;left:10px;width:164px;padding:6px 7px}.nl-podium-person{width:52px}.nl-live-total-likes{font-size:9px}}
+
+
+/* Header counters and colorful tep-tep milestones */
+.nl-live-status{
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  min-width:0;padding:8px 11px;border:1px solid #8b79ff55;border-radius:14px;
+  background:linear-gradient(120deg,#101b2de8,#21132fe8 62%,#24152be8);
+  box-shadow:0 5px 18px #0007,inset 0 1px #ffffff12;backdrop-filter:blur(14px);
+  color:#f7f7ff;
+}
+.nl-live-status-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:950;letter-spacing:.35px}
+.nl-live-status-title>span{color:#f7f7ff}
+.nl-live-status-title>small{padding:3px 6px;border-radius:6px;background:#ff526b24;color:#ff9aa9;font-size:7px;font-weight:900;letter-spacing:.7px}
+.nl-live-header-metrics{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+.nl-live-header-metrics>small{margin:0;padding:0;border:0;font-size:9px;font-weight:850;line-height:1.2;color:#dfe9ff}
+.nl-live-header-metrics .nl-live-total-likes{color:#8ceaff}
+.nl-live-header-metrics .nl-live-teptep-total{color:#e3a5ff}
+.nl-live-teptep-comment{
+  border:1px solid #a77bff88!important;
+  background:linear-gradient(110deg,#1b9ddc35,#7955e733 52%,#d84ebd30)!important;
+  box-shadow:0 0 18px #8e65ff35,inset 0 1px #ffffff18;
+}
+.nl-live-teptep-comment .nl-comment-avatar{
+  border:1px solid #83eaff;background:linear-gradient(135deg,#24c9ef,#806bff 55%,#e45cc6);
+  color:#fff;font-weight:950;box-shadow:0 0 13px #8a69ff55;
+}
+.nl-live-teptep-comment .nl-comment-copy b{
+  background:linear-gradient(100deg,#5be8ff,#a995ff 52%,#ff91d8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.nl-live-teptep-comment .nl-comment-copy p{
+  color:#f7edff;font-weight:800;
+  text-shadow:0 0 12px #b36cff55;
+}
+@media(max-width:420px){
+  .nl-live-status{padding:7px 9px;gap:4px}
+  .nl-live-status-title{font-size:10px}
+  .nl-live-header-metrics>small{font-size:8px}
+}
