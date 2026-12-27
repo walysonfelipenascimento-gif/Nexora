@@ -90,3 +90,13 @@
 .nl-breakdown-track i{display:block;height:100%;background:#c99af8}
 .nl-demo-note{text-align:center;color:#777985;font-size:10px;line-height:1.5;margin:18px auto 0;max-width:600px}
 @media(max-width:650px){.nl-live-page{padding:0;background:#050608}.nl-live-video{width:100%;height:100svh;min-height:0;border-radius:0;box-shadow:none}.nl-live-top{top:max(18px,env(safe-area-inset-top));left:18px;right:18px}.nl-live-side{right:14px;bottom:24%}.nl-live-comments{left:14px;right:78px;bottom:100px}.nl-live-input{bottom:max(22px,env(safe-area-inset-bottom));left:12px;right:12px}.nl-implementation-note{position:absolute;bottom:2px;opacity:.01}.nl-summary-page{padding:0 12px 28px}.nl-analytics-header{height:54px}.nl-back{top:66px;left:10px}.nl-summary-heading{padding:11px 0 16px}.nl-summary-heading h2{font-size:20px}.nl-metric-grid,.nl-chart-grid,.nl-breakdown-grid{gap:10px}.nl-metric-card{min-height:126px;padding:14px 12px}.nl-metric-card h3{font-size:13px}.nl-metric-card p{font-size:10px;margin-bottom:15px}.nl-metric-card strong{font-size:25px}.nl-chart-card{padding:13px 10px}.nl-chart-card h3{font-size:14px}.nl-chart-card p{font-size:10px;min-height:28px}.nl-chart{height:170px;gap:4px}.nl-chart-column small{font-size:7px}.nl-breakdown-card{padding:14px 12px}.nl-breakdown-card h3{font-size:14px}}
+
+/* Nexora gifts: quantity selector and branded gradient feedback */
+.nl-gift-quantity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:#cbd3ec;font-size:11px}
+.nl-gift-quantity>div{display:flex;gap:6px}
+.nl-gift-quantity button{border:1px solid #ffffff22;border-radius:9px;background:#ffffff08;color:#dbe4ff;padding:8px 10px;font-size:11px;font-weight:800}
+.nl-gift-quantity button[aria-pressed="true"]{border-color:#6edfff;background:linear-gradient(110deg,#258dff55,#9457ff66,#e34fc455);color:#fff}
+.nl-gift-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:11px 12px;border-radius:11px;background:#ffffff08;color:#c7cde2;font-size:11px}
+.nl-gift-total strong{font-size:13px;background:linear-gradient(90deg,#49dcff,#7d8cff 48%,#e879df);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nl-gift-success{font-weight:800;background:linear-gradient(90deg,#55ddff 0%,#8d78ff 52%,#ec73d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.nl-gift-options button small{font-weight:800;background:linear-gradient(90deg,#57ddff,#9a82ff,#e778db);-webkit-background-clip:text;background-clip:text;color:transparent}
