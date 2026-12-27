@@ -6,6 +6,7 @@ export type NexoraGift = { code: string; name: string; coin_cost: number; visual
 export type NexoraGiftTransfer = {
   id: string; sender_id: string | null; recipient_id: string; gift_code: string;
   gift_name: string; coin_amount: number; quantity: number; created_at: string;
+  sender_username?: string | null; recipient_username?: string | null;
 };
 export type NexoraWalletSnapshot = {
   userId: string; balance: number; transfers: NexoraGiftTransfer[]; gifts: NexoraGift[];
@@ -30,9 +31,21 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
   if (wallet.error) throw wallet.error;
   if (transfers.error) throw transfers.error;
   if (gifts.error) throw gifts.error;
+  const rawTransfers = (transfers.data || []) as NexoraGiftTransfer[];
+  const profileIds = Array.from(new Set(rawTransfers.flatMap(item => [item.sender_id, item.recipient_id]).filter((id): id is string => Boolean(id))));
+  let profileNames = new Map<string, string>();
+  if (profileIds.length) {
+    const { data: profiles } = await supabase.from("profiles").select("id,username").in("id", profileIds);
+    profileNames = new Map((profiles || []).map(profile => [profile.id, profile.username || "perfil"]));
+  }
+  const enrichedTransfers = rawTransfers.map(item => ({
+    ...item,
+    sender_username: item.sender_id ? profileNames.get(item.sender_id) || null : null,
+    recipient_username: profileNames.get(item.recipient_id) || null,
+  }));
   return {
     userId: auth.user.id, balance: Number(wallet.data.balance),
-    transfers: (transfers.data || []) as NexoraGiftTransfer[],
+    transfers: enrichedTransfers,
     gifts: (gifts.data || []) as NexoraGift[],
   };
 }
