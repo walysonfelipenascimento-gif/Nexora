@@ -4,7 +4,7 @@ revoke all on schema nexora_private from public,anon,authenticated;
 
 create table if not exists public.nexora_wallets(
  user_id uuid primary key references auth.users(id) on delete cascade,
- balance bigint not null default 10000 check(balance>=0),
+ balance bigint not null default 0 check(balance>=0),
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now()
 );
