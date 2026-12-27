@@ -32,6 +32,7 @@ export default function WalletPanel() {
   const [error,setError] = useState("");
   const [username,setUsername] = useState("");
   const [selectedGift,setSelectedGift] = useState("");
+  const [quantity,setQuantity] = useState(1);
   const [sending,setSending] = useState(false);
   const [notice,setNotice] = useState("");
 
@@ -52,9 +53,10 @@ export default function WalletPanel() {
     if (!selected) return;
     setSending(true); setNotice(""); setError("");
     try {
-      await sendNexoraGift(username,selected.code);
+      await sendNexoraGift(username,selected.code,quantity);
       setUsername("");
-      setNotice(selected.name + " enviado! O saldo e o histórico foram atualizados.");
+      setNotice(quantity + "x " + selected.name + " enviado! O saldo e o histórico foram atualizados.");
+      setQuantity(1);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível enviar o presente.");
@@ -94,6 +96,7 @@ export default function WalletPanel() {
       .wallet-feedback{font-size:10px;line-height:1.5;margin-top:10px;color:#a7e9ff}.wallet-error{color:#ff9caa}
       .wallet-history{display:grid;gap:8px}.wallet-row{display:flex;justify-content:space-between;gap:10px;padding:11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff05}
       .wallet-row b{font-size:10px;display:block}.wallet-row small{font-size:9px;color:#9ca4bf}.wallet-row strong{font-size:11px;white-space:nowrap}
+      .gift-quantity{display:flex;gap:7px;margin-top:12px}.gift-quantity button{flex:1;border:1px solid #ffffff20;border-radius:9px;padding:9px 4px;background:#ffffff08;color:#dce5ff;font-size:10px;font-weight:800}.gift-quantity button[aria-pressed="true"]{border-color:#61dfff;background:linear-gradient(110deg,#287eff55,#9453ff66,#d34fcb55)}.gift-total{display:flex;justify-content:space-between;margin-top:10px;padding:10px;border-radius:10px;background:#ffffff08;color:#bfc9e3;font-size:10px}.gift-total strong{background:linear-gradient(90deg,#55ddff,#9a82ff,#e879df);-webkit-background-clip:text;background-clip:text;color:transparent}
       .wallet-note{padding:11px 12px;border:1px solid #55e8ff20;border-radius:13px;background:#55e8ff08;color:#aebbd5;font-size:9px;line-height:1.55}
       @media(max-width:420px){.wallet-hero{padding:16px}.wallet-heading h2{font-size:15px}}
       @media(prefers-reduced-motion:no-preference){.wallet-coin{animation:wallet-float 4.5s ease-in-out infinite}@keyframes wallet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
@@ -120,10 +123,10 @@ export default function WalletPanel() {
     {section==="history"&&<div className="wallet-panel"><h3>Movimentações recentes</h3>{!snapshot?.transfers.length?<p className="wallet-muted">Nenhuma movimentação registrada ainda.</p>:<div className="wallet-history">{snapshot.transfers.map(t=><div className="wallet-row" key={t.id}><div><b>{t.gift_name}</b><small>{t.sender_id===snapshot.userId?"Presente enviado":"Presente recebido"} · {new Date(t.created_at).toLocaleString("pt-BR")}</small></div><strong>{t.sender_id===snapshot.userId?"−":"+"}{coins(t.coin_amount)}</strong></div>)}</div>}</div>}
     {section==="gifts"&&<div className="wallet-panel"><h3>Enviar um presente</h3><p className="wallet-muted">Escolha um presente e informe o @usuário que vai receber. O envio é registrado na carteira dos dois perfis.</p>
       <div className="gift-grid">{(snapshot?.gifts||[]).map(g=><button type="button" key={g.code} className="gift-option" aria-pressed={selectedGift===g.code} onClick={()=>setSelectedGift(g.code)}><span className="gift-emoji">{emojis[g.code]||"🎁"}</span><span><b>{g.name}</b><small>{coins(g.coin_cost)} moedas</small></span></button>)}</div>
-      <div className="wallet-field"><label htmlFor="nexora-gift-recipient">Destinatário (@usuário)</label><input id="nexora-gift-recipient" value={username} onChange={e=>setUsername(e.target.value)} placeholder="@usuario"/></div>
-      <button className="wallet-send" type="button" disabled={loading||sending||!selected||!username.trim()||!snapshot||snapshot.balance<(selected?.coin_cost||0)} onClick={()=>void send()}>{sending?"Enviando…":selected?"Enviar "+selected.name+" · "+coins(selected.coin_cost)+" moedas":"Escolha um presente"}</button>
+      <div className="gift-quantity" aria-label="Quantidade de presentes">{[1,5,10,20].map(n=><button key={n} type="button" aria-pressed={quantity===n} onClick={()=>setQuantity(n)}>{n}x</button>)}</div><div className="gift-total"><span>Total</span><strong>{coins((selected?.coin_cost||0)*quantity)} moedas</strong></div><div className="wallet-field"><label htmlFor="nexora-gift-recipient">Destinatário (@usuário)</label><input id="nexora-gift-recipient" value={username} onChange={e=>setUsername(e.target.value)} placeholder="@usuario"/></div>
+      <button className="wallet-send" type="button" disabled={loading||sending||!selected||!username.trim()||!snapshot||snapshot.balance<((selected?.coin_cost||0)*quantity)} onClick={()=>void send()}>{sending?"Enviando…":selected?"Enviar "+quantity+"x "+selected.name+" · "+coins(selected.coin_cost*quantity)+" moedas":"Escolha um presente"}</button>
       {notice&&<p className="wallet-feedback" role="status">{notice}</p>}
-      {snapshot&&selected&&snapshot.balance<selected.coin_cost&&<p className="wallet-feedback wallet-error">Saldo insuficiente para este presente.</p>}
+      {snapshot&&selected&&snapshot.balance<(selected.coin_cost*quantity)&&<p className="wallet-feedback wallet-error">Saldo insuficiente para este presente.</p>}
     </div>}
     <div className="wallet-note">A carteira usa créditos internos sem valor monetário real. O saldo e os presentes são protegidos por autenticação e regras do banco de dados.</div>
   </section>;
