@@ -671,3 +671,11 @@
   .nl-live-top-reworked>.nl-live-total-likes{padding:4px 2px}
   .nl-live-viewer-row{right:54px;top:calc(max(18px,env(safe-area-inset-top)) + 5px)}
 }
+
+.nl-live-viewer-avatars{display:flex;align-items:center;padding-left:3px}
+.nl-live-viewer-avatar-idle{
+  display:block;width:22px;height:22px;flex:0 0 22px;margin-left:-4px;
+  border:1px solid #aeb3bf66;border-radius:50%;background:#777d89;
+  box-shadow:none;
+}
+.nl-live-viewer-avatar-idle:first-child{margin-left:0}
