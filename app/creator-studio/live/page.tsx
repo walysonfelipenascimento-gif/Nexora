@@ -41,11 +41,12 @@ function SummaryChart({ title, subtitle, values, max }: { title: string; subtitl
   );
 }
 
-function LiveIcon({ kind }: { kind: "heart" | "audience" | "gift" }) {
+function LiveIcon({ kind }: { kind: "heart" | "audience" | "gift" | "stats" }) {
   const paths = {
     heart: <path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" />,
     audience: <><circle cx="12" cy="9" r="3.1"/><path d="M5.5 19c.6-3 2.9-4.7 6.5-4.7s5.9 1.7 6.5 4.7"/><path d="M3 7.5a10 10 0 0 1 0 9M21 7.5a10 10 0 0 1 0 9M6.5 4.5a14 14 0 0 1 0 15M17.5 4.5a14 14 0 0 1 0 15"/></>,
-    gift: <><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15"/><path d="M12 6H7.8a2.8 2.8 0 1 1 2.8-2.8C10.6 4.8 12 6 12 6Zm0 0h4.2A2.8 2.8 0 1 0 13.4 3.2C13.4 4.8 12 6 12 6Z"/></>
+    gift: <><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15"/><path d="M12 6H7.8a2.8 2.8 0 1 1 2.8-2.8C10.6 4.8 12 6 12 6Zm0 0h4.2A2.8 2.8 0 1 0 13.4 3.2C13.4 4.8 12 6 12 6Z"/>,
+    stats: <><path d="M3 20V12M9 20V8M15 20V4M21 20V2"/><path d="m3 9 6-4 6 2 6-6"/></>
   };
   return <svg className="nl-live-symbol" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="nl-live-symbol-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#54dcff"/><stop offset="52%" stopColor="#8a73ff"/><stop offset="100%" stopColor="#ed72d2"/></linearGradient></defs><g fill="none" stroke="url(#nl-live-symbol-gradient)" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round">{paths[kind]}</g></svg>;
 }
@@ -57,7 +58,7 @@ export default function NexoraLivePage() {
   const [message, setMessage] = useState("");
   const [comments, setComments] = useState(initialComments);
   const [likes, setLikes] = useState(25600);
-  const [activePanel, setActivePanel] = useState<"audience" | "gifts" | null>(null);
+  const [activePanel, setActivePanel] = useState<"audience" | "gifts" | "stats" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -182,8 +183,8 @@ export default function NexoraLivePage() {
             <div className="nl-live-panel-grabber"/>
             <header>
               <div>
-                <strong>{activePanel === "audience" ? "Audiência" : "Presentes da LIVE"}</strong>
-                <span>{activePanel === "audience" ? "Pessoas acompanhando agora" : "Catálogo de presentes"}</span>
+                <strong>{activePanel === "audience" ? "Audiência" : activePanel === "gifts" ? "Presentes da LIVE" : "Estatísticas da LIVE"}</strong>
+                <span>{activePanel === "audience" ? "Pessoas acompanhando agora" : activePanel === "gifts" ? "Catálogo de presentes" : "Resumo da transmissão"}</span>
               </div>
               <button type="button" onClick={() => setActivePanel(null)} aria-label="Fechar painel">×</button>
             </header>
