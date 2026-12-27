@@ -211,3 +211,5 @@
  .nl-live-gift-card small{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.nl-live-panel{animation:none}}
+
+.nl-live-gift-preview{flex:0 0 auto;border:1px solid #9b83ff55;border-radius:11px;background:linear-gradient(100deg,#54dcff16,#8a73ff24,#ed72d216);padding:8px 10px;color:#f2efff;font-size:10px}
