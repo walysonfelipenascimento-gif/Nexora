@@ -58,7 +58,7 @@ const liveGifts: { id: string; name: string; category: Exclude<GiftCategory, "To
   { id: "borboleta", name: "Borboleta Aurora", category: "Natureza", meaning: "Inspiração e criatividade", tone: "aurora" },
   { id: "coracao", name: "Coração Prisma", category: "Carinho", meaning: "Apoio e apreciação", tone: "prism" },
   { id: "estrela", name: "Estrela Cadente", category: "Especiais", meaning: "Você merece brilhar", tone: "starlight" },
-  { id: "cegonha", name: "Entrega de Estrelas", category: "Natureza", meaning: "Novidades e boas notícias", tone: "pearl" },
+  { id: "cegonha", name: "Cegonha da Sorte", category: "Natureza", meaning: "Novidades e boas notícias", tone: "pearl" },
   { id: "universo", name: "Universo", category: "Especiais", meaning: "Algo extraordinário", tone: "cosmos" },
   { id: "pomba", name: "Pomba da Paz", category: "Natureza", meaning: "Paz e boas energias", tone: "pearl" },
   { id: "orquidea", name: "Orquídea Rara", category: "Natureza", meaning: "Talento e singularidade", tone: "orchid" },
@@ -116,10 +116,26 @@ export default function NexoraLivePage() {
     if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
   }, []);
 
-  function previewGiftAnimation(giftId: string) {
+  const giftAnimationDurations: Record<string, number> = {
+  flor: 4600,
+  trofeu: 4600,
+  borboleta: 5000,
+  coracao: 4400,
+  estrela: 4900,
+  cegonha: 5200,
+  universo: 11500,
+  pomba: 9500,
+  orquidea: 5100,
+  diamante: 5100,
+};
+
+function previewGiftAnimation(giftId: string) {
     if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
     setActiveGiftAnimation(giftId);
-    animationTimerRef.current = setTimeout(() => setActiveGiftAnimation(null), giftId === "universo" ? 11000 : giftId === "pomba" ? 9000 : 5200);
+    animationTimerRef.current = setTimeout(
+      () => setActiveGiftAnimation(current => current === giftId ? null : current),
+      giftAnimationDurations[giftId] ?? 5000
+    );
   }
 
   function finishLive() {
@@ -257,7 +273,41 @@ export default function NexoraLivePage() {
             )}
           </section>
         )}
-        {activeGiftAnimation && (() => { const gift = liveGifts.find(item => item.id === activeGiftAnimation); return gift ? (\n          <div className={`nl-gift-animation nl-gift-animation-${gift.id} ${gift.id === "pomba" || gift.id === "universo" ? "cinematic" : "compact"}`} role="status" aria-live="polite">\n            <div className="nl-gift-animation-atmosphere"><i/><i/><i/><i/><i/><i/></div>\n            <div className="nl-gift-animation-art"><img src={`/gifts/${gift.id}.svg`} alt="" /></div>\n            <div className="nl-gift-animation-caption"><strong>{gift.name}</strong><span>Presente especial na Nexora LIVE</span></div>\n            <div className="nl-gift-animation-wind"><i/><i/><i/><i/><i/></div>\n          </div>\n        ) : null; })()}\n        <div className="nl-live-comments">
+        {activeGiftAnimation && (() => {
+          const gift = liveGifts.find(item => item.id === activeGiftAnimation);
+          if (!gift) return null;
+          const cinematic = gift.id === "pomba" || gift.id === "universo";
+          return (
+            <div
+              className={`nl-gift-animation nl-gift-animation-${gift.id} ${cinematic ? "cinematic" : "compact"}`}
+              role="status"
+              aria-live="polite"
+              aria-label={`Animação de presente: ${gift.name}`}
+            >
+              <div className="nl-gift-animation-atmosphere" aria-hidden="true">
+                <i/><i/><i/><i/><i/><i/><i/><i/>
+              </div>
+              <div className="nl-gift-animation-art">
+                <img src={`/gifts/${gift.id}.svg`} alt="" />
+              </div>
+              <div className="nl-gift-animation-caption">
+                <strong>{gift.name}</strong>
+                <span>Presente especial na Nexora LIVE</span>
+              </div>
+              {gift.id === "pomba" && (
+                <div className="nl-gift-animation-wind" aria-hidden="true">
+                  <i/><i/><i/><i/><i/><i/><i/>
+                </div>
+              )}
+              {gift.id === "universo" && (
+                <div className="nl-gift-animation-aurora" aria-hidden="true">
+                  <i/><i/><i/>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+        <div className="nl-live-comments">
           {comments.slice(-5).map((item, index) => (
             <div className="nl-live-comment" key={index}>
               <div className="nl-comment-avatar">{item.avatar}</div>
