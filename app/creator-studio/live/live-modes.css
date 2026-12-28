@@ -75,3 +75,56 @@
 
 /* Em chamadas personalizadas, o botão vermelho de encerrar fica na barra inferior; evita duplicar o X no topo. */
 .nl-live-page:has(.nl-call-controls-wrap) .nl-close-live{display:none}
+
+
+/* Aplicar o mesmo acabamento glass/transparente aos controles de todas as telas personalizadas */
+.nlm-manager>header>button,
+.nlm-personalize-panel>header>button{
+  display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;
+  border:1px solid rgba(235,241,255,.2);border-radius:50%;
+  color:rgba(255,255,255,.94);font-size:21px;font-weight:300;
+  background:rgba(225,232,255,.12);backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);box-shadow:none
+}
+.nlm-manager>header>button:hover,
+.nlm-personalize-panel>header>button:hover{background:rgba(225,232,255,.2)}
+.nlm-layout-options button,
+.nlm-manager-actions button,
+.nlm-guest-options button,
+.nlm-manager-secondary,
+.nlm-manager-primary,
+.nlm-apply{
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  box-shadow:none
+}
+.nlm-layout-options button,
+.nlm-manager-actions button{
+  border-color:rgba(225,235,255,.16);
+  background:rgba(220,230,255,.055);
+  color:rgba(242,245,255,.88)
+}
+.nlm-layout-options button.active{
+  border-color:rgba(115,205,239,.55);
+  background:rgba(89,174,220,.13);
+  color:#fff
+}
+.nlm-guest-options button{
+  border-color:rgba(225,235,255,.15);
+  background:rgba(220,230,255,.045);
+  border-radius:14px
+}
+.nlm-guest-options button.active{
+  border-color:rgba(128,151,255,.55);
+  background:rgba(108,117,230,.12)
+}
+.nlm-manager-secondary,.nlm-manager-primary,.nlm-apply{
+  border-radius:14px;
+  background:rgba(220,230,255,.075);
+  border:1px solid rgba(225,235,255,.17);
+  color:rgba(246,248,255,.94)
+}
+.nlm-manager-primary,.nlm-apply{
+  background:linear-gradient(110deg,rgba(46,170,204,.28),rgba(112,91,208,.3));
+  border-color:rgba(132,148,255,.35)
+}
