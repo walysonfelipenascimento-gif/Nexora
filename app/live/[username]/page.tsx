@@ -80,11 +80,11 @@ export default function NexoraLiveViewerPage() {
         <button className="nvl-back" onClick={()=>router.back()} aria-label="Voltar">‹</button>
         <div className="nvl-owner"><span className="nvl-avatar">N</span><span><b>@{owner||"perfil"}</b><small>Nexora LIVE</small></span></div>
         <span className="nvl-follow-label">LIVE pública</span>
-        <span className="nvl-live-mark">AO VIVO</span>
+        <span className="nvl-live-mark">PRÉVIA</span>
       </header>
-      <div className="nvl-viewer-count"><span className="nvl-viewer-dots"><i/><i/><i/></span><b>—</b><small>assistindo</small></div>
-      <div className="nvl-description"><b>LIVE de @{owner}</b><span>Conectando pessoas, marcas e oportunidades.</span></div>
-      <div className="nvl-chat">
+      <div className="nvl-viewer-count"><b>—</b><small>espectadores conectados</small></div>
+      <div className="nvl-description"><b>@{owner}</b><span>Conectando pessoas, marcas e oportunidades.</span></div>
+      <div className="nvl-chat"><span className="nvl-local-label">INTERAÇÕES DE PRÉVIA</span>
         {comments.slice(-5).map(item=><div className={"nvl-chat-line"+(item.gift?" gift":"")} key={item.id}><b>{item.username}</b><span>{item.text}</span></div>)}
       </div>
       {asset&&<div className={"nl-gift-animation nl-gift-animation-"+asset+(cinematic?" cinematic":" compact")} role="status" aria-live="polite">
