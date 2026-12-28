@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getNexoraCameraStream } from "../../../lib/nexora/camera";
 import "./live-modes.css";
 
 export type NexoraLiveMode = "traditional" | "friendship" | "anonymous" | "community";
@@ -15,6 +16,44 @@ const modes: { id: NexoraLiveMode; title: string; description: string; icon: str
 ];
 
 const categories = ["Papo livre", "Música", "Games", "Estudos", "Cultura", "LGBTQIA+", "Diversidade", "Criatividade", "Entretenimento"];
+
+
+function LiveCameraPreview() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [active, setActive] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
+  async function enableCamera() {
+    setError("");
+    try {
+      const stream = await getNexoraCameraStream({ facingMode: "user", audio: false });
+      streamRef.current = stream;
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setActive(true);
+    } catch {
+      setError("Não foi possível acessar a câmera. Confira a permissão do navegador.");
+    }
+  }
+
+  return (
+    <div className={`nlm-camera-stage ${active ? "is-active" : ""}`}>
+      <video ref={videoRef} autoPlay muted playsInline aria-label="Prévia da câmera" />
+      {!active && <div className="nlm-camera-empty">
+        <span className="nlm-camera-live-dot" />
+        <strong>Prepare seu enquadramento</strong>
+        <span>A prévia aparece aqui antes de iniciar sua LIVE.</span>
+        <button type="button" onClick={() => void enableCamera()}><span>◉</span> Ativar câmera</button>
+        {error && <small role="alert">{error}</small>}
+      </div>}
+      {active && <span className="nlm-camera-preview-label"><i /> PRÉVIA DA CÂMERA</span>}
+    </div>
+  );
+}
 
 export function LiveModeSetup({ onStart }: SetupProps) {
   const [mode, setMode] = useState<NexoraLiveMode>("traditional");
@@ -42,12 +81,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
         <p>Confira sua preparação e comece uma transmissão. Se quiser, personalize o formato antes de iniciar.</p>
       </section>
 
-      <section className="nlm-camera-stage">
-        <div className="nlm-camera-glow" />
-        <div className="nlm-camera-symbol">N</div>
-        <strong>Sua câmera aparecerá aqui</strong>
-        <span>Você poderá conferir o enquadramento antes de entrar ao vivo.</span>
-      </section>
+      <LiveCameraPreview />
 
       <div className="nlm-selected-summary">
         <span>Formato selecionado</span>
@@ -73,7 +107,9 @@ export function LiveModeSetup({ onStart }: SetupProps) {
           <header><div><span className="nlm-eyebrow">OPÇÕES DA TRANSMISSÃO</span><h2>Personalizar LIVE</h2><p>Escolha um formato. O tradicional continua sendo o padrão.</p></div><button type="button" onClick={() => setPersonalizeOpen(false)} aria-label="Fechar">×</button></header>
           <section className="nlm-mode-grid" aria-label="Formatos de transmissão">
             {modes.map(item => <button key={item.id} type="button" className={`nlm-mode-card ${mode === item.id ? "is-selected" : ""}`} onClick={() => setMode(item.id)}>
-              <span className="nlm-mode-icon">{item.icon}</span><span className="nlm-mode-tag">{item.tag}</span><strong>{item.title}</strong><small>{item.description}</small><span className="nlm-mode-check">{mode === item.id ? "✓" : "+"}</span>
+              <span className="nlm-mode-icon" aria-hidden="true">{item.icon}</span>
+              <span className="nlm-mode-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+              <span className="nlm-mode-check" aria-hidden="true">{mode === item.id ? "✓" : "›"}</span>
             </button>)}
           </section>
           {mode !== "traditional" && <section className="nlm-customize">
@@ -82,7 +118,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
             {mode === "anonymous" && <div className="nlm-format-note"><strong>Modo anônimo protegido</strong><span>Use um nome de exibição temporário. A conta continua identificável pelos sistemas de segurança e moderação.</span></div>}
             <label className="nlm-field-label">Tema da transmissão</label>
             <div className="nlm-category-list">{categories.map(item => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
-            <div className="nlm-audience-choice"><div><strong>Quem pode assistir?</strong><small>Espectadores não ocupam as telas reservadas aos participantes.</small></div><div className="nlm-audience-options"><button type="button" className={audience === "public" ? "active" : ""} onClick={() => setAudience("public")}><strong>🌐 Pública</strong><small>Outras pessoas podem assistir.</small></button><button type="button" className={audience === "participants" ? "active" : ""} onClick={() => setAudience("participants")}><strong>◉ Restrita</strong><small>Somente convidados e participantes.</small></button></div></div>
+            <div className="nlm-audience-choice"><div><strong>Quem pode assistir?</strong><small>Espectadores não ocupam as telas reservadas aos participantes.</small></div><div className="nlm-audience-options"><button type="button" className={audience === "public" ? "active" : ""} onClick={() => setAudience("public")}><strong>Pública</strong><small>Outras pessoas podem assistir.</small></button><button type="button" className={audience === "participants" ? "active" : ""} onClick={() => setAudience("participants")}><strong>Restrita</strong><small>Somente convidados e participantes.</small></button></div></div>
             <div className="nlm-fields">
               <label><span>Título <small>(opcional)</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Dê um nome à sua LIVE" /></label>
               <label><span>Descrição <small>(opcional)</small></span><textarea value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Conte um pouco sobre o assunto…" rows={2} /></label>
