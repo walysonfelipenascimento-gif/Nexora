@@ -453,3 +453,56 @@
  .nl-live-video-multi .nl-call-controls>button{flex-basis:40px;width:40px;min-width:40px;min-height:55px}
  .nl-live-video-multi .nl-call-controls>button>svg{width:36px;height:36px;padding:9px}
 }
+
+
+/* Call controls float on the seam between the host and guest stages */
+.nl-live-video-multi .nl-call-controls-wrap{
+  position:absolute;left:50%;top:50%;bottom:auto;width:max-content;max-width:calc(100% - 18px);
+  transform:translate(-50%,-50%);z-index:30;padding:0;margin:0;
+  background:transparent;border:0;box-shadow:none;overflow:visible;
+}
+.nl-live-video-multi .nl-call-controls{
+  display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.8vw,12px);
+  width:max-content;max-width:100%;padding:6px 10px;border:1px solid rgba(211,222,255,.2);
+  border-radius:999px;background:rgba(8,12,25,.42);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);box-shadow:0 5px 24px rgba(0,0,0,.2);
+}
+.nl-live-video-multi .nl-call-controls>button{
+  display:flex;flex:0 0 42px;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;width:42px;min-width:42px;min-height:44px;padding:0;border:0;background:transparent;
+  color:#f4f6ff;box-shadow:none;
+}
+.nl-live-video-multi .nl-call-controls>button>svg{
+  width:31px;height:31px;padding:7px;border:1px solid rgba(226,235,255,.2);
+  border-radius:50%;background:rgba(221,232,255,.12);stroke:currentColor;fill:none;
+}
+.nl-live-video-multi .nl-call-controls>button small{
+  color:rgba(244,247,255,.88);font-size:7px;line-height:1;font-weight:600;white-space:nowrap;
+}
+.nl-live-video-multi .nl-call-controls>button.nl-call-leave>svg{
+  color:#fff;background:rgba(239,54,102,.82);border-color:rgba(255,125,157,.5);
+}
+.nl-live-video-multi .nl-call-controls>button.is-off>svg{
+  color:#ff9caf;background:rgba(239,54,102,.18);border-color:rgba(255,125,157,.35);
+}
+.nl-live-video-multi .nl-call-controls>button.nl-call-add>svg{
+  color:#91e8f3;border-color:rgba(145,232,243,.35);
+}
+.nl-live-video-multi .nl-call-controls .nl-call-notice{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap}
+.nl-live-video-multi .nl-live-stage-slot{position:relative}
+.nl-live-video-multi .nl-live-stage-slot::before{
+  content:"PERFIL DO PARTICIPANTE";position:absolute;top:10px;left:12px;
+  color:rgba(222,231,255,.65);font-size:8px;letter-spacing:.1em;font-weight:700;
+}
+.nl-live-video-multi .nl-camera-placeholder::after{
+  content:"SEU PERFIL · ANFITRIÃO";position:absolute;top:10px;left:12px;
+  color:rgba(222,231,255,.72);font-size:8px;letter-spacing:.1em;font-weight:700;
+}
+.nl-live-video-multi .nl-camera-placeholder{position:relative}
+@media(max-width:420px){
+ .nl-live-video-multi .nl-call-controls{gap:4px;padding:5px 7px}
+ .nl-live-video-multi .nl-call-controls>button{flex-basis:36px;width:36px;min-width:36px;min-height:40px}
+ .nl-live-video-multi .nl-call-controls>button>svg{width:28px;height:28px;padding:6px}
+ .nl-live-video-multi .nl-call-controls>button small{font-size:6px}
+ .nl-live-video-multi .nl-call-controls .nl-call-notice{white-space:normal;width:max-content;max-width:90vw;text-align:center}
+}
