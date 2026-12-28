@@ -56,16 +56,19 @@
 .nl-call-audience-badge{position:absolute;z-index:7;top:72px;left:50%;transform:translateX(-50%);max-width:calc(100% - 130px);padding:6px 10px;border:1px solid rgba(220,230,255,.15);border-radius:30px;background:rgba(8,12,25,.32);backdrop-filter:blur(16px);color:rgba(240,244,255,.86);font-size:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.nl-call-controls{gap:5px;padding:7px 8px}.nl-call-controls>button{width:43px;min-height:47px}.nl-call-controls>button small{font-size:7px}.nl-call-audience-badge{top:66px;max-width:calc(100% - 110px)}}
 
-/* Barra de chamada horizontal, rolável e com controles do proprietário */
-.nl-call-controls-wrap{position:absolute;z-index:8;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94%,560px);display:flex;justify-content:center;pointer-events:none}
-.nl-call-controls{position:relative;left:auto;bottom:auto;transform:none;display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;gap:9px;width:max-content;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:9px 12px;pointer-events:auto}
+/* Nexora LIVE — controles flutuantes sem cápsula ou cartões */
+.nl-call-controls-wrap{position:absolute;z-index:18;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96%,620px);display:flex;justify-content:center;pointer-events:none}
+.nl-call-controls{position:relative;left:auto;bottom:auto;transform:none;display:flex;flex-flow:row nowrap;justify-content:center;align-items:flex-start;gap:clamp(12px,3vw,22px);width:max-content;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 8px 7px;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;pointer-events:auto}
 .nl-call-controls::-webkit-scrollbar{display:none}
-.nl-call-controls>button{flex:0 0 49px;width:49px;min-width:49px;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px}
-.nl-call-controls>button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nl-call-controls>button.nl-call-add{border-color:rgba(85,220,239,.38);background:rgba(61,183,211,.15)}
-.nl-call-controls>button.nl-call-add svg{stroke:#68ddec}
-.nl-call-controls>button.nl-call-leave{flex-basis:57px;min-width:57px;background:rgba(194,48,73,.88);border-color:rgba(255,155,170,.42)}
-.nl-call-controls>button.nl-call-leave svg{stroke:#fff}
-.nl-call-controls>button small{white-space:nowrap;font-size:8px}
-.nl-call-notice{position:fixed;bottom:calc(100% + 10px)}
-@media(max-width:560px){.nl-call-controls-wrap{width:calc(100% - 20px);bottom:calc(10px + env(safe-area-inset-bottom))}.nl-call-controls{justify-content:flex-start;gap:7px;padding:8px 10px}.nl-call-controls>button{flex-basis:46px;min-width:46px;width:46px;min-height:50px}.nl-call-controls>button.nl-call-leave{flex-basis:55px;min-width:55px}}
+.nl-call-controls>button{appearance:none;flex:0 0 48px;width:48px;min-width:48px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none}
+.nl-call-controls>button>svg{width:43px;height:43px;padding:11px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(225,232,255,.16);backdrop-filter:blur(15px) saturate(145%);-webkit-backdrop-filter:blur(15px) saturate(145%);fill:none;stroke:url(#nexora-call-gradient);stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 9px rgba(0,0,0,.2))}
+.nl-call-controls>button.nl-call-add>svg{stroke:#63e2ed;background:rgba(61,196,219,.13);border-color:rgba(99,226,237,.28)}
+.nl-call-controls>button.nl-call-leave>svg{stroke:#fff;background:rgba(202,43,75,.78);border-color:rgba(255,157,176,.32)}
+.nl-call-controls>button.is-off>svg{opacity:.55;background:rgba(125,132,155,.12)}
+.nl-call-controls>button small{display:block;white-space:nowrap;font-size:9px;line-height:1.1;font-weight:500;letter-spacing:.01em;color:rgba(248,249,255,.88);text-shadow:0 1px 5px rgba(0,0,0,.65)}
+.nl-call-notice{position:fixed;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;padding:8px 28px 8px 10px;border:0;border-radius:0;background:rgba(7,10,22,.5);backdrop-filter:blur(12px);font-size:10px;color:#edf0ff}
+.nl-call-audience-badge{position:absolute;z-index:7;top:72px;left:50%;transform:translateX(-50%);max-width:calc(100% - 130px);padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;color:rgba(240,244,255,.82);font-size:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.nl-live-page:has(.nl-call-controls-wrap) .nl-live-side{display:none}
+@media(max-width:560px){.nl-call-controls-wrap{width:calc(100% - 12px);bottom:calc(15px + env(safe-area-inset-bottom))}.nl-call-controls{justify-content:flex-start;gap:clamp(9px,3vw,15px);padding:4px 7px 7px}.nl-call-controls>button{flex-basis:45px;min-width:45px;width:45px;min-height:64px}.nl-call-controls>button>svg{width:41px;height:41px;padding:10px}.nl-call-controls>button small{font-size:8px}}
+@media(max-width:360px){.nl-call-controls{gap:8px}.nl-call-controls>button{flex-basis:42px;min-width:42px;width:42px}.nl-call-controls>button>svg{width:38px;height:38px;padding:9px}}
+
