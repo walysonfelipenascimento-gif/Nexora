@@ -152,11 +152,9 @@ export function LiveModeSetup({ onStart }: SetupProps) {
   );
 }
 
-type ManagerProps = { onClose: () => void };
+type ManagerProps = { onClose: () => void; count: number; setCount: (value: number | ((current: number) => number)) => void; layout: "split" | "grid" | "focus"; setLayout: (value: "split" | "grid" | "focus") => void };
 
-export function LiveStageManager({ onClose }: ManagerProps) {
-  const [count, setCount] = useState(2);
-  const [layout, setLayout] = useState<"split" | "grid" | "focus">("split");
+export function LiveStageManager({ onClose, count, setCount, layout, setLayout }: ManagerProps) {
   const [guestPreview, setGuestPreview] = useState(false);
   const [guestChoice, setGuestChoice] = useState("stay");
 
@@ -178,7 +176,7 @@ export function LiveStageManager({ onClose }: ManagerProps) {
         </> : <>
           <div className="nlm-manager-stats"><span>Espaços no layout</span><strong>{count} <small>/ 6</small></strong></div>
           <div className={`nlm-stage-preview nlm-stage-${layout} nlm-stage-count-${count}`}>
-            {Array.from({ length: count }, (_, index) => <div key={index} className={index === 0 ? "host" : ""}><span>{index === 0 ? "ANFITRIÃO" : `ESPAÇO ${index}`}</span><small>{index === 0 ? "Sua transmissão" : "Aguardando convidado"}</small></div>)}
+            {Array.from({ length: count }, (_, index) => <div key={index} className={index === 0 ? "host" : ""}><span>{index === 0 ? "ANFITRIÃO" : `ESPAÇO ${index + 1}`}</span><small>{index === 0 ? "Sua câmera" : "Aguardando participante"}</small></div>)}
           </div>
           <div className="nlm-layout-options"><button type="button" className={layout === "split" ? "active" : ""} onClick={() => setLayout("split")}>▥ <span>Dividida</span></button><button type="button" className={layout === "grid" ? "active" : ""} onClick={() => setLayout("grid")}>▦ <span>Grade</span></button><button type="button" className={layout === "focus" ? "active" : ""} onClick={() => setLayout("focus")}>▣ <span>Destaque</span></button></div>
           <div className="nlm-manager-actions"><button type="button" onClick={() => setCount(value => Math.max(2, value - 1))} disabled={count <= 2}>− Remover espaço</button><button type="button" onClick={() => setCount(value => Math.min(6, value + 1))} disabled={count >= 6}>＋ Adicionar espaço</button></div>
