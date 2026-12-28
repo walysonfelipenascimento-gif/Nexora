@@ -215,7 +215,7 @@ export default function NexoraLivePage() {
           </div>
           <p className="nl-analytics-footnote">Envios feitos pelo atalho de presentes são transferências entre carteiras e não entram nas métricas desta prévia.</p>
         </section>
-        <button className="nl-summary-return" type="button" onClick={() => setScreen("live")}>Voltar à prévia da LIVE</button>
+        <button className="nl-summary-return" type="button" onClick={() => { setScreen("live"); setLiveMode("traditional"); setLiveAudienceScope("public"); setSetupOpen(true); }}>Voltar à preparação da LIVE</button>
       </main>
     );
   }
@@ -269,13 +269,16 @@ export default function NexoraLivePage() {
             {assetId === "universo" && <div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
           </div>;
         })()}
-        {liveMode !== "traditional" && <div className="nl-call-controls" aria-label="Controles da chamada">
-          <button type="button" onClick={() => void openGiftPanel()} aria-label="Enviar presente"><span>♧</span><small>Presente</small></button>
-          <button type="button" className={!callMicEnabled ? "is-off" : ""} onClick={() => { const next = !callMicEnabled; setCallMicEnabled(next); streamRef.current?.getAudioTracks().forEach(track => { track.enabled = next; }); }} aria-label={callMicEnabled ? "Silenciar microfone" : "Ativar microfone"}><span>{callMicEnabled ? "♩" : "⊘"}</span><small>Microfone</small></button>
-          <button type="button" className={!callCameraEnabled ? "is-off" : ""} onClick={() => { const next = !callCameraEnabled; setCallCameraEnabled(next); streamRef.current?.getVideoTracks().forEach(track => { track.enabled = next; }); }} aria-label={callCameraEnabled ? "Desligar câmera" : "Ligar câmera"}><span>{callCameraEnabled ? "▣" : "◧"}</span><small>Câmera</small></button>
-          <button type="button" onClick={() => setCallNotice("A opção Próxima ficará ativa quando a descoberta de salas compatíveis estiver conectada.")} aria-label="Próxima LIVE"><span>⟳</span><small>Próxima</small></button>
-          <button type="button" className="nl-call-leave" onClick={finishLive} aria-label="Sair da chamada"><span>⌕</span><small>Sair</small></button>
-          {callNotice && <div className="nl-call-notice" role="status">{callNotice}<button type="button" onClick={() => setCallNotice("")}>×</button></div>}
+        {liveMode !== "traditional" && <div className="nl-call-controls-wrap">
+          <div className="nl-call-controls" aria-label="Controles da chamada">
+            <button type="button" className="nl-call-add" onClick={() => setStageManagerOpen(true)} aria-label="Adicionar tela ou participante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Adicionar</small></button>
+            <button type="button" onClick={() => void openGiftPanel()} aria-label="Enviar presente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg><small>Presente</small></button>
+            <button type="button" className={!callMicEnabled ? "is-off" : ""} onClick={() => { const next = !callMicEnabled; setCallMicEnabled(next); streamRef.current?.getAudioTracks().forEach(track => { track.enabled = next; }); }} aria-label={callMicEnabled ? "Silenciar microfone" : "Ativar microfone"}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><small>Microfone</small></button>
+            <button type="button" className={!callCameraEnabled ? "is-off" : ""} onClick={() => { const next = !callCameraEnabled; setCallCameraEnabled(next); streamRef.current?.getVideoTracks().forEach(track => { track.enabled = next; }); }} aria-label={callCameraEnabled ? "Desligar câmera" : "Ligar câmera"}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><small>Câmera</small></button>
+            <button type="button" onClick={() => setStageManagerOpen(true)} aria-label="Mais opções do proprietário"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><small>Mais</small></button>
+            <button type="button" className="nl-call-leave" onClick={finishLive} aria-label="Encerrar LIVE e sair do modo personalizado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14c4-4 12-4 16 0l-2 4-4-2-2-3-2 3-4 2z"/></svg><small>Encerrar</small></button>
+            {callNotice && <div className="nl-call-notice" role="status">{callNotice}<button type="button" onClick={() => setCallNotice("")}>×</button></div>}
+          </div>
         </div>}
         {liveMode !== "traditional" && <div className="nl-call-audience-badge">{liveAudienceScope === "public" ? "PÚBLICA · espectadores podem assistir sem ocupar uma tela" : "RESTRITA · somente convidados e participantes"}</div>}
         <div className="nl-live-comments">
