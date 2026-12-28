@@ -55,6 +55,15 @@ function LiveCameraPreview() {
   );
 }
 
+
+function ModeSymbol({ mode }: { mode: NexoraLiveMode }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (mode === "traditional") return <svg viewBox="0 0 32 32" aria-hidden="true" {...common}><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/><path d="M16 2v3M30 16h-3M16 30v-3M2 16h3"/></svg>;
+  if (mode === "friendship") return <svg viewBox="0 0 32 32" aria-hidden="true" {...common}><rect x="2.5" y="4" width="12" height="24" rx="3"/><rect x="17.5" y="4" width="12" height="24" rx="3"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="23.5" cy="12" r="2.5"/><path d="M5 22c.7-3 6.3-3 7 0M20 22c.7-3 6.3-3 7 0"/></svg>;
+  if (mode === "anonymous") return <svg viewBox="0 0 32 32" aria-hidden="true" {...common}><path d="M4 13c1.8-5.5 5.8-8.5 12-8.5S26.2 7.5 28 13l-2 2H6z"/><path d="M7 15v4a9 9 0 0 0 18 0v-4M11 19h.01M21 19h.01M13 24h6"/><path d="m4 8-2-2M28 8l2-2"/></svg>;
+  return <svg viewBox="0 0 32 32" aria-hidden="true" {...common}><circle cx="16" cy="16" r="4"/><circle cx="16" cy="5" r="2.2"/><circle cx="27" cy="16" r="2.2"/><circle cx="16" cy="27" r="2.2"/><circle cx="5" cy="16" r="2.2"/><path d="m9 9 4 4m6 6 4 4m0-14-4 4m-6 6-4 4"/></svg>;
+}
+
 export function LiveModeSetup({ onStart }: SetupProps) {
   const [mode, setMode] = useState<NexoraLiveMode>("traditional");
   const [category, setCategory] = useState("Papo livre");
@@ -67,7 +76,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
   const [audience, setAudience] = useState<"public" | "participants">("public");
 
   return (
-    <main className="nlm-setup">
+    <main className={`nlm-setup ${personalizeOpen ? "is-personalizing" : ""}`}>
       <div className="nlm-aurora nlm-aurora-one" />
       <div className="nlm-aurora nlm-aurora-two" />
       <header className="nlm-brand">
@@ -102,31 +111,41 @@ export function LiveModeSetup({ onStart }: SetupProps) {
         {notice && <div className="nlm-notice" role="status">{notice}</div>}
       </section>}
 
-      {personalizeOpen && <div className="nlm-personalize-backdrop" role="presentation" onClick={() => setPersonalizeOpen(false)}>
-        <section className="nlm-personalize-panel" role="dialog" aria-modal="true" aria-label="Personalizar LIVE" onClick={event => event.stopPropagation()}>
-          <header><div><span className="nlm-eyebrow">OPÇÕES DA TRANSMISSÃO</span><h2>Personalizar LIVE</h2><p>Escolha um formato. O tradicional continua sendo o padrão.</p></div><button type="button" onClick={() => setPersonalizeOpen(false)} aria-label="Fechar">×</button></header>
-          <section className="nlm-mode-grid" aria-label="Formatos de transmissão">
-            {modes.map(item => <button key={item.id} type="button" className={`nlm-mode-card ${mode === item.id ? "is-selected" : ""}`} onClick={() => setMode(item.id)}>
-              <span className="nlm-mode-icon" aria-hidden="true">{item.icon}</span>
-              <span className="nlm-mode-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
-              <span className="nlm-mode-check" aria-hidden="true">{mode === item.id ? "✓" : "›"}</span>
-            </button>)}
-          </section>
-          {mode !== "traditional" && <section className="nlm-customize">
-            <div className="nlm-section-title"><div><span className="nlm-eyebrow">PERSONALIZAÇÃO</span><h2>Monte sua experiência</h2></div><span className="nlm-selected-mode">{modes.find(item => item.id === mode)?.title}</span></div>
-            {mode === "friendship" && <div className="nlm-format-note"><strong>Encontro e amizade</strong><span>Duas telas começam uma acima da outra. Durante a LIVE, o anfitrião poderá administrar os espaços e escolher o layout.</span><div className="nlm-split-preview"><div>ANFITRIÃO</div><div>ESPAÇO DO CONVIDADO</div></div></div>}
-            {mode === "anonymous" && <div className="nlm-format-note"><strong>Modo anônimo protegido</strong><span>Use um nome de exibição temporário. A conta continua identificável pelos sistemas de segurança e moderação.</span></div>}
-            <label className="nlm-field-label">Tema da transmissão</label>
+      {personalizeOpen && <section className="nlm-inline-personalize" aria-label="Personalizar transmissão">
+        <header className="nlm-inline-heading">
+          <button type="button" onClick={() => setPersonalizeOpen(false)} aria-label="Voltar à preparação">‹</button>
+          <div><span className="nlm-eyebrow">FORMATO DA TRANSMISSÃO</span><h2>Escolha sua experiência</h2></div>
+          <span className="nlm-inline-step">01 / 02</span>
+        </header>
+        <div className="nlm-mode-grid" aria-label="Formatos de transmissão">
+          {modes.map(item => <button key={item.id} type="button" className={`nlm-mode-card ${mode === item.id ? "is-selected" : ""}`} onClick={() => setMode(item.id)}>
+            <span className="nlm-mode-icon"><ModeSymbol mode={item.id} /></span>
+            <span className="nlm-mode-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+            <span className="nlm-mode-check">{mode === item.id ? "✓" : ""}</span>
+          </button>)}
+        </div>
+        {mode !== "traditional" && <div className="nlm-inline-options">
+          <div className="nlm-inline-option-block">
+            <span className="nlm-inline-label">TEMA</span>
             <div className="nlm-category-list">{categories.map(item => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
-            <div className="nlm-audience-choice"><div><strong>Quem pode assistir?</strong><small>Espectadores não ocupam as telas reservadas aos participantes.</small></div><div className="nlm-audience-options"><button type="button" className={audience === "public" ? "active" : ""} onClick={() => setAudience("public")}><strong>Pública</strong><small>Outras pessoas podem assistir.</small></button><button type="button" className={audience === "participants" ? "active" : ""} onClick={() => setAudience("participants")}><strong>Restrita</strong><small>Somente convidados e participantes.</small></button></div></div>
-            <div className="nlm-fields">
-              <label><span>Título <small>(opcional)</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Dê um nome à sua LIVE" /></label>
-              <label><span>Descrição <small>(opcional)</small></span><textarea value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Conte um pouco sobre o assunto…" rows={2} /></label>
+          </div>
+          <div className="nlm-inline-option-block">
+            <span className="nlm-inline-label">QUEM PODE ASSISTIR?</span>
+            <div className="nlm-audience-options">
+              <button type="button" className={audience === "public" ? "active" : ""} onClick={() => setAudience("public")}><strong>◎ Pública</strong><small>Pessoas podem acompanhar.</small></button>
+              <button type="button" className={audience === "participants" ? "active" : ""} onClick={() => setAudience("participants")}><strong>♙ Restrita</strong><small>Só convidados e participantes.</small></button>
             </div>
-          </section>}
-          <button type="button" className="nlm-manager-primary nlm-apply" onClick={() => setPersonalizeOpen(false)}>Aplicar personalização</button>
-        </section>
-      </div>}
+          </div>
+          <div className="nlm-fields">
+            <label><span>Título <small>· opcional</small></span><input value={title} maxLength={70} onChange={event => setTitle(event.target.value)} placeholder="Nome da sua LIVE" /></label>
+            <label><span>Descrição <small>· opcional</small></span><input value={description} maxLength={180} onChange={event => setDescription(event.target.value)} placeholder="Sobre o que vamos conversar?" /></label>
+          </div>
+        </div>}
+        <div className="nlm-inline-footer">
+          <span>{modes.find(item => item.id === mode)?.title} · {mode === "traditional" ? "formato clássico" : category}</span>
+          <button type="button" onClick={() => setPersonalizeOpen(false)}>Confirmar formato <b>→</b></button>
+        </div>
+      </section>}
 
       <footer className="nlm-footer"><span>◈</span> Sua privacidade e segurança fazem parte da experiência Nexora.</footer>
     </main>
