@@ -72,3 +72,6 @@
 @media(max-width:560px){.nl-call-controls-wrap{width:calc(100% - 12px);bottom:calc(15px + env(safe-area-inset-bottom))}.nl-call-controls{justify-content:flex-start;gap:clamp(9px,3vw,15px);padding:4px 7px 7px}.nl-call-controls>button{flex-basis:45px;min-width:45px;width:45px;min-height:64px}.nl-call-controls>button>svg{width:41px;height:41px;padding:10px}.nl-call-controls>button small{font-size:8px}}
 @media(max-width:360px){.nl-call-controls{gap:8px}.nl-call-controls>button{flex-basis:42px;min-width:42px;width:42px}.nl-call-controls>button>svg{width:38px;height:38px;padding:9px}}
 
+
+/* Em chamadas personalizadas, o botão vermelho de encerrar fica na barra inferior; evita duplicar o X no topo. */
+.nl-live-page:has(.nl-call-controls-wrap) .nl-close-live{display:none}
