@@ -56,7 +56,7 @@ export function LiveModeSetup({ onStart }: SetupProps) {
       </div>
 
       <div className="nlm-actions">
-        <button type="button" className="nlm-start" onClick={() => onStart(mode)}><span>Iniciar LIVE</span><b>→</b></button>
+        <button type="button" className="nlm-start" onClick={() => onStart(mode, audience)}><span>Iniciar LIVE</span><b>→</b></button>
         <button type="button" className="nlm-secondary" onClick={() => setPersonalizeOpen(true)}><span>☷</span> Personalizar</button>
       </div>
       <button type="button" className="nlm-join-link" onClick={() => { setShowJoin(value => !value); setNotice(""); }}>Entrar em uma LIVE por ID <span>→</span></button>
