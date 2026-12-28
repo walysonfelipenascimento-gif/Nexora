@@ -43,7 +43,7 @@ export default function NexoraLiveViewerPage() {
     setWallet(snapshot);
     setGiftCode(current=>current || snapshot.gifts[0]?.code || "");
   },[]);
-  useEffect(()=>{ void refreshWallet().catch(error=>setGiftError(error instanceof Error?error.message:"Não foi possível carregar a carteira.")); return()=>{if(timer.current)window.clearTimeout(timer.current)}; },[refreshWallet]);
+  useEffect(()=>()=>{if(timer.current)window.clearTimeout(timer.current)},[]);
 
   function openGifts(){
     setGiftOpen(true);setGiftError("");setGiftNotice("");
