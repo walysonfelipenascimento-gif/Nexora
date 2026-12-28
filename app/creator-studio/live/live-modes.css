@@ -385,3 +385,71 @@
  .nlm-inline-options{gap:6px;padding-top:6px}
  .nlm-inline-footer{padding-top:6px}
 }
+
+
+/* Nexora multi-screen stage: host + one vacant participant slot from the start */
+.nl-live-video-multi{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:3px;padding:8px 8px 118px;background:#080b16;
+}
+.nl-live-video-multi>video{
+  position:relative;inset:auto;grid-column:1;grid-row:1;width:100%;height:100%;min-height:0;
+  object-fit:cover;border-radius:15px;display:block;background:#101a2b;transform:scaleX(-1);
+}
+.nl-live-video-multi>.nl-camera-placeholder{
+  position:relative;inset:auto;grid-column:1;grid-row:1;min-height:0;border-radius:15px;
+  background:linear-gradient(145deg,#102c42,#1d1d40 58%,#241b3b);gap:7px;
+}
+.nl-live-video-multi .nl-camera-orb{width:54px;height:54px;font-size:30px}
+.nl-live-video-multi .nl-camera-placeholder button{padding:8px 14px;font-size:10px}
+.nl-live-video-multi .nl-camera-placeholder p{font-size:9px}
+.nl-live-stage-slot{
+  grid-column:1;grid-row:2;min-height:0;position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:7px;overflow:hidden;border-radius:15px;
+  border:1px dashed rgba(146,167,220,.38);
+  background:radial-gradient(ellipse at 50% 20%,rgba(85,113,180,.17),transparent 65%),linear-gradient(145deg,#10182a,#101020);
+  color:#f3f5ff;text-align:center;
+}
+.nl-live-stage-slot-symbol{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8c9cff55;border-radius:50%;color:#8de4ef;font-size:24px;font-weight:300}
+.nl-live-stage-slot strong{font-size:12px;font-weight:700}
+.nl-live-stage-slot small{font-size:9px;color:#aeb8d1}
+.nl-live-stage-slot button{border:0;background:transparent;color:#9da9ff;font-size:9px;font-weight:700;padding:4px}
+.nl-live-video-multi.nl-live-stage-count-3,.nl-live-video-multi.nl-live-stage-count-4,
+.nl-live-video-multi.nl-live-stage-count-5,.nl-live-video-multi.nl-live-stage-count-6{
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+}
+.nl-live-video-multi.nl-live-stage-count-3>.nl-camera-placeholder,
+.nl-live-video-multi.nl-live-stage-count-3>video{grid-column:1/-1}
+.nl-live-video-multi.nl-live-stage-count-3>.nl-live-stage-slot{grid-column:1/-1;grid-row:2}
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot,
+.nl-live-video-multi.nl-live-stage-count-5>.nl-live-stage-slot,
+.nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot{grid-row:auto;grid-column:auto}
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot:nth-of-type(2){grid-column:1;grid-row:2}
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot:nth-of-type(3){grid-column:2;grid-row:2}
+.nl-live-video-multi.nl-live-stage-count-5>.nl-camera-placeholder,
+.nl-live-video-multi.nl-live-stage-count-5>video{grid-column:1/-1}
+.nl-live-video-multi.nl-live-stage-count-5>.nl-live-stage-slot:nth-of-type(2){grid-column:1/-1}
+.nl-live-video-multi.nl-live-stage-count-6>.nl-camera-placeholder,
+.nl-live-video-multi.nl-live-stage-count-6>video{grid-column:1/-1}
+.nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot:nth-of-type(2){grid-column:1/-1}
+.nl-live-video-multi .nl-live-top{z-index:12}
+.nl-live-video-multi .nl-live-side{z-index:12}
+.nl-live-video-multi .nl-call-controls-wrap{z-index:20;bottom:calc(10px + env(safe-area-inset-bottom))}
+.nl-live-video-multi .nl-live-comments{z-index:10;bottom:calc(90px + env(safe-area-inset-bottom));max-height:18%}
+.nl-live-video-multi .nl-live-input{z-index:11;bottom:calc(55px + env(safe-area-inset-bottom))}
+.nl-live-video-multi .nl-call-audience-badge{z-index:13}
+.nl-live-video-multi .nl-call-controls{gap:clamp(8px,2.5vw,15px);padding:2px 5px 5px}
+.nl-live-video-multi .nl-call-controls>button{flex-basis:44px;width:44px;min-width:44px;min-height:58px;gap:5px}
+.nl-live-video-multi .nl-call-controls>button>svg{width:39px;height:39px;padding:10px;border-color:rgba(255,255,255,.22);background:rgba(225,232,255,.12)}
+.nl-live-video-multi .nl-call-controls>button small{font-size:8px}
+@media(max-width:420px){
+ .nl-live-video-multi{padding:7px 7px 112px;gap:3px}
+ .nl-live-stage-slot{gap:5px}
+ .nl-live-stage-slot strong{font-size:10px}
+ .nl-live-stage-slot small{font-size:8px}
+ .nl-live-stage-slot-symbol{width:29px;height:29px;font-size:20px}
+ .nl-live-video-multi .nl-call-controls-wrap{width:100%;bottom:calc(8px + env(safe-area-inset-bottom))}
+ .nl-live-video-multi .nl-call-controls{gap:clamp(6px,2vw,10px)}
+ .nl-live-video-multi .nl-call-controls>button{flex-basis:40px;width:40px;min-width:40px;min-height:55px}
+ .nl-live-video-multi .nl-call-controls>button>svg{width:36px;height:36px;padding:9px}
+}
