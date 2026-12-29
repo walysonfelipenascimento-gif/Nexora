@@ -110,3 +110,122 @@
  .nlh-setup.is-personalizing .nlh-mode-select{min-height:57px!important}
  .nlh-setup.is-personalizing .nlh-mode-copy .nlh-mode-description{font-size:8px!important}
 }
+
+
+/* Aurora viva Nexora + bilhetes flutuantes sem reflow */
+.nlh-setup.is-personalizing{
+  background:
+    radial-gradient(ellipse 62% 42% at 13% 9%,rgba(20,126,220,.22),transparent 72%),
+    radial-gradient(ellipse 54% 48% at 86% 26%,rgba(111,58,204,.20),transparent 72%),
+    radial-gradient(ellipse 58% 36% at 54% 96%,rgba(26,166,188,.13),transparent 74%),
+    #050914;
+}
+.nlh-setup.is-personalizing::before{
+  background:
+    linear-gradient(180deg,rgba(4,9,21,.22),rgba(4,8,19,.48)),
+    radial-gradient(ellipse at 50% 48%,transparent 12%,rgba(3,8,20,.28) 100%);
+}
+.nlh-setup.is-personalizing::after{
+  content:"";position:absolute;z-index:-1;inset:-24%;pointer-events:none;
+  background:
+    linear-gradient(112deg,transparent 24%,rgba(25,139,231,.10) 34%,rgba(88,91,220,.15) 42%,transparent 53%),
+    linear-gradient(72deg,transparent 38%,rgba(32,193,207,.09) 47%,rgba(172,68,205,.12) 55%,transparent 66%),
+    radial-gradient(ellipse at 34% 42%,rgba(39,137,227,.19),transparent 32%),
+    radial-gradient(ellipse at 72% 60%,rgba(142,67,203,.16),transparent 35%);
+  filter:blur(34px) saturate(125%);opacity:.85;
+  transform:translate3d(-2%,0,0) rotate(-4deg) scale(1.08);
+  animation:nlh-aurora-ribbon 24s ease-in-out infinite alternate;
+}
+.nlh-setup.is-personalizing .nlh-aurora-a{
+  width:min(78vw,620px);height:min(58vh,430px);top:-19%;left:-17%;
+  background:radial-gradient(ellipse,rgba(22,143,255,.38) 0%,rgba(34,102,218,.17) 42%,transparent 73%);
+  filter:blur(58px);opacity:.72;animation:nlh-aurora-ribbon-a 21s ease-in-out infinite alternate;
+}
+.nlh-setup.is-personalizing .nlh-aurora-b{
+  width:min(76vw,580px);height:min(60vh,450px);right:-24%;bottom:-18%;
+  background:radial-gradient(ellipse,rgba(163,65,221,.34) 0%,rgba(94,65,190,.15) 43%,transparent 74%);
+  filter:blur(64px);opacity:.68;animation:nlh-aurora-ribbon-b 27s ease-in-out infinite alternate;
+}
+.nlh-setup.is-personalizing .nlh-mode-list,
+.nlh-setup.is-personalizing .nlh-personalize-options{
+  background:linear-gradient(145deg,rgba(26,42,69,.43),rgba(9,17,34,.48));
+  border-color:rgba(187,211,255,.17);
+  -webkit-backdrop-filter:blur(28px) saturate(145%);
+  backdrop-filter:blur(28px) saturate(145%);
+  box-shadow:0 22px 58px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.095),inset 0 -1px rgba(180,205,255,.035);
+}
+.nlh-setup.is-personalizing .nlh-selection-note{
+  position:relative;
+  background:linear-gradient(120deg,rgba(24,40,66,.48),rgba(12,19,38,.43));
+  -webkit-backdrop-filter:blur(24px) saturate(145%);
+  backdrop-filter:blur(24px) saturate(145%);
+  box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.08);
+}
+.nlh-setup.is-personalizing .nlh-mode-row{position:relative;overflow:visible}
+.nlh-setup.is-personalizing .nlh-personalize-options{position:relative;overflow:visible}
+.nlh-setup.is-personalizing .nlh-inline-detail{
+  position:absolute;z-index:40;top:calc(100% - 2px);left:8px;right:8px;
+  grid-column:auto;width:auto;margin:0;padding:12px 14px 12px 13px;
+  border:1px solid color-mix(in srgb,var(--mode-accent,var(--note-accent,#75cfff)) 36%,rgba(205,224,255,.18));
+  border-left:2px solid var(--mode-accent,var(--note-accent,#75cfff));
+  border-radius:0 12px 12px 12px;
+  background:linear-gradient(145deg,rgba(18,31,53,.94),rgba(8,15,31,.92));
+  -webkit-backdrop-filter:blur(30px) saturate(155%);
+  backdrop-filter:blur(30px) saturate(155%);
+  box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.11);
+  color:#e0eaff;font-size:10px;line-height:1.55;
+  animation:nlh-billet-in .22s cubic-bezier(.2,.75,.25,1) both;
+}
+.nlh-setup.is-personalizing .nlh-inline-detail::before{
+  content:"";position:absolute;top:0;left:0;width:42px;height:1px;
+  background:linear-gradient(90deg,var(--mode-accent,var(--note-accent,#75cfff)),transparent);
+}
+.nlh-setup.is-personalizing .nlh-inline-detail span{color:#aabbd5}
+.nlh-setup.is-personalizing .nlh-selection-note>.nlh-inline-detail{
+  top:calc(100% + 7px);left:0;right:0;--mode-accent:var(--note-accent,#75cfff);
+}
+.nlh-setup.is-personalizing .nlh-personalize-options>.nlh-inline-detail{
+  top:auto;bottom:calc(100% + 7px);left:8px;right:8px;
+  --mode-accent:#8bb9ff;
+}
+.nlh-setup.is-personalizing .nlh-detail-trigger{
+  border-color:rgba(184,207,246,.22)!important;
+  background:rgba(190,211,255,.065)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,color .2s ease;
+}
+.nlh-setup.is-personalizing .nlh-detail-trigger[aria-expanded="true"]{transform:rotate(45deg);background:rgba(105,190,255,.12)!important}
+@keyframes nlh-billet-in{
+  from{opacity:0;transform:translateY(-5px) scale(.985);filter:blur(3px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes nlh-aurora-ribbon{
+  0%{transform:translate3d(-2%,1%,0) rotate(-5deg) scale(1.04);opacity:.65}
+  50%{transform:translate3d(2%,-1%,0) rotate(-1deg) scale(1.1);opacity:.9}
+  100%{transform:translate3d(4%,2%,0) rotate(4deg) scale(1.06);opacity:.72}
+}
+@keyframes nlh-aurora-ribbon-a{
+  from{transform:translate3d(-3%,0,0) scale(.94)}
+  to{transform:translate3d(8%,7%,0) scale(1.12)}
+}
+@keyframes nlh-aurora-ribbon-b{
+  from{transform:translate3d(4%,3%,0) scale(1.05)}
+  to{transform:translate3d(-7%,-5%,0) scale(.94)}
+}
+@media(max-height:700px){
+ .nlh-setup.is-personalizing .nlh-inline-detail{padding:9px 11px;font-size:9px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+ .nlh-setup.is-personalizing::after,
+ .nlh-setup.is-personalizing .nlh-aurora-a,
+ .nlh-setup.is-personalizing .nlh-aurora-b{animation:none!important}
+ .nlh-setup.is-personalizing .nlh-inline-detail{animation:none!important}
+}
+
+
+/* A tela de personalização permanece fixa: nenhum bilhete cria rolagem vertical */
+.nlh-setup.is-personalizing .nlh-personalize{
+  overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;
+  overscroll-behavior:none!important;scrollbar-width:none!important;
+}
+.nlh-setup.is-personalizing .nlh-personalize::-webkit-scrollbar{display:none!important}
