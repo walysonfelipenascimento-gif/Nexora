@@ -66,6 +66,44 @@ export default function NexoraLivePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // Mantém a transmissão dentro da viewport e restaura o documento ao sair.
+  useEffect(() => {
+    if (setupOpen || screen !== "live") return;
+    const root = document.documentElement;
+    const body = document.body;
+    const previous = {
+      rootOverflow: root.style.overflow,
+      rootHeight: root.style.height,
+      bodyOverflow: body.style.overflow,
+      bodyHeight: body.style.height,
+      bodyPosition: body.style.position,
+      bodyWidth: body.style.width,
+      bodyTop: body.style.top,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    const scrollY = window.scrollY;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    root.style.overflow = "hidden";
+    root.style.height = "100%";
+    body.style.overflow = "hidden";
+    body.style.height = "100%";
+    body.style.position = "fixed";
+    body.style.width = "100%";
+    body.style.top = "0";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      root.style.overflow = previous.rootOverflow;
+      root.style.height = previous.rootHeight;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.height = previous.bodyHeight;
+      body.style.position = previous.bodyPosition;
+      body.style.width = previous.bodyWidth;
+      body.style.top = previous.bodyTop;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+    };
+  }, [setupOpen, screen]);
+
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach(track => track.stop());
     streamRef.current = null;
