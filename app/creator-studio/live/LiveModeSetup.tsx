@@ -60,6 +60,19 @@ function CameraPreview(){
 }
 export function LiveModeSetup({onStart}:SetupProps){
  const [mode,setMode]=useState<NexoraLiveMode>("traditional");const [audience,setAudience]=useState<"public"|"participants">("public");const [personalizeOpen,setPersonalizeOpen]=useState(false);const [joinOpen,setJoinOpen]=useState(false);const [joinId,setJoinId]=useState("");const [notice,setNotice]=useState("");
+ useEffect(()=>{
+  const root=document.documentElement;const body=document.body;
+  const previous={rootOverflow:root.style.overflow,rootHeight:root.style.height,bodyOverflow:body.style.overflow,bodyHeight:body.style.height,bodyOverscroll:body.style.overscrollBehavior,bodyPosition:body.style.position,bodyWidth:body.style.width};
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+  root.style.overflow="hidden";root.style.height="100%";
+  body.style.overflow="hidden";body.style.height="100%";body.style.overscrollBehavior="none";
+  body.style.position="fixed";body.style.width="100%";
+  return ()=>{
+   root.style.overflow=previous.rootOverflow;root.style.height=previous.rootHeight;
+   body.style.overflow=previous.bodyOverflow;body.style.height=previous.bodyHeight;
+   body.style.overscrollBehavior=previous.bodyOverscroll;body.style.position=previous.bodyPosition;body.style.width=previous.bodyWidth;
+  };
+ },[]);
  return <main className={`nlh-setup ${personalizeOpen?"is-personalizing":""}`}>
   <div className="nlh-aurora nlh-aurora-a"/><div className="nlh-aurora nlh-aurora-b"/>
   <header className="nlh-header"><div className="nlh-brand"><span className="nlh-brand-n">N</span><strong>NEXORA LIVE</strong></div><button type="button" aria-label="Configurações da Nexora LIVE" onClick={()=>setNotice("As configurações gerais da LIVE serão organizadas nesta área.")}><Glyph name="settings"/></button></header>
