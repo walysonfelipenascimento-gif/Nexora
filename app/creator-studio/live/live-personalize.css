@@ -81,3 +81,32 @@
  .nlh-selection-note{margin-top:6px;padding:7px 9px}
  .nlh-confirm-mode{margin-top:8px;padding:11px!important}
 }
+
+/* Final precedence layer: loaded after live-home.css and legacy live-modes.css */
+.nlh-setup.is-personalizing .nlh-personalize{display:flex!important;flex-direction:column!important;min-height:0!important;max-height:100%!important}
+.nlh-setup.is-personalizing .nlh-mode-list{display:flex!important;grid-template-columns:none!important;grid-auto-flow:row!important}
+.nlh-setup.is-personalizing .nlh-mode-row{display:grid!important}
+.nlh-setup.is-personalizing .nlh-mode-copy .nlh-mode-description{display:block!important;margin-top:1px;color:#91a3bd!important;font-size:9px!important;font-weight:450!important;line-height:1.35!important;letter-spacing:0!important}
+.nlh-setup.is-personalizing .nlh-mode-row.is-selected .nlh-mode-description{color:#b8cbe0!important}
+.nlh-setup.is-personalizing .nlh-mode-row .nlh-mode-select{width:100%;min-width:0}
+.nlh-setup.is-personalizing .nlh-mode-row .nlh-detail-trigger{justify-self:center;align-self:center}
+.nlh-setup.is-personalizing .nlh-personalize-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+.nlh-setup.is-personalizing .nlh-personalize-options>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.nlh-setup.is-personalizing .nlh-selection-note{--note-accent:#59d9ff;border-color:color-mix(in srgb,var(--note-accent) 25%,transparent)}
+.nlh-setup.is-personalizing .nlh-note-traditional{--note-accent:#55d7ff}
+.nlh-setup.is-personalizing .nlh-note-friendship{--note-accent:#b99aff}
+.nlh-setup.is-personalizing .nlh-note-anonymous{--note-accent:#f08bd7}
+.nlh-setup.is-personalizing .nlh-note-community{--note-accent:#69e5c2}
+.nlh-setup.is-personalizing .nlh-note-participants{--note-accent:#c4a0ff}
+.nlh-setup.is-personalizing .nlh-selection-note .nlh-note-icon{color:var(--note-accent)}
+.nlh-setup.is-personalizing .nlh-selection-note strong{color:var(--note-accent)}
+.nlh-setup.is-personalizing .nlh-selection-note .nlh-detail-trigger{color:var(--note-accent)!important}
+.nlh-setup.is-personalizing .nlh-confirm-mode{z-index:2}
+@media(max-width:560px){
+ .nlh-setup.is-personalizing .nlh-mode-select{grid-template-columns:minmax(0,1fr) 1px 42px 16px!important}
+ .nlh-setup.is-personalizing .nlh-mode-copy .nlh-mode-description{max-width:100%;font-size:8px!important}
+}
+@media(max-height:700px){
+ .nlh-setup.is-personalizing .nlh-mode-select{min-height:57px!important}
+ .nlh-setup.is-personalizing .nlh-mode-copy .nlh-mode-description{font-size:8px!important}
+}
