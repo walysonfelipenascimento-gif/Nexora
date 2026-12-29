@@ -1028,3 +1028,39 @@
 }
 
 .nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot:last-of-type{grid-column:1/-1!important}
+
+
+/* Refinos de estado e estabilidade: espaços fixos, independentemente da ocupação. */
+.nl-live-video-multi>video:not(.ready){display:none!important}
+.nl-live-video-multi>.nl-camera-placeholder{grid-row:auto!important}
+.nl-live-video-multi .nl-live-stage-slot{
+  position:relative!important;min-width:0!important;min-height:0!important;
+  box-sizing:border-box!important;
+}
+.nl-live-stage-slot-state{
+  position:absolute;top:12px;right:12px;
+  padding:5px 8px;border:1px solid rgba(143,224,242,.28);
+  border-radius:999px;background:rgba(72,177,205,.12);
+  color:#9ceaf0;font-size:8px;font-weight:800;letter-spacing:.1em;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.nl-live-stage-slot[data-slot-state="occupied"] .nl-live-stage-slot-state{
+  border-color:rgba(132,229,190,.34);background:rgba(71,190,145,.14);color:#9af0c8;
+}
+.nl-live-stage-slot[data-slot-state="connecting"] .nl-live-stage-slot-state{
+  border-color:rgba(191,165,255,.36);background:rgba(139,111,229,.16);color:#d0c0ff;
+}
+/* Usa o índice lógico do espaço, não nth-of-type, que mudava ao ligar a câmera. */
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot[data-slot-index="0"]{grid-column:2!important;grid-row:1!important}
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot[data-slot-index="1"]{grid-column:1!important;grid-row:2!important}
+.nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot[data-slot-index="2"]{grid-column:2!important;grid-row:2!important}
+.nl-live-video-multi.nl-live-stage-count-3>.nl-live-stage-slot[data-slot-index="0"]{grid-column:1!important;grid-row:2!important}
+.nl-live-video-multi.nl-live-stage-count-3>.nl-live-stage-slot[data-slot-index="1"]{grid-column:2!important;grid-row:2!important}
+.nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot[data-slot-index="4"]{grid-column:1/-1!important}
+.nl-live-top-reworked .nl-live-audience-summary.is-private .nl-live-viewer-avatars,
+.nl-live-top-reworked .nl-live-audience-summary.is-private .nl-live-viewer-row{display:none!important}
+.nl-live-top-reworked .nl-live-audience-summary.is-private{min-width:54px;justify-content:center}
+@media(max-height:620px){
+  .nl-live-video-multi .nl-live-stage-slot-state{top:7px;right:8px;padding:4px 6px;font-size:7px}
+  .nl-live-video-multi .nl-live-stage-slot button{padding:5px 9px;font-size:9px}
+}
