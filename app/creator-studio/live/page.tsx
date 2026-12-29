@@ -66,6 +66,44 @@ export default function NexoraLivePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  // Mantém a transmissão dentro da viewport e restaura o documento ao sair.
+  useEffect(() => {
+    if (setupOpen || screen !== "live") return;
+    const root = document.documentElement;
+    const body = document.body;
+    const previous = {
+      rootOverflow: root.style.overflow,
+      rootHeight: root.style.height,
+      bodyOverflow: body.style.overflow,
+      bodyHeight: body.style.height,
+      bodyPosition: body.style.position,
+      bodyWidth: body.style.width,
+      bodyTop: body.style.top,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    const scrollY = window.scrollY;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    root.style.overflow = "hidden";
+    root.style.height = "100%";
+    body.style.overflow = "hidden";
+    body.style.height = "100%";
+    body.style.position = "fixed";
+    body.style.width = "100%";
+    body.style.top = "0";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      root.style.overflow = previous.rootOverflow;
+      root.style.height = previous.rootHeight;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.height = previous.bodyHeight;
+      body.style.position = previous.bodyPosition;
+      body.style.width = previous.bodyWidth;
+      body.style.top = previous.bodyTop;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+    };
+  }, [setupOpen, screen]);
+
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach(track => track.stop());
     streamRef.current = null;
@@ -225,7 +263,7 @@ export default function NexoraLivePage() {
   return (
     <main className="nl-live-page">
       <div className={`nl-live-video ${liveMode !== "traditional" ? `nl-live-video-multi nl-live-layout-${stageLayout} nl-live-stage-count-${stageCount}` : ""}`}>
-        <video ref={videoRef} autoPlay muted playsInline className={cameraReady ? "ready" : ""}/>
+        <video ref={videoRef} autoPlay muted playsInline className={cameraReady ? "ready" : ""} aria-label="Vídeo do anfitrião"/>
         {!cameraReady && (
           <div className="nl-camera-placeholder">
             <div className="nl-camera-orb">N</div>
@@ -234,10 +272,17 @@ export default function NexoraLivePage() {
           </div>
         )}
         {liveMode !== "traditional" && Array.from({ length: Math.max(1, stageCount - 1) }, (_, index) => (
-          <div className="nl-live-stage-slot" key={index}>
-            <span className="nl-live-stage-slot-symbol">＋</span>
+          <div
+            className="nl-live-stage-slot"
+            key={index}
+            data-slot-index={index}
+            data-slot-state="available"
+            aria-label={`Tela ${index + 2}: disponível, aguardando participante`}
+          >
+            <span className="nl-live-stage-slot-state">DISPONÍVEL</span>
+            <span className="nl-live-stage-slot-symbol" aria-hidden="true">＋</span>
             <strong>{index === 0 ? "Aguardando participante" : `Espaço ${index + 2} · disponível`}</strong>
-            <small>{index === 0 ? "Esta tela será ocupada quando alguém entrar." : "Convide outra pessoa para esta tela."}</small>
+            <small>{index === 0 ? "Este espaço permanece reservado até alguém entrar." : "Este espaço está livre para receber alguém."}</small>
             <button type="button" onClick={() => setStageManagerOpen(true)}>Gerenciar participantes</button>
           </div>
         ))}
@@ -246,15 +291,19 @@ export default function NexoraLivePage() {
             <span className="nl-live-status-word">AO VIVO</span>
             <small className="nl-live-duration">{formatDuration(elapsedSeconds)}</small>
           </div>
-          <div className="nl-live-audience-summary" aria-label="Resumo da audiência da LIVE">
-            <div className="nl-live-viewer-avatars" aria-label="Três perfis em destaque">
-              {[0, 1, 2].map(item => <span className="nl-live-viewer-avatar nl-live-viewer-avatar-idle" key={item} />)}
-            </div>
+          <div className={`nl-live-audience-summary ${liveAudienceScope === "public" ? "is-public" : "is-private"}`} aria-label={liveAudienceScope === "public" ? "Resumo público da LIVE" : "Curtidas da LIVE privada"}>
+            {liveAudienceScope === "public" && (
+              <>
+                <div className="nl-live-viewer-avatars" aria-label="Perfis em destaque da audiência">
+                  {[0, 1, 2].map(item => <span className="nl-live-viewer-avatar nl-live-viewer-avatar-idle" key={item} />)}
+                </div>
+                <span className="nl-live-viewer-row" aria-label="Pessoas assistindo">
+                  <strong>0</strong>
+                </span>
+              </>
+            )}
             <span className="nl-live-total-likes" aria-label={likes + " curtidas gerais na LIVE"}>
               <span aria-hidden="true">♥</span><strong>{formatCompactCount(likes)}</strong>
-            </span>
-            <span className="nl-live-viewer-row" aria-label="Pessoas assistindo">
-              <strong>0</strong>
             </span>
           </div>
           <button type="button" className="nl-close-live" onClick={finishLive} aria-label="Encerrar prévia">×</button>
