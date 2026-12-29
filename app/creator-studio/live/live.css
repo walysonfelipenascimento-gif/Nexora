@@ -954,7 +954,7 @@
 .nl-live-video-multi.nl-live-stage-count-3>.nl-camera-placeholder{
   grid-column:1/-1!important;grid-row:1!important;
 }
-.nl-live-video-multi.nl-live-stage-count-3>.nl-live-stage-slot{grid-column:1/-1!important;grid-row:2!important}
+.nl-live-video-multi.nl-live-stage-count-3>.nl-live-stage-slot{grid-column:auto!important;grid-row:2!important}
 .nl-live-video-multi.nl-live-stage-count-4>video,
 .nl-live-video-multi.nl-live-stage-count-4>.nl-camera-placeholder{grid-column:1!important;grid-row:1!important}
 .nl-live-video-multi.nl-live-stage-count-4>.nl-live-stage-slot{grid-column:2!important;grid-row:1!important}
@@ -973,7 +973,7 @@
 }
 .nl-live-video-multi.nl-live-stage-count-5>.nl-live-stage-slot,
 .nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot{grid-column:auto!important;grid-row:auto!important}
-.nl-live-video-multi.nl-live-stage-count-5>.nl-live-stage-slot:nth-of-type(4){grid-column:1/-1!important}
+
 .nl-live-video-multi.nl-live-layout-focus.nl-live-stage-count-3>video,
 .nl-live-video-multi.nl-live-layout-focus.nl-live-stage-count-3>.nl-camera-placeholder{
   grid-column:1/-1!important;grid-row:1!important;
@@ -1026,3 +1026,5 @@
 @media(prefers-reduced-motion:reduce){
   .nl-live-page *, .nl-live-page *::before,.nl-live-page *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+.nl-live-video-multi.nl-live-stage-count-6>.nl-live-stage-slot:last-of-type{grid-column:1/-1!important}
