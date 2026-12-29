@@ -221,3 +221,11 @@
  .nlh-setup.is-personalizing .nlh-aurora-b{animation:none!important}
  .nlh-setup.is-personalizing .nlh-inline-detail{animation:none!important}
 }
+
+
+/* A tela de personalização permanece fixa: nenhum bilhete cria rolagem vertical */
+.nlh-setup.is-personalizing .nlh-personalize{
+  overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;
+  overscroll-behavior:none!important;scrollbar-width:none!important;
+}
+.nlh-setup.is-personalizing .nlh-personalize::-webkit-scrollbar{display:none!important}
