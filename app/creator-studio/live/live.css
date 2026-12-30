@@ -1064,3 +1064,27 @@
   .nl-live-video-multi .nl-live-stage-slot-state{top:7px;right:8px;padding:4px 6px;font-size:7px}
   .nl-live-video-multi .nl-live-stage-slot button{padding:5px 9px;font-size:9px}
 }
+
+
+/* Identidade oficial do selo AO VIVO: aplicada no componente-base da transmissão. */
+.nl-live-status-reworked{
+  width:82px;min-width:82px;height:50px;padding:5px 7px;
+  display:inline-flex;flex:0 0 auto;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  border:1px solid rgba(255,139,157,.72);border-radius:12px;
+  background:linear-gradient(125deg,#8f123c 0%,#e51d50 42%,#ff5a62 72%,#a33bdb 100%);
+  box-shadow:0 5px 18px rgba(238,35,87,.28),inset 0 1px 0 rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.nl-live-status-word{
+  color:#fff;font-size:10px;line-height:14px;font-weight:950;
+  letter-spacing:.55px;text-shadow:0 1px 5px rgba(75,0,28,.3);
+}
+.nl-live-status-reworked .nl-live-duration{
+  display:block;max-width:100%;color:rgba(255,255,255,.92);
+  font-size:9px;line-height:12px;font-weight:800;letter-spacing:.35px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media(max-width:420px){
+  .nl-live-top-reworked .nl-live-status-reworked{width:78px;min-width:78px;height:48px}
+}
