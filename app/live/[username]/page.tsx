@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { loadNexoraWallet, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
+import { loadNexoraWallet, sendFreeNexoraGiftTest, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./viewer.css";
 import GiftPanel from "../../../components/gifts/GiftPanel";
 
@@ -67,15 +67,21 @@ export default function NexoraLiveViewerPage() {
     setGiftOpen(true);setGiftError("");setGiftNotice("");
     void refreshWallet().catch(error=>setGiftError(error instanceof Error?error.message:"Não foi possível carregar os presentes."));
   }
-  function previewGift(){
+  async function sendFreeTestGift(){
     if(!giftCode || !wallet)return;
     const gift=wallet.gifts.find(item=>item.code===giftCode);
     if(!gift)return;
-    setGiftError("");
-    setGiftNotice("Prévia visual de "+gift.name+". Nenhuma moeda foi movimentada.");
-    if(timer.current)window.clearTimeout(timer.current);
-    setActiveGift(giftCode);
-    timer.current=window.setTimeout(()=>setActiveGift(null),durations[giftCode]||5000);
+    setGiftError("");setGiftNotice("");
+    try{
+      await sendFreeNexoraGiftTest(owner,giftCode,quantity);
+      setGiftNotice(quantity>1?quantity+"x "+gift.name+" enviado(s) gratuitamente para teste.":"Presente "+gift.name+" enviado gratuitamente para teste.");
+      if(timer.current)window.clearTimeout(timer.current);
+      setActiveGift(giftCode);
+      timer.current=window.setTimeout(()=>setActiveGift(null),durations[giftCode]||5000);
+      await refreshWallet();
+    }catch(error){
+      setGiftError(error instanceof Error?error.message:"Não foi possível enviar o presente de teste.");
+    }
   }
   function sendComment(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();const clean=comment.trim();if(!clean)return;
@@ -124,7 +130,7 @@ export default function NexoraLiveViewerPage() {
       {shareNotice&&<span className="nvl-share-notice" role="status">{shareNotice}</span>}
     </section>
 
-    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" actionDisabled actionNote="O envio será liberado quando esta LIVE estiver conectada a uma sessão ativa." onAction={()=>{}} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} error={giftError} notice={giftNotice} />}
+    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" actionNote="Modo de teste gratuito: nenhum saldo será descontado." onAction={()=>void sendFreeTestGift()} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} busy={false} error={giftError} notice={giftNotice} /> }
 
     {panel&&<div className="nvl-sheet-backdrop" onClick={()=>setPanel(null)}><section className="nvl-info-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="nvl-sheet-grabber"/><header><b>{panel==="comments"?"Comentários":panel==="people"?"Pessoas assistindo":"Opções da LIVE"}</b><button onClick={()=>setPanel(null)} aria-label="Fechar">×</button></header>
       {panel==="comments"?<><div className="nvl-sheet-comments">{comments.map(item=><p key={item.id}><b>{item.username}</b> {item.text}</p>)}</div><form className="nvl-sheet-composer" onSubmit={sendComment}><input value={comment} onChange={e=>setComment(e.target.value)} placeholder="Escreva um comentário…"/><button>Enviar</button></form></>:panel==="people"?<div className="nvl-empty-state"><Icon name="users"/><b>Lista de espectadores</b><span>Os perfis aparecem quando a sala fornecer participantes conectados.</span></div>:<div className="nvl-more-options"><button onClick={()=>void shareLive()}><Icon name="share"/> Compartilhar LIVE</button><button onClick={()=>setPanel(null)}><Icon name="users"/> Continuar assistindo</button><button onClick={()=>router.back()}><Icon name="flag"/> Sair da LIVE</button></div>}
