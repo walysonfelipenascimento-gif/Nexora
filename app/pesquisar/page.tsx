@@ -45,19 +45,19 @@ export default function PesquisarPage() {
 
   useEffect(() => {
     let active = true;
-    if (query.trim().length < 2) {
+    if (query.trim().length < 2 && (kind === "pessoas" || kind === "hashtags")) {
       setProfiles([]); setPosts([]); setPostAuthors({}); setMusicResults([]); setLocalComments([]); setMusicNotice(""); setLoading(false); setError(""); setSearched(false);
       return () => { active = false; };
     }
     const timer = window.setTimeout(async () => {
       setLoading(true); setError(""); setSearched(true);
       try {
-        const term = query.trim().replace(/[,%()]/g, " ");
+        const term = query.trim().length >= 2 ? query.trim().replace(/[,%()]/g, " ") : "";
         const profileTerm = term.replace(/^@/, "");
-        const shouldFindPeople = kind === "todos" || kind === "pessoas";
+        const shouldFindPeople = Boolean(term) && (kind === "todos" || kind === "pessoas");
         const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
-        const shouldFindMusic = kind === "todos" || kind === "musicas";
-        const shouldFindComments = kind === "todos" || kind === "comentarios";
+        const shouldFindMusic = Boolean(term) && kind === "todos";
+        const shouldFindComments = Boolean(term) && kind === "todos";
         const [profileResult, postResult] = await Promise.all([
           shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
           shouldFindPosts && supabase ? (term ? supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(40) : supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").order("created_at", { ascending: false }).limit(40)) : Promise.resolve({ data: [], error: null })
