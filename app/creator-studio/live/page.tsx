@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNexoraCameraStream } from "../../../lib/nexora/camera";
-import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
+import { loadNexoraWallet, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./live.css";
 import GiftPanel from "../../../components/gifts/GiftPanel";
 import { LiveModeSetup, LiveStageManager, type NexoraLiveMode } from "./LiveModeSetup";
@@ -145,6 +145,27 @@ export default function NexoraLivePage() {
     streamRef.current?.getTracks().forEach(track => track.stop());
     if (giftAnimationTimer.current) window.clearTimeout(giftAnimationTimer.current);
   }, []);
+
+  useEffect(() => {
+    const userId = giftSnapshot?.userId;
+    if (!userId) return;
+    let active = true;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadNexoraWallet().then(snapshot => {
+        if (active) setGiftSnapshot(snapshot);
+      }).catch(() => undefined);
+    };
+    const unsubscribe = subscribeNexoraWallet(userId, refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [giftSnapshot?.userId]);
 
   async function openGiftPanel() {
     setGiftOpen(true);

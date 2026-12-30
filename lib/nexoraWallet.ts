@@ -17,10 +17,9 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
   if (!supabase) throw new Error("A conexão da carteira não está configurada no ambiente.");
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) throw new Error("Entre na sua conta Nexora para acessar a carteira.");
-  const { error: initError } = await supabase.rpc("nexora_get_wallet_balance");
-  if (initError) throw initError;
-  const [wallet, transfers, gifts] = await Promise.all([
-    supabase.from("nexora_wallets").select("balance").eq("user_id", auth.user.id).single(),
+  const { data: authoritativeBalance, error: balanceError } = await supabase.rpc("nexora_get_wallet_balance");
+  if (balanceError) throw balanceError;
+  const [transfers, gifts] = await Promise.all([
     supabase.from("nexora_gift_transfers")
       .select("id,sender_id,recipient_id,gift_code,gift_name,coin_amount,quantity,created_at")
       .or("sender_id.eq." + auth.user.id + ",recipient_id.eq." + auth.user.id)
@@ -28,7 +27,6 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
     supabase.from("nexora_gifts").select("code,name,coin_cost,visual_key,sort_order")
       .eq("active", true).neq("code", "credito-inicial").order("sort_order"),
   ]);
-  if (wallet.error) throw wallet.error;
   if (transfers.error) throw transfers.error;
   if (gifts.error) throw gifts.error;
   const rawTransfers = (transfers.data || []) as NexoraGiftTransfer[];
@@ -44,7 +42,7 @@ export async function loadNexoraWallet(): Promise<NexoraWalletSnapshot> {
     recipient_username: profileNames.get(item.recipient_id) || null,
   }));
   return {
-    userId: auth.user.id, balance: Number(wallet.data.balance),
+    userId: auth.user.id, balance: Number(authoritativeBalance ?? 0),
     transfers: enrichedTransfers,
     gifts: (gifts.data || []) as NexoraGift[],
   };
@@ -68,4 +66,27 @@ export async function sendNexoraGift(username: string, giftCode: string, quantit
   });
   if (error) throw error;
   return data as { transfer_id: string; balance: number; replayed: boolean };
+}
+
+
+/** Subscribe to authoritative wallet and transfer changes for one signed-in user. */
+export function subscribeNexoraWallet(userId: string, onChange: () => void): () => void {
+  const supabase = getNexoraWalletClient();
+  if (!supabase) return () => undefined;
+  const channel = supabase
+    .channel("nexora-wallet-" + userId)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "nexora_wallets",
+      filter: "user_id=eq." + userId,
+    }, onChange)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "nexora_gift_transfers",
+      filter: "sender_id=eq." + userId,
+    }, onChange)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "nexora_gift_transfers",
+      filter: "recipient_id=eq." + userId,
+    }, onChange)
+    .subscribe();
+  return () => { void supabase.removeChannel(channel); };
 }

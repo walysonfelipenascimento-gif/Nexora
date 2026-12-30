@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { loadNexoraWallet, sendNexoraGift, type NexoraWalletSnapshot } from "../../lib/nexoraWallet";
+import { loadNexoraWallet, sendNexoraGift, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../lib/nexoraWallet";
 
 type WalletSection = "overview" | "history" | "gifts";
 const emojis: Record<string,string> = {
@@ -47,6 +47,27 @@ export default function WalletPanel() {
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    const userId = snapshot?.userId;
+    if (!userId) return;
+    let active = true;
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadNexoraWallet().then(data => {
+        if (active) setSnapshot(data);
+      }).catch(() => undefined);
+    };
+    const unsubscribe = subscribeNexoraWallet(userId, sync);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [snapshot?.userId]);
 
   const selected = useMemo(() => snapshot?.gifts.find(g => g.code===selectedGift) || null,[snapshot,selectedGift]);
   const send = async () => {

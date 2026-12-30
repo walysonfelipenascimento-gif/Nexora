@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
+import { loadNexoraWallet, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./viewer.css";
 import GiftPanel from "../../../components/gifts/GiftPanel";
 
@@ -45,6 +45,25 @@ export default function NexoraLiveViewerPage() {
     setGiftCode(current=>current || snapshot.gifts[0]?.code || "");
   },[]);
   useEffect(()=>()=>{if(timer.current)window.clearTimeout(timer.current)},[]);
+
+  useEffect(()=>{
+    const userId=wallet?.userId;
+    if(!userId)return;
+    let active=true;
+    const refresh=()=>{
+      if(document.visibilityState!=="visible")return;
+      void refreshWallet().catch(()=>undefined);
+    };
+    const unsubscribe=subscribeNexoraWallet(userId,refresh);
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{
+      active=false;
+      unsubscribe();
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",refresh);
+    };
+  },[wallet?.userId,refreshWallet]);
 
   function openGifts(){
     setGiftOpen(true);setGiftError("");setGiftNotice("");
