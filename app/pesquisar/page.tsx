@@ -150,7 +150,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3>{kind === "reels" && <p className="discover-note">A estrutura atual do banco ainda não separa Reels de outras mídias; aqui aparecem publicações com mídia anexada.</p>}<div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={`/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${kind === "reels" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.post_type === "reel" && post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
-    <PrimaryNav active="inicio"/>
+    <PrimaryNav active="pesquisar"/>
     <style jsx>{`
       .discover-page{min-height:100dvh;padding:0 0 112px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
       .discover-header{display:flex;align-items:center;gap:14px;padding:24px 20px 18px;border-bottom:1px solid #8f28c52b}
