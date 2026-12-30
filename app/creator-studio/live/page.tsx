@@ -341,7 +341,7 @@ export default function NexoraLivePage() {
           return <div className={`nl-gift-animation nl-gift-animation-${assetId} ${cinematic ? "cinematic" : "compact"}`} role="status" aria-live="polite" aria-label={`Animação de presente: ${gift.name}`}>
             <div className="nl-gift-animation-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
             <div className="nl-gift-animation-art"><img src={assetId === "pomba" ? "/gifts/pomba-live.svg" : `/gifts/${assetId}.svg`} alt="" /></div>
-            <div className="nl-gift-animation-caption"><strong>{gift.name}</strong><span>Presente especial na Nexora LIVE</span></div>
+            <div className="nl-gift-animation-caption"><strong>{gift.name}</strong><span>Prévia de presente Nexora</span></div>
             {assetId === "pomba" && <div className="nl-gift-animation-wind" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>}
             {assetId === "universo" && <div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
           </div>;
