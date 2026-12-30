@@ -29,6 +29,7 @@ export default function NexoraLiveViewerPage() {
   const [quantity,setQuantity] = useState(1);
   const [giftError,setGiftError] = useState("");
   const [giftNotice,setGiftNotice] = useState("");
+  const [giftSending,setGiftSending] = useState(false);
   const [activeGift,setActiveGift] = useState<string|null>(null);
   const [comments,setComments] = useState<ViewerComment[]>([]);
   const [comment,setComment] = useState("");
@@ -71,7 +72,7 @@ export default function NexoraLiveViewerPage() {
     if(!giftCode || !wallet)return;
     const gift=wallet.gifts.find(item=>item.code===giftCode);
     if(!gift)return;
-    setGiftError("");setGiftNotice("");
+    setGiftError("");setGiftNotice("");setGiftSending(true);
     try{
       await sendFreeNexoraGiftTest(owner,giftCode,quantity);
       setGiftNotice(quantity>1?quantity+"x "+gift.name+" enviado(s) gratuitamente para teste.":"Presente "+gift.name+" enviado gratuitamente para teste.");
@@ -81,7 +82,7 @@ export default function NexoraLiveViewerPage() {
       await refreshWallet();
     }catch(error){
       setGiftError(error instanceof Error?error.message:"Não foi possível enviar o presente de teste.");
-    }
+    }finally{setGiftSending(false);}
   }
   function sendComment(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();const clean=comment.trim();if(!clean)return;
@@ -130,7 +131,7 @@ export default function NexoraLiveViewerPage() {
       {shareNotice&&<span className="nvl-share-notice" role="status">{shareNotice}</span>}
     </section>
 
-    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" actionNote="Modo de teste gratuito: nenhum saldo será descontado." onAction={()=>void sendFreeTestGift()} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} busy={false} error={giftError} notice={giftNotice} /> }
+    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" freeTest actionNote="Modo de teste gratuito: nenhum saldo será descontado." busy={giftSending} onAction={()=>void sendFreeTestGift()} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} busy={false} error={giftError} notice={giftNotice} /> }
 
     {panel&&<div className="nvl-sheet-backdrop" onClick={()=>setPanel(null)}><section className="nvl-info-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="nvl-sheet-grabber"/><header><b>{panel==="comments"?"Comentários":panel==="people"?"Pessoas assistindo":"Opções da LIVE"}</b><button onClick={()=>setPanel(null)} aria-label="Fechar">×</button></header>
       {panel==="comments"?<><div className="nvl-sheet-comments">{comments.map(item=><p key={item.id}><b>{item.username}</b> {item.text}</p>)}</div><form className="nvl-sheet-composer" onSubmit={sendComment}><input value={comment} onChange={e=>setComment(e.target.value)} placeholder="Escreva um comentário…"/><button>Enviar</button></form></>:panel==="people"?<div className="nvl-empty-state"><Icon name="users"/><b>Lista de espectadores</b><span>Os perfis aparecem quando a sala fornecer participantes conectados.</span></div>:<div className="nvl-more-options"><button onClick={()=>void shareLive()}><Icon name="share"/> Compartilhar LIVE</button><button onClick={()=>setPanel(null)}><Icon name="users"/> Continuar assistindo</button><button onClick={()=>router.back()}><Icon name="flag"/> Sair da LIVE</button></div>}
