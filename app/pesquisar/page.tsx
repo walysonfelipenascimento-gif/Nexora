@@ -6,7 +6,7 @@ import PrimaryNav from "../components/PrimaryNav";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
-type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string };
+type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string; media_type?: "image" | "video" | null; post_type?: "post" | "reel" | null };
 type Kind = "todos" | "pessoas" | "posts" | "reels" | "comentarios" | "musicas" | "hashtags";
 type MusicResult = { title: string; artist: string; sourceUrl: string; imageUrl?: string | null; notice?: string };
 type LocalComment = { postId: number; text: string };
@@ -60,7 +60,7 @@ export default function PesquisarPage() {
         const shouldFindComments = kind === "todos" || kind === "comentarios";
         const [profileResult, postResult] = await Promise.all([
           shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
-          shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
+          shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
         ]);
         if (!active) return;
         if (profileResult.error || postResult.error) throw new Error("Não foi possível consultar os resultados agora. Verifique a conexão e as permissões públicas de leitura.");
@@ -96,7 +96,7 @@ export default function PesquisarPage() {
           authorMap = Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile]));
         }
         setProfiles((profileResult.data || []) as Profile[]);
-        setPosts(kind === "reels" ? foundPosts.filter(post => Boolean(post.image_url)) : foundPosts);
+        setPosts(kind === "reels" ? foundPosts.filter(post => post.post_type === "reel" && post.media_type === "video") : kind === "posts" ? foundPosts.filter(post => post.post_type !== "reel") : foundPosts);
         setPostAuthors(authorMap);
         setMusicResults(foundMusic);
         setMusicNotice(foundMusicNotice);
@@ -118,9 +118,9 @@ export default function PesquisarPage() {
 
   return <main className="discover-page">
     <header className="discover-header">
-      <Link href="/" className="discover-back" aria-label="Voltar ao início">‹</Link>
+      <Link href="/" className="discover-back" aria-label="Voltar ao início"><BackIcon/></Link>
       <div><p className="discover-eyebrow">NEXORA</p><h1>Pesquisar</h1></div>
-      <span className="discover-brand-mark">N</span>
+      <span className="discover-brand-mark"><NexoraMark/></span>
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
@@ -148,7 +148,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3>{kind === "reels" && <p className="discover-note">A estrutura atual do banco ainda não separa Reels de outras mídias; aqui aparecem publicações com mídia anexada.</p>}<div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={`/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${kind === "reels" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{kind === "reels" && <span className="discover-media-mark" aria-hidden="true">▷</span>}</Link>; })}</div></section>}
+      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3>{kind === "reels" && <p className="discover-note">A estrutura atual do banco ainda não separa Reels de outras mídias; aqui aparecem publicações com mídia anexada.</p>}<div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={`/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${kind === "reels" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.post_type === "reel" && post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
     <PrimaryNav active="inicio"/>
     <style jsx>{`
@@ -212,10 +212,10 @@ export default function PesquisarPage() {
       @keyframes discoverPulse{to{opacity:.25;transform:translateY(-4px)}}
       /* Nexora Discovery — grade contínua, sem cartões */
       .discover-header{padding:17px 18px 12px;border:0;gap:12px}
-      .discover-back{width:34px;height:34px;border:0;background:transparent;border-radius:0;font-size:29px;color:#d8c4ec}
+      .discover-back{display:grid;place-items:center;width:34px;height:34px;border:0;background:transparent;border-radius:0;color:#d8c4ec}.discover-back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
       .discover-eyebrow{font-size:9px;letter-spacing:2.4px;color:#a98bce}
       .discover-header h1{font-size:22px;font-weight:760;letter-spacing:-.5px}
-      .discover-brand-mark{width:30px;height:30px;border-radius:10px;font-size:18px}
+      .discover-brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:transparent;box-shadow:none}.discover-brand-mark svg{width:30px;height:30px;display:block}
       .discover-search-wrap{padding:9px 12px 13px}
       .discover-search{height:48px;border:1px solid #a77bca55;border-radius:14px;background:#100a19;box-shadow:none;gap:9px}
       .discover-search svg{width:19px;height:19px;stroke-width:1.35}
@@ -235,13 +235,13 @@ export default function PesquisarPage() {
       .discover-post>img{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
       .discover-text-post{width:100%;height:100%;min-height:0;justify-content:center;padding:15px;border:0;border-radius:0}
       .discover-text-post p{font-size:12px}
-      .discover-media-mark{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#090511a8;color:#fff;font-size:17px;backdrop-filter:blur(8px)}
+      .discover-media-mark{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#090511a8;color:#fff;backdrop-filter:blur(8px)}.discover-media-mark svg{width:18px;height:18px;display:block}
       .discover-results-section:has(.discover-post-grid){margin:0}
       .discover-results-section:has(.discover-post-grid)>.discover-subheading,.discover-results-section:has(.discover-post-grid)>.discover-note{display:none}
       .discover-people-list{padding:0 13px}
       .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
       @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
-      @media(min-width:700px){.discover-page{max-width:720px;margin:0 auto;border-left:1px solid #8f28c52b;border-right:1px solid #8f28c52b}.discover-content{padding:0 28px}.discover-search-wrap{padding-inline:28px}.discover-header{padding-inline:28px}.discover-post-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
     `}</style>
   </main>;
 }
