@@ -30,7 +30,7 @@ type FeedPost = {
   verified?: boolean;
 };
 
-type StoryItem = { name: string; own?: boolean; verified?: boolean; image: string; mediaType?: "image" | "video"; caption?: string; id?: string; createdAt?: number };
+type StoryItem = { name: string; own?: boolean; verified?: boolean; live?: boolean; image: string; mediaType?: "image" | "video"; caption?: string; id?: string; createdAt?: number };
 
 type ChatMessage = { id: number; text: string; mine: boolean; time: string; kind?: "text" | "audio" | "image" | "story"; storyTitle?: string; storyUrl?: string; imageUrl?: string; reactions?: string[]; replyTo?: { id: number; text: string; kind?: "text" | "audio" | "image" | "story"; mine: boolean } };
 type ChatThread = { id: string; name: string; username: string; avatar: string; online?: boolean; group?: boolean; members?: number; unread?: number; channel?: "personal" | "commercial" | "order" | "request"; requestDirection?: "incoming" | "outgoing"; requestStatus?: "pending" | "accepted" | "declined"; preview: string; time: string; messages: ChatMessage[] };
@@ -80,6 +80,7 @@ const initialChats: ChatThread[] = [
 ];
 
 const initialStories: StoryItem[] = [
+  { id: "nexora-live-demo", name: "Nexora Demo", live: true, image: "" },
   { name: "Adicionar", own: true, image: "" },
   { name: "Camila", verified: true, image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=180&h=180&fit=crop&crop=faces" },
   { name: "Ramo_22", verified: true, image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=180&h=180&fit=crop&crop=faces" },
@@ -1268,10 +1269,29 @@ export default function Home() {
 
       <section ref={storyRailRef} className="stories-rail" aria-label={t("stories")}>
         {stories.map((story) => (
-          <button className="story" key={story.id || story.name} onClick={() => { if (story.own && !story.image) router.push("/creator-studio"); else { setActiveStoryIndex(stories.indexOf(story)); setActiveStory(story); } }}>
-            <span className={`story-ring ${story.own ? "story-own" : ""}`}>
-              {story.own && !story.image ? <span className="story-plus">＋</span> : <img src={story.image} alt="" />}
+          <button
+            className={`story ${story.live ? "story-live-demo" : ""}`}
+            key={story.id || story.name}
+            onClick={() => {
+              if (story.live) router.push("/live/nexora-demo");
+              else if (story.own && !story.image) router.push("/creator-studio");
+              else { setActiveStoryIndex(stories.indexOf(story)); setActiveStory(story); }
+            }}
+            aria-label={story.live ? "Abrir Nexora LIVE demonstrativa" : undefined}
+          >
+            <span
+              className={`story-ring ${story.own ? "story-own" : ""}`}
+              style={story.live ? { background: "linear-gradient(135deg,#650b32 0%,#d31345 38%,#ff315b 68%,#8c36ff 100%)", padding: 3, boxShadow: "0 0 18px #ff315b55, 0 0 28px #8c36ff22" } : undefined}
+            >
+              {story.live ? (
+                <span style={{ width: "100%", height: "100%", borderRadius: "50%", display: "grid", placeItems: "center", background: "radial-gradient(circle at 30% 20%,#51213c,#241326 72%)", color: "#fff", fontSize: 25, fontWeight: 850, letterSpacing: -2, border: "2px solid #ffffff20" }}>N</span>
+              ) : story.own && !story.image ? <span className="story-plus">＋</span> : <img src={story.image} alt="" />}
             </span>
+            {story.live && (
+              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4, marginTop: -2, padding: "3px 8px", borderRadius: 7, background: "linear-gradient(105deg,#a90e3e 0%,#ff315b 58%,#ff765d 100%)", color: "#fff", fontSize: 9, lineHeight: 1.2, fontWeight: 850, letterSpacing: ".55px", boxShadow: "0 3px 12px #ff315b44" }}>
+                <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: "50%", background: "#fff", boxShadow: "0 0 7px #fff" }} /> AO VIVO
+              </span>
+            )}
             <span className="story-name">{story.name}{story.verified && <Verified />}</span>
           </button>
         ))}
