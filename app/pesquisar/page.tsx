@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import PrimaryNav from "../components/PrimaryNav";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
@@ -117,12 +116,12 @@ export default function PesquisarPage() {
   const showComments = kind === "todos" || kind === "comentarios";
   const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
   const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || ((kind === "hashtags" || kind === "todos") && hashtags.length > 0);
-  const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra a Nexora", [query]);
+  const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra", [query]);
 
   return <main className="discover-page">
     <header className="discover-header">
       <Link href="/" className="discover-back" aria-label="Voltar ao início"><BackIcon/></Link>
-      <div><p className="discover-eyebrow">NEXORA</p><h1>Pesquisar</h1></div>
+      <div><p className="discover-eyebrow">NEXORA</p><h1>Descobrir</h1></div>
       <span className="discover-brand-mark"><NexoraMark/></span>
     </header>
 
@@ -140,7 +139,7 @@ export default function PesquisarPage() {
     <section className="discover-content">
       <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
       {!supabase && (kind === "todos" || kind === "pessoas" || kind === "posts" || kind === "reels" || kind === "hashtags") && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
-      {supabase && query.trim().length < 2 && <div className="discover-welcome"><div className="discover-orbit"><Magnifier size={34}/></div><h3>O que você quer descobrir?</h3><p>Digite pelo menos 2 caracteres para pesquisar perfis e publicações da Nexora.</p><div className="discover-shortcuts"><span>✦ Criadores</span><span>▣ Publicações</span><span>▶ Reels</span></div></div>}
+
 {showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
       {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
       {showMusic && musicNotice && <p className="discover-note">{musicNotice}</p>}
@@ -153,9 +152,8 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={post.post_type === "reel" && post.media_type === "video" ? `/reels#reel-${encodeURIComponent(post.id)}` : `/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.post_type === "reel" && post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
-    <PrimaryNav active="pesquisar"/>
     <style jsx>{`
-      .discover-page{min-height:100dvh;padding:0 0 112px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
+      .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
       .discover-header{display:flex;align-items:center;gap:14px;padding:24px 20px 18px;border-bottom:1px solid #8f28c52b}
       .discover-back{display:grid;place-items:center;width:44px;height:44px;border:1px solid #a000ff65;border-radius:15px;color:#fff;text-decoration:none;font-size:32px;line-height:1;background:#160923}
       .discover-eyebrow{margin:0 0 4px;color:#b68bff;font-size:10px;font-weight:800;letter-spacing:2px}
@@ -243,7 +241,6 @@ export default function PesquisarPage() {
       .discover-results-section:has(.discover-post-grid)>.discover-subheading,.discover-results-section:has(.discover-post-grid)>.discover-note{display:none}
       .discover-people-list{padding:0 13px}
       .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
-      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
       @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
     `}</style>
   </main>;
