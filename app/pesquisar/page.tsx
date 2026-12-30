@@ -13,8 +13,11 @@ type LocalComment = { postId: number; text: string };
 
 
 function Magnifier({ size = 20 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
 }
+function BackIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>; }
+function NexoraMark() { return <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="nexora-mark-gradient" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse"><stop stopColor="#20D8FF"/><stop offset=".52" stopColor="#9361FF"/><stop offset="1" stopColor="#F05AE8"/></linearGradient></defs><path d="M7 25V7l18 18V7" fill="none" stroke="url(#nexora-mark-gradient)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>; }
+function ReelMark() { return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/><path d="m7 4.5 3 4M14 4.5l3 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>; }
 function VerifiedMark() { return <span className="discover-verified" aria-label="Verificado">✓</span>; }
 function Avatar({ profile }: { profile: Profile }) {
   return profile.avatar_url
