@@ -69,6 +69,29 @@ export async function sendNexoraGift(username: string, giftCode: string, quantit
 }
 
 
+/** Free gift test path, restricted in SQL to the Nexora test account. Never changes wallet balances. */
+export async function sendFreeNexoraGiftTest(username: string, giftCode: string, quantity = 1) {
+  const supabase = getNexoraWalletClient();
+  if (!supabase) throw new Error("A conexão da carteira não está configurada no ambiente.");
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("Entre na sua conta para enviar presentes.");
+  const cleanUsername = username.trim().replace(/^@/, "").toLowerCase();
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new Error("Quantidade inválida. Escolha entre 1 e 100 unidades.");
+  if (cleanUsername.length < 3) throw new Error("Não encontramos o perfil que receberá o presente.");
+  const { data: recipient, error: recipientError } = await supabase
+    .from("profiles").select("id,username").eq("username", cleanUsername).maybeSingle();
+  if (recipientError) throw recipientError;
+  if (!recipient) throw new Error("Não encontramos esse perfil na Nexora.");
+  const { data, error } = await supabase.rpc("nexora_send_gift_free_test", {
+    p_recipient_id: recipient.id,
+    p_gift_code: giftCode,
+    p_quantity: quantity,
+    p_idempotency_key: crypto.randomUUID(),
+  });
+  if (error) throw error;
+  return data as { transfer_id: string; balance: number; replayed: boolean };
+}
+
 /** Subscribe to authoritative wallet and transfer changes for one signed-in user. */
 export function subscribeNexoraWallet(userId: string, onChange: () => void): () => void {
   const supabase = getNexoraWalletClient();
