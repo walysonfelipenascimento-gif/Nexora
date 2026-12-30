@@ -107,8 +107,8 @@ export default function NexoraLiveViewerPage() {
       </div>
       {asset&&<div className={"nl-gift-animation nl-gift-animation-"+asset+(cinematic?" cinematic":" compact")} role="status" aria-live="polite">
         <div className="nl-gift-animation-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-        <div className="nl-gift-animation-art"><img src={activeGift==="pomba-da-paz"?"/gifts/pomba.svg":"/gifts/"+asset+".svg"} alt=""/></div>
-        <div className="nl-gift-animation-caption"><strong>{wallet?.gifts.find(g=>g.code===activeGift)?.name||"Presente especial"}</strong><span>Enviado na Nexora LIVE</span></div>
+        <div className="nl-gift-animation-art"><img src={activeGift==="pomba-da-paz"?"/gifts/pomba-live.svg":"/gifts/"+asset+".svg"} alt=""/></div>
+        <div className="nl-gift-animation-caption"><strong>{wallet?.gifts.find(g=>g.code===activeGift)?.name||"Presente especial"}</strong><span>Prévia de presente Nexora</span></div>
         {asset==="pomba"&&<div className="nl-gift-animation-wind" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>}
         {asset==="universo"&&<div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
       </div>}
@@ -124,7 +124,7 @@ export default function NexoraLiveViewerPage() {
       {shareNotice&&<span className="nvl-share-notice" role="status">{shareNotice}</span>}
     </section>
 
-    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>setGiftCode(code)} quantity={quantity} onQuantityChange={setQuantity} variant="send" actionDisabled actionNote="O envio será liberado quando esta LIVE estiver conectada a uma sessão ativa." onAction={()=>{}} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} error={giftError} notice={giftNotice} />}
+    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" actionDisabled actionNote="O envio será liberado quando esta LIVE estiver conectada a uma sessão ativa." onAction={()=>{}} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} error={giftError} notice={giftNotice} />}
 
     {panel&&<div className="nvl-sheet-backdrop" onClick={()=>setPanel(null)}><section className="nvl-info-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="nvl-sheet-grabber"/><header><b>{panel==="comments"?"Comentários":panel==="people"?"Pessoas assistindo":"Opções da LIVE"}</b><button onClick={()=>setPanel(null)} aria-label="Fechar">×</button></header>
       {panel==="comments"?<><div className="nvl-sheet-comments">{comments.map(item=><p key={item.id}><b>{item.username}</b> {item.text}</p>)}</div><form className="nvl-sheet-composer" onSubmit={sendComment}><input value={comment} onChange={e=>setComment(e.target.value)} placeholder="Escreva um comentário…"/><button>Enviar</button></form></>:panel==="people"?<div className="nvl-empty-state"><Icon name="users"/><b>Lista de espectadores</b><span>Os perfis aparecem quando a sala fornecer participantes conectados.</span></div>:<div className="nvl-more-options"><button onClick={()=>void shareLive()}><Icon name="share"/> Compartilhar LIVE</button><button onClick={()=>setPanel(null)}><Icon name="users"/> Continuar assistindo</button><button onClick={()=>router.back()}><Icon name="flag"/> Sair da LIVE</button></div>}
