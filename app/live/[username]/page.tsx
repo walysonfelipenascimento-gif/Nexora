@@ -49,7 +49,6 @@ export default function NexoraLiveViewerPage() {
   useEffect(()=>{
     const userId=wallet?.userId;
     if(!userId)return;
-    let active=true;
     const refresh=()=>{
       if(document.visibilityState!=="visible")return;
       void refreshWallet().catch(()=>undefined);
@@ -58,7 +57,6 @@ export default function NexoraLiveViewerPage() {
     window.addEventListener("focus",refresh);
     document.addEventListener("visibilitychange",refresh);
     return ()=>{
-      active=false;
       unsubscribe();
       window.removeEventListener("focus",refresh);
       document.removeEventListener("visibilitychange",refresh);
