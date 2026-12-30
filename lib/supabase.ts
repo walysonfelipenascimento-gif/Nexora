@@ -21,6 +21,8 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
 /** Wallet-only client; does not activate the rest of the staged backend. */
 export function getNexoraWalletClient(): SupabaseClient | null {
   if (typeof window === "undefined") return null;
+  const sharedClient = getSupabaseBrowserClient();
+  if (sharedClient) return sharedClient;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { loadNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
+import { loadNexoraWallet, sendFreeNexoraGiftTest, subscribeNexoraWallet, type NexoraWalletSnapshot } from "../../../lib/nexoraWallet";
 import "./viewer.css";
+import GiftPanel from "../../../components/gifts/GiftPanel";
 
 type ViewerComment = { id: number; username: string; text: string; gift?: boolean };
 const giftAssets: Record<string,string> = {
@@ -28,6 +29,7 @@ export default function NexoraLiveViewerPage() {
   const [quantity,setQuantity] = useState(1);
   const [giftError,setGiftError] = useState("");
   const [giftNotice,setGiftNotice] = useState("");
+  const [giftSending,setGiftSending] = useState(false);
   const [activeGift,setActiveGift] = useState<string|null>(null);
   const [comments,setComments] = useState<ViewerComment[]>([]);
   const [comment,setComment] = useState("");
@@ -45,19 +47,42 @@ export default function NexoraLiveViewerPage() {
   },[]);
   useEffect(()=>()=>{if(timer.current)window.clearTimeout(timer.current)},[]);
 
+  useEffect(()=>{
+    const userId=wallet?.userId;
+    if(!userId)return;
+    const refresh=()=>{
+      if(document.visibilityState!=="visible")return;
+      void refreshWallet().catch(()=>undefined);
+    };
+    const unsubscribe=subscribeNexoraWallet(userId,refresh);
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{
+      unsubscribe();
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",refresh);
+    };
+  },[wallet?.userId,refreshWallet]);
+
   function openGifts(){
     setGiftOpen(true);setGiftError("");setGiftNotice("");
     void refreshWallet().catch(error=>setGiftError(error instanceof Error?error.message:"Não foi possível carregar os presentes."));
   }
-  function previewGift(){
+  async function sendFreeTestGift(){
     if(!giftCode || !wallet)return;
     const gift=wallet.gifts.find(item=>item.code===giftCode);
     if(!gift)return;
-    setGiftError("");
-    setGiftNotice("Prévia visual de "+gift.name+". Nenhuma moeda foi movimentada.");
-    if(timer.current)window.clearTimeout(timer.current);
-    setActiveGift(giftCode);
-    timer.current=window.setTimeout(()=>setActiveGift(null),durations[giftCode]||5000);
+    setGiftError("");setGiftNotice("");setGiftSending(true);
+    try{
+      await sendFreeNexoraGiftTest(owner,giftCode,quantity);
+      setGiftNotice(quantity>1?quantity+"x "+gift.name+" enviado(s) gratuitamente para teste.":"Presente "+gift.name+" enviado gratuitamente para teste.");
+      if(timer.current)window.clearTimeout(timer.current);
+      setActiveGift(giftCode);
+      timer.current=window.setTimeout(()=>setActiveGift(null),durations[giftCode]||5000);
+      await refreshWallet();
+    }catch(error){
+      setGiftError(error instanceof Error?error.message:"Não foi possível enviar o presente de teste.");
+    }finally{setGiftSending(false);}
   }
   function sendComment(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();const clean=comment.trim();if(!clean)return;
@@ -89,8 +114,8 @@ export default function NexoraLiveViewerPage() {
       </div>
       {asset&&<div className={"nl-gift-animation nl-gift-animation-"+asset+(cinematic?" cinematic":" compact")} role="status" aria-live="polite">
         <div className="nl-gift-animation-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-        <div className="nl-gift-animation-art"><img src={activeGift==="pomba-da-paz"?"/gifts/pomba.svg":"/gifts/"+asset+".svg"} alt=""/></div>
-        <div className="nl-gift-animation-caption"><strong>{wallet?.gifts.find(g=>g.code===activeGift)?.name||"Presente especial"}</strong><span>Enviado na Nexora LIVE</span></div>
+        <div className="nl-gift-animation-art"><img src={activeGift==="pomba-da-paz"?"/gifts/pomba-live.svg":"/gifts/"+asset+".svg"} alt=""/></div>
+        <div className="nl-gift-animation-caption"><strong>{wallet?.gifts.find(g=>g.code===activeGift)?.name||"Presente especial"}</strong><span>Prévia de presente Nexora</span></div>
         {asset==="pomba"&&<div className="nl-gift-animation-wind" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>}
         {asset==="universo"&&<div className="nl-gift-animation-aurora" aria-hidden="true"><i/><i/><i/></div>}
       </div>}
@@ -106,15 +131,7 @@ export default function NexoraLiveViewerPage() {
       {shareNotice&&<span className="nvl-share-notice" role="status">{shareNotice}</span>}
     </section>
 
-    {giftOpen&&<div className="nvl-sheet-backdrop" onClick={()=>setGiftOpen(false)}><section className="nvl-gift-sheet" role="dialog" aria-modal="true" aria-label="Presentes da LIVE" onClick={e=>e.stopPropagation()}>
-      <div className="nvl-sheet-grabber"/><header><div><b>Presentes</b><small>Para @{owner} · {wallet?wallet.balance.toLocaleString("pt-BR")+" moedas":"carregando carteira…"}</small></div><button onClick={()=>setGiftOpen(false)} aria-label="Fechar">×</button></header>
-      <div className="nvl-gift-grid">{(wallet?.gifts||[]).map(gift=><button key={gift.code} className={giftCode===gift.code?"selected":""} aria-pressed={giftCode===gift.code} onClick={()=>setGiftCode(gift.code)}><span className="nvl-gift-art"><img src={gift.code==="pomba-da-paz"?"/gifts/pomba-live.svg":"/gifts/"+(giftAssets[gift.code]||"universo")+".svg"} alt=""/></span><b>{gift.name}</b><small>{gift.coin_cost.toLocaleString("pt-BR")} moedas</small></button>)}</div>
-      <div className="nvl-quantity"><span>Quantidade</span><div>{[1,5,10,20].map(n=><button key={n} className={quantity===n?"selected":""} onClick={()=>setQuantity(n)}>{n}×</button>)}</div></div>
-      <div className="nvl-total"><span>Total</span><b>{total.toLocaleString("pt-BR")} moedas</b></div>
-      <button className="nvl-send-gift" disabled={!wallet||!selected} onClick={previewGift}>Pré-visualizar animação</button>
-      <small className="nvl-gift-foot">O catálogo e o saldo são consultados na carteira. O envio real só será liberado quando esta tela estiver vinculada a uma sessão LIVE ativa, evitando transferências fora de uma transmissão.</small>
-      {giftError&&<p className="nvl-error" role="alert">{giftError}</p>}{giftNotice&&<p className="nvl-success" role="status">{giftNotice}</p>}
-    </section></div>}
+    {giftOpen&&<GiftPanel gifts={wallet?.gifts || []} balance={wallet?.balance ?? 0} selectedCode={giftCode} onSelect={code=>{setGiftCode(code);setQuantity(1);setGiftError("");setGiftNotice("");}} quantity={quantity} onQuantityChange={setQuantity} variant="send" freeTest actionNote="Modo de teste gratuito: nenhum saldo será descontado." busy={giftSending} onAction={()=>void sendFreeTestGift()} onClose={()=>setGiftOpen(false)} loading={!wallet&&!giftError} busy={false} error={giftError} notice={giftNotice} /> }
 
     {panel&&<div className="nvl-sheet-backdrop" onClick={()=>setPanel(null)}><section className="nvl-info-sheet" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="nvl-sheet-grabber"/><header><b>{panel==="comments"?"Comentários":panel==="people"?"Pessoas assistindo":"Opções da LIVE"}</b><button onClick={()=>setPanel(null)} aria-label="Fechar">×</button></header>
       {panel==="comments"?<><div className="nvl-sheet-comments">{comments.map(item=><p key={item.id}><b>{item.username}</b> {item.text}</p>)}</div><form className="nvl-sheet-composer" onSubmit={sendComment}><input value={comment} onChange={e=>setComment(e.target.value)} placeholder="Escreva um comentário…"/><button>Enviar</button></form></>:panel==="people"?<div className="nvl-empty-state"><Icon name="users"/><b>Lista de espectadores</b><span>Os perfis aparecem quando a sala fornecer participantes conectados.</span></div>:<div className="nvl-more-options"><button onClick={()=>void shareLive()}><Icon name="share"/> Compartilhar LIVE</button><button onClick={()=>setPanel(null)}><Icon name="users"/> Continuar assistindo</button><button onClick={()=>router.back()}><Icon name="flag"/> Sair da LIVE</button></div>}
