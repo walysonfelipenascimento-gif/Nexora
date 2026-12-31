@@ -36,6 +36,7 @@ export default function PesquisarPage() {
   const [posts, setPosts] = useState<DiscoverPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
+  const [openedPost, setOpenedPost] = useState<DiscoverPost | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -143,10 +144,10 @@ export default function PesquisarPage() {
           {[0, 1].map(column => (
             <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
               {visiblePosts.filter((_, index) => index % 2 === column).map(post => (
-                <Link className="discover-tile" href={post.profile?.username ? `/perfil/${post.profile.username}` : "/perfil"} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
+                <button className="discover-tile" type="button" onClick={() => setOpenedPost(post)} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
                   {post.media_type === "video" ? <video src={post.image_url} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" onLoadedMetadata={event => { const video = event.currentTarget; try { video.currentTime = Math.min(0.12, Math.max(0, video.duration / 20)); } catch { video.pause(); } }} onSeeked={event => event.currentTarget.pause()} /> : <img src={post.image_url} alt={post.caption || "Publicação da Nexora"} loading="lazy" decoding="async" />}
                   {post.post_type === "reel" && <span className="discover-video-mark" aria-label="Reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></span>}
-                </Link>
+                </button>
               ))}
             </div>
           ))}
@@ -156,6 +157,22 @@ export default function PesquisarPage() {
           <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
           <p>{query.trim() ? "Nenhuma publicação encontrada para essa pesquisa." : "As publicações aparecerão aqui quando houver conteúdo público disponível."}</p>
         </section>
+      )}
+
+      {openedPost && (
+        <div className="discover-post-backdrop" role="presentation" onClick={() => setOpenedPost(null)}>
+          <section className="discover-post-viewer" role="dialog" aria-modal="true" aria-label="Visualização da publicação" onClick={event => event.stopPropagation()}>
+            <header className="discover-post-header">
+              <div className="discover-post-author"><span className="discover-post-avatar">{(openedPost.profile?.display_name || openedPost.profile?.username || "N").slice(0,1).toUpperCase()}</span><div><strong>{openedPost.profile?.display_name || "Criador Nexora"}</strong><small>@{openedPost.profile?.username || "perfil"}</small></div></div>
+              <button type="button" className="discover-post-close" onClick={() => setOpenedPost(null)} aria-label="Fechar publicação">×</button>
+            </header>
+            <div className="discover-post-media">
+              {openedPost.media_type === "video" ? <video src={openedPost.image_url} controls playsInline preload="metadata" /> : <img src={openedPost.image_url} alt={openedPost.caption || "Publicação da Nexora"} />}
+            </div>
+            <div className="discover-post-caption"><strong>@{openedPost.profile?.username || "perfil"}</strong>{openedPost.caption || "Publicação na Nexora."}</div>
+            {openedPost.profile?.username && <Link className="discover-post-profile" href={"/perfil/" + openedPost.profile.username}>Ver perfil do criador <span>↗</span></Link>}
+          </section>
+        </div>
       )}
 
       <style jsx>{`
@@ -184,8 +201,21 @@ export default function PesquisarPage() {
         .discover-column{display:flex;flex-direction:column;gap:4px;min-width:0}
         .discover-column-left{padding-top:clamp(112px,23vw,170px)}
         .discover-column-right{padding-top:0}
-        .discover-tile{position:relative;display:block;aspect-ratio:1/1;min-width:0;overflow:hidden;background:#11101a;text-decoration:none}
+        .discover-tile{position:relative;display:block;width:100%;padding:0;border:0;aspect-ratio:1/1;min-width:0;overflow:hidden;background:#11101a;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
         .discover-tile img,.discover-tile video{display:block;width:100%;height:100%;object-fit:cover}
+        .discover-tile:focus-visible{outline:2px solid #bda1fa;outline-offset:-3px}
+        .discover-post-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#030208ef;backdrop-filter:blur(14px)}
+        .discover-post-viewer{width:min(100%,560px);max-height:min(92dvh,900px);overflow:auto;border:1px solid #ffffff18;border-radius:18px;background:#11101b;box-shadow:0 24px 90px #000a}
+        .discover-post-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px}
+        .discover-post-author{display:flex;align-items:center;gap:10px;min-width:0}
+        .discover-post-author>div{display:flex;flex-direction:column;gap:2px}.discover-post-author strong{font-size:13px;color:#f8f6ff}.discover-post-author small{font-size:11px;color:#a9a3b4}
+        .discover-post-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#28c8e8,#9a65ef,#e35ac9);color:#fff;font-weight:800}
+        .discover-post-close{width:36px;height:36px;border:0;border-radius:50%;background:#ffffff10;color:#fff;font-size:25px}
+        .discover-post-media{display:grid;place-items:center;max-height:66dvh;background:#05050a}
+        .discover-post-media img,.discover-post-media video{display:block;max-width:100%;max-height:66dvh;object-fit:contain}
+        .discover-post-caption{padding:14px 16px;color:#e7e2ef;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+        .discover-post-caption strong{margin-right:8px;color:#fff}
+        .discover-post-profile{display:flex;justify-content:space-between;align-items:center;margin:0 16px 15px;padding:12px 14px;border:1px solid #ffffff18;border-radius:12px;color:#c6a9ff;text-decoration:none;font-size:13px}
         .discover-video-mark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0908119c;color:#fff}
         .discover-video-mark svg{width:17px;height:17px;fill:currentColor}
         .discover-loading{padding:30px 26px;color:#9e98aa;font-size:12px}
