@@ -142,7 +142,10 @@ function VideoCover({ src, title }: { src: string; title: string }) {
   return (
     <span ref={hostRef} className="discover-video-frame" aria-label={failed ? "Capa do vídeo indisponível" : title}>
       {cover ? (
-        <img className="discover-media discover-video-cover" src={cover} alt={title} decoding="async" />
+        <>
+          <img className="discover-video-backdrop" src={cover} alt="" aria-hidden="true" decoding="async" />
+          <img className="discover-media discover-video-cover" src={cover} alt={title} decoding="async" />
+        </>
       ) : (
         <span className={`discover-video-fallback${failed ? " is-failed" : ""}`} aria-hidden="true">
           <span className="discover-video-fallback-icon">{failed ? "!" : "▶"}</span>
@@ -267,8 +270,8 @@ export default function PesquisarPage() {
         .discover-column{display:flex;flex-direction:column;gap:10px;min-width:0}
         .discover-column-left{padding-top:clamp(58px,19vw,112px)}
         .discover-column-right{padding-top:0}
-        .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;contain:layout paint;background:#171020;text-decoration:none}
-        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.discover-video-frame{position:absolute;inset:0;display:block;width:100%;height:100%;background:#171020}.discover-video-cover{object-fit:contain;background:#171020}.discover-video-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(127,76,190,.34),transparent 48%),linear-gradient(145deg,#20152d,#0d0915)}.discover-video-fallback-icon{display:grid;place-items:center;width:42px;height:42px;padding-left:3px;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:rgba(10,7,16,.5);font-size:17px}.discover-video-fallback.is-failed{background:linear-gradient(145deg,#241731,#100b19)}
+        .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;contain:layout paint;background:radial-gradient(ellipse at 50% 45%,rgba(104,66,151,.22),transparent 62%),linear-gradient(145deg,#1b1227,#100b18);text-decoration:none}
+        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.discover-video-frame{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(104,66,151,.22),transparent 62%),linear-gradient(145deg,#1b1227,#100b18)}.discover-video-backdrop{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;object-position:center;filter:blur(20px) saturate(1.18) brightness(.62);transform:scale(1.04);opacity:.9}.discover-video-cover{position:absolute;z-index:1;inset:0;object-fit:contain;object-position:center;background:transparent}.discover-video-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(127,76,190,.34),transparent 48%),linear-gradient(145deg,#20152d,#0d0915)}.discover-video-fallback-icon{display:grid;place-items:center;width:42px;height:42px;padding-left:3px;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:rgba(10,7,16,.5);font-size:17px}.discover-video-fallback.is-failed{background:linear-gradient(145deg,#241731,#100b19)}
         .discover-video-indicator{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:rgba(7,5,13,.72);color:#fff;backdrop-filter:blur(8px)}
         .discover-video-indicator svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
         .discover-people{padding:0 13px 8px}.discover-people h3{margin:0 0 10px;font-size:13px}
