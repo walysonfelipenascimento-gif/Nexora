@@ -48,6 +48,8 @@ export default function PesquisarPage() {
   const [loading, setLoading] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
   const [selectedPost, setSelectedPost] = useState<DiscoverPost | null>(null);
+  const [profiles, setProfiles] = useState<{username:string;display_name:string|null}[]>([]);
+  const [profilesLoading, setProfilesLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -85,6 +87,26 @@ export default function PesquisarPage() {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    if (activeTab !== "Pessoas") return;
+    let alive = true;
+    async function loadProfiles() {
+      setProfilesLoading(true);
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) { if (alive) { setProfiles([]); setProfilesLoading(false); } return; }
+      const { data, error } = await supabase.from("profiles").select("username,display_name").order("username", { ascending: true }).limit(100);
+      if (!alive) return;
+      setProfiles(error ? [] : (data || []).filter((profile: any) => Boolean(profile.username)));
+      setProfilesLoading(false);
+    }
+    void loadProfiles();
+    return () => { alive = false; };
+  }, [activeTab]);
+
+  const visibleProfiles = useMemo(() => {
+    const term = query.trim().replace(/^@/, "").toLocaleLowerCase("pt-BR");
+    return profiles.filter(profile => !term || (profile.username + " " + (profile.display_name || "")).toLocaleLowerCase("pt-BR").includes(term));
+  }, [profiles, query]);
   const visiblePosts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("pt-BR");
     const sourcePosts = activeTab === "Para você" || activeTab === "Posts"
@@ -156,11 +178,17 @@ export default function PesquisarPage() {
       </nav>
 
       {activeTab === "Pessoas" ? (
-        <section className="discover-empty" aria-live="polite">
-          <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4.4"/></svg></span>
-          <p>{query.trim() ? "Nenhum perfil público correspondente foi encontrado." : "Os perfis públicos aparecerão aqui."}</p>
-        </section>
-      ) : loading ? (
+        profilesLoading ? <div className="discover-loading" role="status">Carregando pessoas...</div> : visibleProfiles.length ? (
+          <section className="discover-people" aria-label="Pessoas na Nexora">
+            {visibleProfiles.map(profile => (
+              <Link className="discover-person" href={`/perfil?username=${encodeURIComponent(profile.username)}`} key={profile.username}>
+                <span className="discover-avatar">{(profile.display_name || profile.username).slice(0,1).toLocaleUpperCase("pt-BR")}</span>
+                <span><strong>{profile.display_name || profile.username}</strong><small>@{profile.username}</small></span>
+              </Link>
+            ))}
+          </section>
+        ) : <section className="discover-empty"><p>{query.trim() ? "Nenhum perfil público encontrado." : "Ainda não há perfis públicos para exibir."}</p></section>
+      )      ) : loading ? (
         <div className="discover-loading" role="status">Carregando publicações...</div>
       ) : visiblePosts.length ? (
         <section className="discover-grid" aria-label="Publicações para descobrir">
@@ -226,6 +254,10 @@ export default function PesquisarPage() {
         .discover-video-mark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0908119c;color:#fff}
         .discover-video-mark svg{width:17px;height:17px;fill:currentColor}
         .discover-loading{padding:30px 26px;color:#9e98aa;font-size:12px}
+        .discover-people{display:grid;gap:9px;padding:0 14px}
+        .discover-person{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff12;border-radius:15px;background:#151321;color:#fff;text-decoration:none}
+        .discover-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22d6f5,#805dff 60%,#e65bd8);color:#090611;font-weight:850}
+        .discover-person strong,.discover-person small{display:block}.discover-person small{margin-top:3px;color:#aaa2b7;font-size:11px}
         .discover-tile video{object-fit:contain;background:#080811}
         .discover-post-viewer{position:fixed;z-index:1000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);background:rgba(5,4,10,.97);backdrop-filter:blur(18px)}
         .discover-viewer-header{display:flex;align-items:center;justify-content:space-between;width:min(100%,620px);padding:0 2px 14px;color:#fff}
