@@ -130,6 +130,9 @@ export default function ReelsPage() {
   const [publishedReels, setPublishedReels] = useState<Reel[]>([]);
   const [index, setIndex] = useState(0);
   const [discoverScopeIds, setDiscoverScopeIds] = useState<string[]>([]);
+  const [reelControlsVisible, setReelControlsVisible] = useState(true);
+  const reelControlsTimer = useRef<number | null>(null);
+  const reelHoldTimer = useRef<number | null>(null);
   const [liked, setLiked] = useState<Record<string | number, boolean>>({});
   const [saved, setSaved] = useState<Record<string | number, boolean>>({});
   const [reposted, setReposted] = useState<Record<string | number, boolean>>({});
@@ -273,6 +276,29 @@ export default function ReelsPage() {
   }, [index]);
 
   useEffect(() => {
+    setReelControlsVisible(true);
+    if (reelControlsTimer.current !== null) window.clearTimeout(reelControlsTimer.current);
+    reelControlsTimer.current = window.setTimeout(() => setReelControlsVisible(false), 4200);
+    return () => { if (reelControlsTimer.current !== null) window.clearTimeout(reelControlsTimer.current); };
+  }, [index]);
+
+  function revealReelControls() {
+    setReelControlsVisible(true);
+    if (reelControlsTimer.current !== null) window.clearTimeout(reelControlsTimer.current);
+    reelControlsTimer.current = window.setTimeout(() => setReelControlsVisible(false), 3000);
+  }
+
+  function startRevealHold() {
+    if (reelHoldTimer.current !== null) window.clearTimeout(reelHoldTimer.current);
+    reelHoldTimer.current = window.setTimeout(revealReelControls, 420);
+  }
+
+  function cancelRevealHold() {
+    if (reelHoldTimer.current !== null) window.clearTimeout(reelHoldTimer.current);
+    reelHoldTimer.current = null;
+  }
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video || paused || commentsOpen || creatorTools || videoFailed) {
       video?.pause();
@@ -402,6 +428,8 @@ export default function ReelsPage() {
         .reels-mark { display:grid; place-items:center; width:32px; height:32px; border-radius:11px; font-size:20px; font-weight:900; background:linear-gradient(140deg,#49e5ff,#8b65ff 60%,#e05cff); box-shadow:0 0 22px #7764ff60; }
         .reels-top-label { font-size:12px; color:#d8d8e8; border:1px solid #ffffff24; background:#10111caa; border-radius:20px; padding:8px 11px; backdrop-filter:blur(12px); }
         .reel-stage { position:relative; width:100%; height:100%; max-width:560px; margin:auto; overflow:hidden; background:#12121d; }
+        .reel-stage.controls-hidden .reel-top-controls,.reel-stage.controls-hidden .reel-side-actions,.reel-stage.controls-hidden .reel-info,.reel-stage.controls-hidden .reel-progress{opacity:0;pointer-events:none;transition:opacity .24s ease}
+        .reel-stage.controls-visible .reel-top-controls,.reel-stage.controls-visible .reel-side-actions,.reel-stage.controls-visible .reel-info,.reel-stage.controls-visible .reel-progress{opacity:1;transition:opacity .24s ease}
         .reel-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#12121d; touch-action:pan-x; }
          .reel-nature-label { position:absolute; z-index:2; top:24%; left:7%; right:20%; display:flex; flex-direction:column; gap:8px; pointer-events:none; animation:meme-pop .65s ease-out both; text-shadow:0 2px 18px #000b; }
          .reel-nature-label span { align-self:flex-start; padding:7px 10px; border:1px solid #ffffff55; border-radius:999px; background:#071a19a6; color:#baf8e4; font-size:9px; font-weight:900; letter-spacing:1.5px; backdrop-filter:blur(12px); }
@@ -477,7 +505,8 @@ export default function ReelsPage() {
         </div>
       </header>
 
-      <section className="reel-stage" aria-label="Visualizador de Reels"
+      <section className={`reel-stage ${reelControlsVisible ? "controls-visible" : "controls-hidden"}`} aria-label="Visualizador de Reels"
+        onPointerDown={startRevealHold} onPointerUp={cancelRevealHold} onPointerCancel={cancelRevealHold} onPointerLeave={cancelRevealHold}
         onWheel={(event) => { if (commentsOpen || creatorTools) return; const now = Date.now(); if (Math.abs(event.deltaY) > 35 && now - lastWheelMove.current > 520) { move(event.deltaY > 0 ? 1 : -1); lastWheelMove.current = now; } }}
         onTouchStart={(event) => { const t = event.touches[0]; touchStart.current = t ? { x: t.clientX, y: t.clientY } : null; }}
         onTouchEnd={(event) => {
