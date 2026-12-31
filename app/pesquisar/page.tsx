@@ -47,6 +47,7 @@ export default function PesquisarPage() {
   const [posts, setPosts] = useState<DiscoverPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
+  const [selectedPost, setSelectedPost] = useState<DiscoverPost | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -105,22 +106,8 @@ export default function PesquisarPage() {
       router.push(`/reels?scope=discover&ids=${encodeURIComponent(reelIds.join(","))}#reel-${encodeURIComponent(post.id)}`);
       return;
     }
-
-    try {
-      window.sessionStorage.setItem("nexora-discover-feed-post-v1", JSON.stringify({
-        id: post.id,
-        caption: post.caption || "",
-        image: post.image_url,
-        mediaType: post.media_type === "video" ? "video" : "image",
-        name: post.editorial ? "Nexora · Inspiração" : post.profile?.display_name || post.profile?.username || "Criador Nexora",
-        username: post.editorial ? "nexora" : post.profile?.username || "criador",
-      }));
-    } catch {
-      // A navegação para o Feed continua; o Feed preserva seu conteúdo padrão.
-    }
-    router.push(`/?discoverPost=${encodeURIComponent(post.id)}`);
+    setSelectedPost(post);
   }
-
   function startVoiceSearch() {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) { setVoiceActive(false); return; }
@@ -195,6 +182,18 @@ export default function PesquisarPage() {
         </section>
       )}
 
+      {selectedPost && (
+        <section className="discover-post-viewer" role="dialog" aria-modal="true" aria-label="Publicação em Descobrir">
+          <header className="discover-viewer-header">
+            <button type="button" onClick={() => setSelectedPost(null)}>‹ Voltar a Descobrir</button>
+            <span>{selectedPost.editorial ? "Inspiração Nexora" : "Publicação"}</span>
+          </header>
+          <div className="discover-viewer-media">
+            {selectedPost.media_type === "video" ? <video src={selectedPost.image_url} controls playsInline preload="metadata" /> : <img src={selectedPost.image_url} alt={selectedPost.caption || "Publicação"} />}
+          </div>
+          <p className="discover-viewer-caption">{selectedPost.caption}</p>
+        </section>
+      )}
       <style jsx>{`
         .discover-page{position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 17px) 0 calc(28px + env(safe-area-inset-bottom));color:#f7f5fc;background:#090811}
         .discover-aurora{position:absolute;z-index:-1;top:-170px;left:10%;width:80%;height:340px;pointer-events:none;background:radial-gradient(ellipse at 18% 35%,#087f9c26,transparent 50%),radial-gradient(ellipse at 82% 20%,#a32ce02a,transparent 48%);filter:blur(34px)}
@@ -227,6 +226,13 @@ export default function PesquisarPage() {
         .discover-video-mark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0908119c;color:#fff}
         .discover-video-mark svg{width:17px;height:17px;fill:currentColor}
         .discover-loading{padding:30px 26px;color:#9e98aa;font-size:12px}
+        .discover-tile video{object-fit:contain;background:#080811}
+        .discover-post-viewer{position:fixed;z-index:1000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);background:rgba(5,4,10,.97);backdrop-filter:blur(18px)}
+        .discover-viewer-header{display:flex;align-items:center;justify-content:space-between;width:min(100%,620px);padding:0 2px 14px;color:#fff}
+        .discover-viewer-header button{border:0;background:transparent;color:#fff;font:inherit;padding:10px 4px}
+        .discover-viewer-media{display:grid;place-items:center;width:min(100%,620px);max-height:68dvh;overflow:hidden;border-radius:12px;background:#11101a}
+        .discover-viewer-media img,.discover-viewer-media video{display:block;width:100%;max-height:68dvh;object-fit:contain}
+        .discover-viewer-caption{width:min(100%,620px);padding:16px 2px;color:#f4f0fb;font-size:14px;line-height:1.55}
         .discover-empty{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:25px 35px;text-align:center;color:#a9a3b4}
         .discover-empty p{max-width:320px;margin:0;font-size:13px;line-height:1.55}
         .discover-empty-symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:#a77cff16;color:#bda1fa}
