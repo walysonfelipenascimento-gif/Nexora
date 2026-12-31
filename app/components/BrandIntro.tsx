@@ -11,6 +11,10 @@ export default function BrandIntro() {
   const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
+    if (pathname === "/pesquisar" || pathname.startsWith("/pesquisar/")) {
+      setVisible(false);
+      return;
+    }
     try {
       if (window.sessionStorage.getItem("nexora-intro-seen") === "1") return;
       window.sessionStorage.setItem("nexora-intro-seen", "1");
@@ -26,7 +30,7 @@ export default function BrandIntro() {
       setVisible(false);
     }, INTRO_DURATION);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [pathname]);
 
   if (!visible || pathname === "/pesquisar" || pathname.startsWith("/pesquisar/")) return null;
 
