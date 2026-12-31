@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
+import { GABRIEL_MEMORIAL, GABRIEL_MEMORIAL_POSTS } from "../../lib/nexora/gabriel-memorial";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
 type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string; media_type?: "image" | "video" | null; post_type?: "post" | "reel" | null };
+const memorialAuthorId = "memorial-gabriel-felix";
+const memorialProfile: Profile = { id: memorialAuthorId, username: GABRIEL_MEMORIAL.username, display_name: GABRIEL_MEMORIAL.name, bio: GABRIEL_MEMORIAL.disclosure, avatar_url: GABRIEL_MEMORIAL.avatar };
+const feedFallbackPosts: Post[] = GABRIEL_MEMORIAL_POSTS.map((item) => ({ id: String(item.id), user_id: memorialAuthorId, caption: item.caption, image_url: item.url, created_at: "", media_type: item.type, post_type: item.type === "video" ? "reel" : "post" }));
 type Kind = "todos" | "pessoas" | "posts" | "reels" | "comentarios" | "musicas" | "hashtags";
 type MusicResult = { title: string; artist: string; sourceUrl: string; imageUrl?: string | null; notice?: string };
 type LocalComment = { postId: number; text: string };
@@ -90,15 +94,17 @@ export default function PesquisarPage() {
             }
           } catch { foundComments = []; }
         }
-        const authorIds = [...new Set(foundPosts.map(post => post.user_id))];
-        let authorMap: Record<string, Profile> = {};
+        const fallbackMatches = (post: Post) => !term || [post.caption || "", GABRIEL_MEMORIAL.name, GABRIEL_MEMORIAL.username].join(" ").toLowerCase().includes(term.toLowerCase());
+        const sourcePosts = [...foundPosts, ...feedFallbackPosts.filter(post => fallbackMatches(post) && !foundPosts.some(remote => remote.id === post.id))];
+        const authorIds = [...new Set(sourcePosts.map(post => post.user_id).filter(id => id !== memorialAuthorId))];
+        let authorMap: Record<string, Profile> = { [memorialAuthorId]: memorialProfile };
         if (authorIds.length && supabase) {
           const authors = await supabase.from("profiles").select("id,username,display_name,bio,avatar_url").in("id", authorIds);
           if (authors.error) throw new Error("Não foi possível carregar os perfis das publicações.");
-          authorMap = Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile]));
+          authorMap = { ...authorMap, ...Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile])) };
         }
         setProfiles((profileResult.data || []) as Profile[]);
-        setPosts(kind === "reels" ? foundPosts.filter(post => post.post_type === "reel" && post.media_type === "video") : kind === "posts" ? foundPosts.filter(post => post.post_type !== "reel") : foundPosts);
+        setPosts(kind === "reels" ? sourcePosts.filter(post => post.post_type === "reel" && post.media_type === "video") : kind === "posts" ? sourcePosts.filter(post => post.post_type !== "reel") : sourcePosts);
         setPostAuthors(authorMap);
         setMusicResults(foundMusic);
         setMusicNotice(foundMusicNotice);
@@ -138,7 +144,7 @@ export default function PesquisarPage() {
 
     <section className="discover-content">
       <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
-      {!supabase && (kind === "todos" || kind === "pessoas" || kind === "posts" || kind === "reels" || kind === "hashtags") && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
+
 
 {showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
       {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
@@ -150,7 +156,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={post.post_type === "reel" && post.media_type === "video" ? `/reels?scope=discover&ids=${encodeURIComponent(posts.filter(item => item.post_type === "reel" && item.media_type === "video").map(item => item.id).join(","))}#reel-${encodeURIComponent(post.id)}` : `/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
+      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
     <style jsx>{`
       .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
@@ -200,7 +206,7 @@ export default function PesquisarPage() {
       .discover-verified{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#149de8;color:white;font-size:10px}
       .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
       .discover-post{position:relative;display:flex;min-width:0;flex-direction:column;gap:5px;overflow:hidden;padding:0 0 11px;border:1px solid #67268c65;border-radius:17px;background:#12091d;color:inherit;text-decoration:none}
-      .discover-post>img{width:100%;aspect-ratio:4/4.5;object-fit:cover;background:#1a0d27}
+      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;background:#1a0d27}
       .discover-text-post{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:180px;padding:15px;background:radial-gradient(circle at 100% 0,#6325a65c,transparent 50%),linear-gradient(145deg,#190d2b,#0b1325)}
       .discover-text-post span{font-size:9px;letter-spacing:2px;color:#c994ff;font-weight:900}
       .discover-text-post p{display:-webkit-box;overflow:hidden;margin:0;color:#fff;font-size:13px;font-weight:750;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:5}
