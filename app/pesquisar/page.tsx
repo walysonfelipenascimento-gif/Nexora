@@ -156,7 +156,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid" aria-label="Grade de publicações em duas colunas desencontradas">{[0,1].map((column) => <div className={`discover-post-column ${column === 0 ? "discover-post-column-left" : "discover-post-column-right"}`} key={column}>{posts.filter((_, index) => index % 2 === column).map((post) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className="discover-post" key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div>)}</div></section>}
+      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section nx-discovery-v2"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="nx-discovery-grid" aria-label="Publicações em duas colunas desencontradas">{[0,1].map((column) => <div className={`nx-discovery-column nx-discovery-column-${column === 0 ? "left" : "right"}`} key={column}>{posts.filter((_, index) => index % 2 === column).map((post) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className="nx-discovery-tile" key={post.id}><span className="nx-discovery-media">{post.media_type === "video" && post.image_url ? <video className="nx-discovery-asset" src={post.image_url} muted playsInline loop autoPlay preload="none" aria-hidden="true"/> : post.image_url ? <img className="nx-discovery-asset" src={post.image_url} alt="" loading="lazy"/> : <span className="nx-discovery-text"><span>{post.caption}</span></span>}{post.media_type === "video" && <span className="nx-discovery-video-mark" aria-hidden="true"><ReelMark/></span>}</span></Link>; })}</div>)}</div></section>}
     </section>
     <style jsx>{`
       .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
@@ -232,40 +232,23 @@ export default function PesquisarPage() {
       .discover-section-title{padding:14px 13px 8px;margin:0}
       .discover-section-title h2{font-size:14px;font-weight:650}
       .discover-section-title .discover-spark{display:none}
-      .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;padding:0 14px}
-      .discover-post-column{display:flex;min-width:0;flex-direction:column;gap:14px}
-      .discover-post-column-left{padding-top:clamp(54px,22vw,140px)}
-      .discover-post-column-right{padding-top:0}
-      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:4/5;margin:0;padding:0;border:0;border-radius:0;background:#100b18;isolation:isolate}
-      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
-      .discover-post:focus-visible{outline:2px solid #c58cff;outline-offset:3px}
-      @media (max-width:380px){.discover-post-grid{gap:9px;padding:0 9px}.discover-post-column{gap:9px}.discover-post-column-left{padding-top:clamp(48px,22vw,82px)}}
-      /* Movimento leve e contínuo, sem alterar a composição xadrez aprovada. */
-      .discover-header,.discover-search-wrap{animation:discoverEnter .42s cubic-bezier(.2,.75,.25,1) both}
-      .discover-tabs{animation:discoverEnter .48s cubic-bezier(.2,.75,.25,1) both}
-      .discover-tabs button{transition:color .22s ease,opacity .22s ease}
-      .discover-tabs button.selected:after{transform:scaleX(1);transform-origin:center;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-      .discover-tabs button:not(.selected):after{transform:scaleX(0)}
-      .discover-search{transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
-      .discover-search:focus-within{border-color:#b58be8a8;box-shadow:0 0 0 3px #a855f71a,0 0 22px #a855f71c}
-      .discover-post{animation:discoverTileIn .48s cubic-bezier(.2,.75,.25,1) both;transition:filter .2s ease}
-      .discover-post:nth-child(4n+1){animation-delay:.025s}
-      .discover-post:nth-child(4n+2){animation-delay:.075s}
-      .discover-post:nth-child(4n+3){animation-delay:.11s}
-      .discover-post:nth-child(4n){animation-delay:.15s}
-      .discover-post:active{filter:brightness(.82)}
-      .discover-post>img,.discover-post>video{transition:transform .55s cubic-bezier(.2,.7,.2,1);backface-visibility:hidden}
-      .discover-media-mark{pointer-events:none;box-shadow:0 2px 12px #0005}
-      @keyframes discoverEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-      @keyframes discoverTileIn{from{opacity:0;transform:translateY(7px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
-      @media(hover:hover){.discover-post:hover>img,.discover-post:hover>video{transform:scale(1.025)}}
-      @media(prefers-reduced-motion:reduce){.discover-header,.discover-search-wrap,.discover-tabs,.discover-post{animation:none!important}.discover-tabs button,.discover-tabs button:after,.discover-search,.discover-post,.discover-post>img,.discover-post>video{transition:none!important}}
-      .discover-post>img,.discover-post>video{position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
-      .discover-text-post{position:absolute;inset:0;display:flex;width:100%;height:100%;min-height:0;align-items:center;justify-content:center;box-sizing:border-box;padding:15px;border:0;border-radius:0}
-      .discover-text-post p{font-size:12px}
-      .discover-media-mark{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#090511a8;color:#fff;backdrop-filter:blur(8px)}.discover-media-mark svg{width:18px;height:18px;display:block}
-      .discover-results-section:has(.discover-post-grid){margin:0}
-      .discover-results-section:has(.discover-post-grid)>.discover-subheading,.discover-results-section:has(.discover-post-grid)>.discover-note{display:none}
+      /* Descobrir v2: composição isolada, sem herdar regras antigas de cartões ou mídias. */
+      .nx-discovery-v2{margin:0!important;padding:0!important}
+      .nx-discovery-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:0 12px!important}
+      .nx-discovery-column{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;min-width:0!important;margin:0!important;padding:0!important}
+      .nx-discovery-column-left{padding-top:clamp(64px,20vw,128px)!important}
+      .nx-discovery-column-right{padding-top:0!important}
+      .nx-discovery-tile{position:relative!important;display:block!important;width:100%!important;min-width:0!important;aspect-ratio:3/4!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#100b18!important;text-decoration:none!important;isolation:isolate!important}
+      .nx-discovery-media{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#100b18!important}
+      .nx-discovery-asset{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;transform:none!important}
+      .nx-discovery-text{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:16px!important;background:radial-gradient(circle at 100% 0,#6325a65c,transparent 50%),linear-gradient(145deg,#190d2b,#0b1325)!important;color:#fff!important}
+      .nx-discovery-text>span{display:-webkit-box!important;overflow:hidden!important;font-size:12px!important;font-weight:750!important;line-height:1.4!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:5!important}
+      .nx-discovery-video-mark{position:absolute!important;top:9px!important;right:9px!important;z-index:2!important;display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border-radius:7px!important;background:#090511a8!important;color:#fff!important;backdrop-filter:blur(8px)!important}
+      .nx-discovery-video-mark svg{display:block!important;width:18px!important;height:18px!important}
+      .nx-discovery-tile:focus-visible{outline:2px solid #c58cff!important;outline-offset:3px!important}
+      @media(max-width:380px){.nx-discovery-grid{gap:9px!important;padding:0 9px!important}.nx-discovery-column{gap:9px!important}.nx-discovery-column-left{padding-top:clamp(52px,20vw,78px)!important}}
+      @media(hover:hover){.nx-discovery-tile:hover .nx-discovery-asset{transform:scale(1.025)!important;transition:transform .45s ease!important}}
+      @media(prefers-reduced-motion:reduce){.nx-discovery-tile,.nx-discovery-asset{animation:none!important;transition:none!important}}
       .discover-people-list{padding:0 13px}
       .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
       @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
