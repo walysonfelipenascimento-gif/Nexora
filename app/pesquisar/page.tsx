@@ -2,256 +2,158 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getSupabaseBrowserClient } from "../../lib/supabase";
 import { GABRIEL_MEMORIAL, GABRIEL_MEMORIAL_POSTS } from "../../lib/nexora/gabriel-memorial";
 
-type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
-type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string; media_type?: "image" | "video" | null; post_type?: "post" | "reel" | null };
-const memorialAuthorId = "memorial-gabriel-felix";
-const memorialProfile: Profile = { id: memorialAuthorId, username: GABRIEL_MEMORIAL.username, display_name: GABRIEL_MEMORIAL.name, bio: GABRIEL_MEMORIAL.disclosure, avatar_url: GABRIEL_MEMORIAL.avatar };
-const feedFallbackPosts: Post[] = GABRIEL_MEMORIAL_POSTS.map((item) => ({ id: String(item.id), user_id: memorialAuthorId, caption: item.caption, image_url: item.url, created_at: "", media_type: item.type, post_type: item.type === "video" ? "reel" : "post" }));
-type Kind = "todos" | "pessoas" | "posts" | "reels" | "comentarios" | "musicas" | "hashtags";
-type MusicResult = { title: string; artist: string; sourceUrl: string; imageUrl?: string | null; notice?: string };
-type LocalComment = { postId: number; text: string };
+type Kind = "todos" | "reels" | "posts" | "pessoas";
+const feedPosts = GABRIEL_MEMORIAL_POSTS.map((item) => ({
+  id: String(item.id),
+  type: item.type,
+  url: item.url,
+  caption: item.caption,
+  title: item.title,
+}));
 
-
-function Magnifier({ size = 20 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
+function SearchIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
 }
-function BackIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>; }
-function NexoraMark() { return <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="nexora-mark-gradient" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse"><stop stopColor="#20D8FF"/><stop offset=".52" stopColor="#9361FF"/><stop offset="1" stopColor="#F05AE8"/></linearGradient></defs><path d="M7 25V7l18 18V7" fill="none" stroke="url(#nexora-mark-gradient)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>; }
-function ReelMark() { return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/><path d="m7 4.5 3 4M14 4.5l3 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>; }
-function VerifiedMark() { return <span className="discover-verified" aria-label="Verificado">✓</span>; }
-function Avatar({ profile }: { profile: Profile }) {
-  return profile.avatar_url
-    ? <img className="discover-avatar" src={profile.avatar_url} alt="" />
-    : <span className="discover-avatar discover-avatar-fallback">{(profile.display_name || profile.username || "N").slice(0,1).toUpperCase()}</span>;
+function BackIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>;
+}
+function NexoraMark() {
+  return <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="discoverN" x1="3" y1="29" x2="29" y2="3"><stop stopColor="#20d8ff"/><stop offset=".52" stopColor="#9361ff"/><stop offset="1" stopColor="#f05ae8"/></linearGradient></defs><path d="M7 25V7l18 18V7" fill="none" stroke="url(#discoverN)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
 export default function PesquisarPage() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("todos");
-  const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [postAuthors, setPostAuthors] = useState<Record<string, Profile>>({});
-  const [musicResults, setMusicResults] = useState<MusicResult[]>([]);
-  const [musicNotice, setMusicNotice] = useState("");
-  const [localComments, setLocalComments] = useState<LocalComment[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [searched, setSearched] = useState(false);
-  const [supabase, setSupabase] = useState<ReturnType<typeof getSupabaseBrowserClient>>(null);
 
   useEffect(() => {
-    setSupabase(getSupabaseBrowserClient());
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get("q");
-    if (initialQuery) setQuery(initialQuery.slice(0, 100));
+    const initial = new URLSearchParams(window.location.search).get("q");
+    if (initial) setQuery(initial.slice(0, 100));
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    if (query.trim().length < 2 && (kind === "pessoas" || kind === "hashtags")) {
-      setProfiles([]); setPosts([]); setPostAuthors({}); setMusicResults([]); setLocalComments([]); setMusicNotice(""); setLoading(false); setError(""); setSearched(false);
-      return () => { active = false; };
+  const normalized = query.trim().toLocaleLowerCase("pt-BR");
+  const visiblePosts = useMemo(() => {
+    let list = feedPosts;
+    if (kind === "reels") list = list.filter((post) => post.type === "video");
+    if (kind === "posts") list = list.filter((post) => post.type !== "video");
+    if (normalized.startsWith("#")) {
+      const tag = normalized.slice(1);
+      list = list.filter((post) => post.caption.toLocaleLowerCase("pt-BR").includes("#" + tag));
+    } else if (normalized && !normalized.startsWith("@")) {
+      list = list.filter((post) => (post.caption + " " + post.title).toLocaleLowerCase("pt-BR").includes(normalized));
     }
-    const timer = window.setTimeout(async () => {
-      setLoading(true); setError(""); setSearched(true);
-      try {
-        const term = query.trim().length >= 2 ? query.trim().replace(/[,%()]/g, " ") : "";
-        const profileTerm = term.replace(/^@/, "");
-        const shouldFindPeople = Boolean(term) && (kind === "todos" || kind === "pessoas");
-        const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
-        const shouldFindMusic = Boolean(term) && kind === "todos";
-        const shouldFindComments = Boolean(term) && kind === "todos";
-        const [profileResult, postResult] = await Promise.all([
-          shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
-          shouldFindPosts && supabase ? (term ? supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(40) : supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").order("created_at", { ascending: false }).limit(40)) : Promise.resolve({ data: [], error: null })
-        ]);
-        if (!active) return;
-        if (profileResult.error || postResult.error) throw new Error("Não foi possível consultar os resultados agora. Verifique a conexão e as permissões públicas de leitura.");
-        const foundPosts = (postResult.data || []) as Post[];
-        let foundMusic: MusicResult[] = [];
-        let foundMusicNotice = "";
-        if (shouldFindMusic) {
-          try {
-            const musicResponse = await fetch(`/api/musicas/jamendo?q=${encodeURIComponent(query.trim())}`, { cache: "no-store" });
-            const musicPayload = await musicResponse.json().catch(() => ({}));
-            if (musicResponse.ok && Array.isArray(musicPayload.tracks)) foundMusic = musicPayload.tracks as MusicResult[];
-            else foundMusicNotice = musicPayload.message || "O catálogo musical não está disponível neste momento.";
-          } catch { foundMusicNotice = "Não foi possível consultar o catálogo musical agora."; }
-        }
-        let foundComments: LocalComment[] = [];
-        if (shouldFindComments) {
-          try {
-            const stored = JSON.parse(window.localStorage.getItem("nexora-comments-v1") || "{}");
-            if (stored && typeof stored === "object") {
-              foundComments = Object.entries(stored).flatMap(([key, value]) => {
-                if (!key.startsWith("feed-") || !Array.isArray(value)) return [];
-                const postId = Number(key.slice(5));
-                return (value as unknown[]).filter((comment): comment is string => typeof comment === "string" && comment.toLowerCase().includes(query.trim().toLowerCase())).map(text => ({ postId, text }));
-              }).slice(0, 30);
-            }
-          } catch { foundComments = []; }
-        }
-        const fallbackMatches = (post: Post) => !term || [post.caption || "", GABRIEL_MEMORIAL.name, GABRIEL_MEMORIAL.username].join(" ").toLowerCase().includes(term.toLowerCase());
-        const sourcePosts = [...foundPosts, ...feedFallbackPosts.filter(post => fallbackMatches(post) && !foundPosts.some(remote => remote.id === post.id))];
-        const authorIds = [...new Set(sourcePosts.map(post => post.user_id).filter(id => id !== memorialAuthorId))];
-        let authorMap: Record<string, Profile> = { [memorialAuthorId]: memorialProfile };
-        if (authorIds.length && supabase) {
-          const authors = await supabase.from("profiles").select("id,username,display_name,bio,avatar_url").in("id", authorIds);
-          if (authors.error) throw new Error("Não foi possível carregar os perfis das publicações.");
-          authorMap = { ...authorMap, ...Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile])) };
-        }
-        setProfiles((profileResult.data || []) as Profile[]);
-        setPosts(kind === "reels" ? sourcePosts.filter(post => post.post_type === "reel" && post.media_type === "video") : kind === "posts" ? sourcePosts.filter(post => post.post_type !== "reel") : sourcePosts);
-        setPostAuthors(authorMap);
-        setMusicResults(foundMusic);
-        setMusicNotice(foundMusicNotice);
-        setLocalComments(foundComments);
-      } catch (caught) {
-        if (active) { setError(caught instanceof Error ? caught.message : "Ocorreu um erro na pesquisa."); setProfiles([]); setPosts([]); }
-      } finally { if (active) setLoading(false); }
-    }, 260);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [query, kind, supabase]);
+    return list;
+  }, [kind, normalized]);
 
-  const showPeople = kind === "todos" || kind === "pessoas";
-  const showPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
-  const showMusic = kind === "todos" || kind === "musicas";
-  const showComments = kind === "todos" || kind === "comentarios";
-  const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
-  const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || ((kind === "hashtags" || kind === "todos") && hashtags.length > 0);
-  const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra", [query]);
+  const showPerson = kind === "todos" || kind === "pessoas";
+  const personMatches = !normalized || normalized.startsWith("@")
+    ? !normalized || GABRIEL_MEMORIAL.username.includes(normalized.replace("@", ""))
+    : (GABRIEL_MEMORIAL.name + " " + GABRIEL_MEMORIAL.username).toLocaleLowerCase("pt-BR").includes(normalized);
+  const showGrid = kind !== "pessoas" && !normalized.startsWith("@");
+  const title = normalized ? "Resultados da pesquisa" : "Explore a Nexora";
 
-  return <main className="discover-page">
-    <header className="discover-header">
-      <Link href="/" className="discover-back" aria-label="Voltar ao início"><BackIcon/></Link>
-      <div><p className="discover-eyebrow">NEXORA</p><h1>Descobrir</h1></div>
-      <span className="discover-brand-mark"><NexoraMark/></span>
-    </header>
+  return (
+    <main className="discover-root">
+      <header className="discover-header">
+        <Link href="/" className="discover-back" aria-label="Voltar ao início"><BackIcon /></Link>
+        <div className="discover-heading"><span>NEXORA</span><h1>Descobrir</h1></div>
+        <span className="discover-mark"><NexoraMark /></span>
+      </header>
 
-    <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setQuery(value); } }} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
-      
-    </section>
+      <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
+        <label className="discover-search">
+          <SearchIcon />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off" />
+          {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}
+        </label>
+      </section>
 
-    <div className="discover-tabs" role="tablist" aria-label="Tipo de resultado">
-      {([{id:"todos",label:"Para você"},{id:"reels",label:"Reels"},{id:"posts",label:"Posts"},{id:"pessoas",label:"Pessoas"}] as {id:Kind;label:string}[]).map(tab =>
-        <button key={tab.id} role="tab" aria-selected={kind === tab.id} className={kind === tab.id ? "selected" : ""} onClick={() => setKind(tab.id)}>{tab.label}</button>
-      )}
-    </div>
+      <nav className="discover-tabs" aria-label="Categorias da pesquisa">
+        {([{ id: "todos", label: "Para você" }, { id: "reels", label: "Reels" }, { id: "posts", label: "Posts" }, { id: "pessoas", label: "Pessoas" }] as const).map((tab) => (
+          <button type="button" key={tab.id} className={kind === tab.id ? "active" : ""} aria-pressed={kind === tab.id} onClick={() => setKind(tab.id)}>{tab.label}</button>
+        ))}
+      </nav>
 
-    <section className="discover-content">
-      <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
+      <section className="discover-body">
+        <div className="discover-section-heading"><h2>{title}</h2>{showGrid && <span>{visiblePosts.length} publicações</span>}</div>
 
+        {showPerson && personMatches && (
+          <section className="discover-people">
+            <h3>Pessoa em destaque</h3>
+            <Link href={GABRIEL_MEMORIAL.profilePath} className="discover-person">
+              <img src={GABRIEL_MEMORIAL.avatar} alt="" />
+              <span><strong>{GABRIEL_MEMORIAL.name}</strong><small>@{GABRIEL_MEMORIAL.username}</small><small>Perfil de homenagem independente</small></span>
+              <b>Ver perfil</b>
+            </Link>
+          </section>
+        )}
 
-{showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
-      {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
-      {showMusic && musicNotice && <p className="discover-note">{musicNotice}</p>}
-      {(kind === "hashtags" || kind === "todos") && hashtags.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Hashtags encontradas <span>{hashtags.length}</span></h3><div className="discover-shortcuts">{hashtags.map(tag => <Link key={tag} href={"/pesquisar?q=" + encodeURIComponent(tag)} className="discover-hashtag">{tag}</Link>)}</div></section>}
-            {loading && <div className="discover-loading"><span/><span/><span/></div>}
-      {error && <div className="discover-state"><h3>Não conseguimos pesquisar</h3><p>{error}</p></div>}
-      {supabase && searched && !loading && !error && !hasResults && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>Nenhum resultado por enquanto</h3><p>Tente outro nome, @usuário ou palavra da publicação.</p></div>}
+        {showGrid && visiblePosts.length > 0 && (
+          <section className="discover-grid-section" aria-label="Publicações em grade de duas colunas">
+            <div className="discover-grid">
+              {[0, 1].map((column) => (
+                <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
+                  {visiblePosts.filter((_, index) => index % 2 === column).map((post) => (
+                    <Link href={GABRIEL_MEMORIAL.profilePath} className="discover-tile" key={post.id} aria-label={post.type === "video" ? "Abrir vídeo no perfil de homenagem" : "Abrir publicação no perfil de homenagem"}>
+                      {post.type === "video" ? <video className="discover-media" src={post.url} muted playsInline preload="metadata" /> : <img className="discover-media" src={post.url} alt={post.title} loading="lazy" />}
+                      {post.type === "video" && <span className="discover-video-indicator" aria-label="Vídeo"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></span>}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-      {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
+        {showGrid && visiblePosts.length === 0 && (
+          <div className="discover-empty"><span>⌕</span><h3>Nenhuma publicação encontrada</h3><p>Tente outro termo ou escolha uma categoria diferente.</p></div>
+        )}
+        {kind === "pessoas" && !personMatches && <div className="discover-empty"><span>⌕</span><h3>Nenhuma pessoa encontrada</h3><p>Confira o nome ou o @usuário pesquisado.</p></div>}
+        <p className="discover-local-note">A pesquisa está funcionando sem Supabase. São exibidos apenas conteúdos locais já cadastrados no Feed; nenhum resultado fictício é criado.</p>
+      </section>
 
-      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section nx-discovery-v2"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="nx-discovery-grid" aria-label="Publicações em duas colunas desencontradas">{[0,1].map((column) => <div className={`nx-discovery-column nx-discovery-column-${column === 0 ? "left" : "right"}`} key={column}>{posts.filter((_, index) => index % 2 === column).map((post) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className="nx-discovery-tile" key={post.id}><span className="nx-discovery-media">{post.media_type === "video" && post.image_url ? <video className="nx-discovery-asset" src={post.image_url} muted playsInline loop autoPlay preload="none" aria-hidden="true"/> : post.image_url ? <img className="nx-discovery-asset" src={post.image_url} alt="" loading="lazy"/> : <span className="nx-discovery-text"><span>{post.caption}</span></span>}{post.media_type === "video" && <span className="nx-discovery-video-mark" aria-hidden="true"><ReelMark/></span>}</span></Link>; })}</div>)}</div></section>}
-    </section>
-    <style jsx>{`
-      .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
-      .discover-header{display:flex;align-items:center;gap:14px;padding:24px 20px 18px;border-bottom:1px solid #8f28c52b}
-      .discover-back{display:grid;place-items:center;width:44px;height:44px;border:1px solid #a000ff65;border-radius:15px;color:#fff;text-decoration:none;font-size:32px;line-height:1;background:#160923}
-      .discover-eyebrow{margin:0 0 4px;color:#b68bff;font-size:10px;font-weight:800;letter-spacing:2px}
-      h1{margin:0;font-size:27px;letter-spacing:-.8px;font-weight:850}
-      .discover-brand-mark{display:grid;place-items:center;margin-left:auto;width:38px;height:38px;border-radius:13px;font-size:23px;font-weight:900;background:linear-gradient(140deg,#17cfff,#a000ff 55%,#f41cce);box-shadow:0 0 22px #a000ff40}
-      .discover-search-wrap{padding:20px 18px 14px}
-      .discover-search{display:flex;align-items:center;gap:11px;padding:0 14px;height:58px;border:1px solid #a000ff80;border-radius:19px;background:linear-gradient(110deg,#170a26,#0d0717);box-shadow:0 0 26px #8200ff12,inset 0 1px #ffffff09;color:#d9b7ff}
-      .discover-search input{min-width:0;flex:1;border:0;outline:none;background:transparent;color:#fff;font-size:14px}
-      .discover-search input::placeholder{color:#a997b8}
-      .discover-search button{border:0;background:transparent;color:#dfc8ff;font-size:26px}
-      .discover-hint{margin:10px 3px 0;color:#aa9ab9;font-size:12px}
-      .discover-tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 18px 17px;scrollbar-width:none}
-      .discover-tabs button{flex:0 0 auto;padding:10px 17px;border:1px solid #6c318c70;border-radius:999px;background:#13091f;color:#bca9ce;font-size:13px;font-weight:700}
-      .discover-tabs button.selected{border-color:#a000ff;background:linear-gradient(110deg,#7d18bd,#a11ce0);color:#fff;box-shadow:0 5px 18px #8b00ff2b}
-      .discover-content{padding:0 18px}
-      .discover-section-title,.discover-section-title>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
-      .discover-section-title{margin:6px 0 17px}
-      .discover-section-title>div{justify-content:flex-start}
-      .discover-spark{color:#d48aff;font-size:19px}
-      .discover-section-title h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px}
-      .discover-count{color:#b6a1c8;font-size:11px}
-      .discover-welcome,.discover-state{display:flex;align-items:center;flex-direction:column;text-align:center;padding:36px 20px 32px;border:1px solid #7927a04d;border-radius:24px;background:linear-gradient(150deg,#14091f,#0d0617);box-shadow:0 16px 36px #0003}
-      .discover-orbit{display:grid;place-items:center;width:76px;height:76px;border:1px solid #b042ff;border-radius:25px;background:radial-gradient(circle,#7925ba55,transparent 72%),#150823;color:#e9c7ff;box-shadow:0 0 28px #a000ff28}
-      .discover-welcome h3,.discover-state h3{margin:18px 0 7px;font-size:18px}
-      .discover-welcome p,.discover-state p{max-width:360px;margin:0;color:#b7a7c6;font-size:13px;line-height:1.6}
-      .discover-shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px}
-      .discover-shortcuts span{padding:8px 10px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;font-size:11px}
-      .discover-state-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:#221032;color:#d5a0ff;font-size:31px}
-      .discover-results-section{margin:20px 0 28px}
-      .discover-note{margin:0 0 12px;color:#ad9cbd;font-size:11px;line-height:1.5}
-      .discover-hashtag{padding:9px 12px;border:1px solid #6b3a8c80;border-radius:999px;background:#1b0c2b;color:#d9c5ec;text-decoration:none;font-size:12px;font-weight:700}
-      .discover-subheading{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15px;font-weight:800}
-      .discover-subheading span{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#291039;color:#d9a8ff;font-size:11px}
-      .discover-people-list{display:grid;gap:10px}
-      .discover-person{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #65258b65;border-radius:19px;background:linear-gradient(110deg,#170a25,#100819)}
-      .discover-person-main{display:flex;align-items:center;gap:11px;min-width:0;flex:1;text-decoration:none;color:inherit}
-      .discover-avatar{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:2px solid #bc48ff;padding:2px;object-fit:cover;background:#160820}
-      .discover-avatar-fallback{display:grid;place-items:center;background:linear-gradient(145deg,#1d8dcb,#8e1bda);font-size:21px;font-weight:800}
-      .discover-person-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
-      .discover-person-copy strong{display:flex;align-items:center;gap:5px;font-size:13px}
-      .discover-person-copy>span{color:#b8a3ca;font-size:12px}
-      .discover-person-copy small{max-width:200px;overflow:hidden;color:#d4c7df;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
-      .discover-view-profile{flex:0 0 auto;padding:9px 11px;border:1px solid #a000ff80;border-radius:12px;background:#241032;color:#f6eaff;text-decoration:none;font-size:11px;font-weight:750}
-      .discover-verified{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#149de8;color:white;font-size:10px}
-      .discover-text-post{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:180px;padding:15px;background:radial-gradient(circle at 100% 0,#6325a65c,transparent 50%),linear-gradient(145deg,#190d2b,#0b1325)}
-      .discover-text-post span{font-size:9px;letter-spacing:2px;color:#c994ff;font-weight:900}
-      .discover-text-post p{display:-webkit-box;overflow:hidden;margin:0;color:#fff;font-size:13px;font-weight:750;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:5}
-      .discover-post-caption{display:-webkit-box;overflow:hidden;margin:5px 10px 0;font-size:12px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-      .discover-post-author{margin:0 10px;color:#b9a2cf;font-size:11px}
-      .discover-note{margin:-3px 0 12px;color:#b5a3c4;font-size:11px;line-height:1.5}
-      .discover-loading{display:flex;gap:8px;justify-content:center;padding:36px}
-      .discover-loading span{width:8px;height:8px;border-radius:50%;background:#c46bff;animation:discoverPulse 1s infinite alternate}
-      .discover-loading span:nth-child(2){animation-delay:.2s}.discover-loading span:nth-child(3){animation-delay:.4s}
-      @keyframes discoverPulse{to{opacity:.25;transform:translateY(-4px)}}
-      /* Nexora Discovery — grade contínua, sem cartões */
-      .discover-header{padding:17px 18px 12px;border:0;gap:12px}
-      .discover-back{display:grid;place-items:center;width:34px;height:34px;border:0;background:transparent;border-radius:0;color:#d8c4ec}.discover-back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-      .discover-eyebrow{font-size:9px;letter-spacing:2.4px;color:#a98bce}
-      .discover-header h1{font-size:22px;font-weight:760;letter-spacing:-.5px}
-      .discover-brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:transparent;box-shadow:none}.discover-brand-mark svg{width:30px;height:30px;display:block}
-      .discover-search-wrap{padding:9px 12px 13px}
-      .discover-search{height:48px;border:1px solid #a77bca55;border-radius:14px;background:#100a19;box-shadow:none;gap:9px}
-      .discover-search svg{width:19px;height:19px;stroke-width:1.35}
-      .discover-search input{font-size:13px}
-      .discover-tabs{gap:23px;padding:0 13px 10px;border-bottom:1px solid #ffffff12}
-      .discover-tabs button{position:relative;padding:10px 1px 12px;border:0;border-radius:0;background:transparent;color:#a99bb7;font-size:12px;font-weight:650}
-      .discover-tabs button.selected{background:transparent;color:#fff;box-shadow:none}
-      .discover-tabs button.selected:after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#8c55ff,#e04de9);content:""}
-      .discover-content{padding:0}
-      .discover-section-title{padding:14px 13px 8px;margin:0}
-      .discover-section-title h2{font-size:14px;font-weight:650}
-      .discover-section-title .discover-spark{display:none}
-      /* Descobrir v2: composição isolada, sem herdar regras antigas de cartões ou mídias. */
-      .nx-discovery-v2{margin:0!important;padding:0!important}
-      .nx-discovery-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:0 12px!important}
-      .nx-discovery-column{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;min-width:0!important;margin:0!important;padding:0!important}
-      .nx-discovery-column-left{padding-top:clamp(64px,20vw,128px)!important}
-      .nx-discovery-column-right{padding-top:0!important}
-      .nx-discovery-tile{position:relative!important;display:block!important;width:100%!important;min-width:0!important;aspect-ratio:3/4!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#100b18!important;text-decoration:none!important;isolation:isolate!important}
-      .nx-discovery-media{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#100b18!important}
-      .nx-discovery-asset{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;transform:none!important}
-      .nx-discovery-text{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:16px!important;background:radial-gradient(circle at 100% 0,#6325a65c,transparent 50%),linear-gradient(145deg,#190d2b,#0b1325)!important;color:#fff!important}
-      .nx-discovery-text>span{display:-webkit-box!important;overflow:hidden!important;font-size:12px!important;font-weight:750!important;line-height:1.4!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:5!important}
-      .nx-discovery-video-mark{position:absolute!important;top:9px!important;right:9px!important;z-index:2!important;display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border-radius:7px!important;background:#090511a8!important;color:#fff!important;backdrop-filter:blur(8px)!important}
-      .nx-discovery-video-mark svg{display:block!important;width:18px!important;height:18px!important}
-      .nx-discovery-tile:focus-visible{outline:2px solid #c58cff!important;outline-offset:3px!important}
-      @media(max-width:380px){.nx-discovery-grid{gap:9px!important;padding:0 9px!important}.nx-discovery-column{gap:9px!important}.nx-discovery-column-left{padding-top:clamp(52px,20vw,78px)!important}}
-      @media(hover:hover){.nx-discovery-tile:hover .nx-discovery-asset{transform:scale(1.025)!important;transition:transform .45s ease!important}}
-      @media(prefers-reduced-motion:reduce){.nx-discovery-tile,.nx-discovery-asset{animation:none!important;transition:none!important}}
-      .discover-people-list{padding:0 13px}
-      .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
-      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    `}</style>
-  </main>;
+      <style jsx>{`
+        .discover-root{min-height:100dvh;width:100%;padding:0 0 36px;overflow-x:hidden;color:#f8f5ff;background:radial-gradient(ellipse at 50% -12%,rgba(91,35,145,.23),transparent 48%),#090611}
+        .discover-header{display:flex;align-items:center;gap:13px;padding:18px 16px 14px}
+        .discover-back{display:grid;place-items:center;width:36px;height:36px;color:#e8d9ff;text-decoration:none}
+        .discover-back svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .discover-heading span{display:block;margin-bottom:2px;color:#b99ae6;font-size:9px;font-weight:800;letter-spacing:2.4px}
+        .discover-heading h1{margin:0;font-size:23px;font-weight:780;letter-spacing:-.6px}
+        .discover-mark{display:grid;place-items:center;width:34px;height:34px;margin-left:auto}.discover-mark svg{width:32px;height:32px}
+        .discover-search-wrap{padding:7px 13px 14px}
+        .discover-search{display:flex;align-items:center;gap:10px;height:49px;padding:0 14px;border:1px solid rgba(174,124,226,.38);border-radius:15px;background:linear-gradient(110deg,#171020,#100b19);color:#bda4dc;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+        .discover-search svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+        .discover-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
+        .discover-search input::placeholder{color:#9b8ba9}
+        .discover-search button{border:0;background:none;color:#d8c4ee;font-size:25px}
+        .discover-tabs{display:flex;gap:23px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;scrollbar-width:none}
+        .discover-tabs button{position:relative;flex:0 0 auto;padding:11px 1px 13px;border:0;background:transparent;color:#a99db5;font-size:12px;font-weight:650}
+        .discover-tabs button.active{color:#fff}
+        .discover-tabs button.active:after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#3ccfff,#9660ff,#ed5cda);content:""}
+        .discover-body{padding:0}
+        .discover-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 13px 12px}
+        .discover-section-heading h2{margin:0;font-size:14px;font-weight:700}
+        .discover-section-heading>span{color:#9d8eaa;font-size:11px}
+        .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px;width:100%;padding:0 10px;box-sizing:border-box}
+        .discover-column{display:flex;flex-direction:column;gap:10px;min-width:0}
+        .discover-column-left{padding-top:clamp(58px,19vw,112px)}
+        .discover-column-right{padding-top:0}
+        .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;background:#171020;text-decoration:none}
+        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+        .discover-video-indicator{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:rgba(7,5,13,.72);color:#fff;backdrop-filter:blur(8px)}
+        .discover-video-indicator svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+        .discover-people{padding:0 13px 8px}.discover-people h3{margin:0 0 10px;font-size:13px}
+        .discover-person{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid rgba(164,116,209,.24);border-radius:15px;background:#130d1d;color:#fff;text-decoration:none}
+        .discover-person img{width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover}
+        .discover-person>span{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.discover-person strong{font-size:13px}.discover-person small{color:#aa9ab8;font-size:10px}
+        .discover-person b{color:#c9a4ff;font-size:10px;white-space:nowrap}
+        .discover-empty{display:flex;align-items:center;flex-direction:column;margin:24px 13px;padding:30px 18px;border:1px solid rgba(164,116,209,.2);border-radius:18px;background:#130d1d;text-align:center}
+        .discover-empty>span{font-size:30px;color:#c69aff}.discover-empty h3{margin:10px 0 5px;font-size:15px}.discover-empty p{margin:0;color:#aa9ab8;font-size:12px;line-height:1.5}
+        .discover-local-note{margin:18px 13px 0;color:#786d83;font-size:10px;line-height:1.5}
+        @media(min-width:700px){.discover-root{max-width:760px;margin:0 auto;border-inline:1px solid rgba(255,255,255,.07)}.discover-grid{gap:13px;padding-inline:13px}.discover-column{gap:13px}}
+        @media(prefers-reduced-motion:reduce){.discover-root *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+      `}</style>
+    </main>
+  );
 }
