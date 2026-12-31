@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import PrimaryNav from "../components/PrimaryNav";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null };
-type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string };
+type Post = { id: string; user_id: string; caption: string | null; image_url: string | null; created_at: string; media_type?: "image" | "video" | null; post_type?: "post" | "reel" | null };
 type Kind = "todos" | "pessoas" | "posts" | "reels" | "comentarios" | "musicas" | "hashtags";
 type MusicResult = { title: string; artist: string; sourceUrl: string; imageUrl?: string | null; notice?: string };
 type LocalComment = { postId: number; text: string };
 
 
 function Magnifier({ size = 20 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
 }
+function BackIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>; }
+function NexoraMark() { return <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="nexora-mark-gradient" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse"><stop stopColor="#20D8FF"/><stop offset=".52" stopColor="#9361FF"/><stop offset="1" stopColor="#F05AE8"/></linearGradient></defs><path d="M7 25V7l18 18V7" fill="none" stroke="url(#nexora-mark-gradient)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>; }
+function ReelMark() { return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/><path d="m7 4.5 3 4M14 4.5l3 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>; }
 function VerifiedMark() { return <span className="discover-verified" aria-label="Verificado">✓</span>; }
 function Avatar({ profile }: { profile: Profile }) {
   return profile.avatar_url
@@ -45,22 +47,22 @@ export default function PesquisarPage() {
 
   useEffect(() => {
     let active = true;
-    if (query.trim().length < 2) {
+    if (query.trim().length < 2 && (kind === "pessoas" || kind === "hashtags")) {
       setProfiles([]); setPosts([]); setPostAuthors({}); setMusicResults([]); setLocalComments([]); setMusicNotice(""); setLoading(false); setError(""); setSearched(false);
       return () => { active = false; };
     }
     const timer = window.setTimeout(async () => {
       setLoading(true); setError(""); setSearched(true);
       try {
-        const term = query.trim().replace(/[,%()]/g, " ");
+        const term = query.trim().length >= 2 ? query.trim().replace(/[,%()]/g, " ") : "";
         const profileTerm = term.replace(/^@/, "");
-        const shouldFindPeople = kind === "todos" || kind === "pessoas";
+        const shouldFindPeople = Boolean(term) && (kind === "todos" || kind === "pessoas");
         const shouldFindPosts = kind === "todos" || kind === "posts" || kind === "reels" || kind === "hashtags";
-        const shouldFindMusic = kind === "todos" || kind === "musicas";
-        const shouldFindComments = kind === "todos" || kind === "comentarios";
+        const shouldFindMusic = Boolean(term) && kind === "todos";
+        const shouldFindComments = Boolean(term) && kind === "todos";
         const [profileResult, postResult] = await Promise.all([
           shouldFindPeople && supabase ? supabase.from("profiles").select("id,username,display_name,bio,avatar_url").or(`username.ilike.%${profileTerm}%,display_name.ilike.%${profileTerm}%`).order("display_name").limit(30) : Promise.resolve({ data: [], error: null }),
-          shouldFindPosts && supabase ? supabase.from("posts").select("id,user_id,caption,image_url,created_at").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })
+          shouldFindPosts && supabase ? (term ? supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").ilike("caption", `%${term}%`).order("created_at", { ascending: false }).limit(40) : supabase.from("posts").select("id,user_id,caption,image_url,created_at,media_type,post_type").order("created_at", { ascending: false }).limit(40)) : Promise.resolve({ data: [], error: null })
         ]);
         if (!active) return;
         if (profileResult.error || postResult.error) throw new Error("Não foi possível consultar os resultados agora. Verifique a conexão e as permissões públicas de leitura.");
@@ -96,7 +98,7 @@ export default function PesquisarPage() {
           authorMap = Object.fromEntries(((authors.data || []) as Profile[]).map(profile => [profile.id, profile]));
         }
         setProfiles((profileResult.data || []) as Profile[]);
-        setPosts(kind === "reels" ? foundPosts.filter(post => Boolean(post.image_url)) : foundPosts);
+        setPosts(kind === "reels" ? foundPosts.filter(post => post.post_type === "reel" && post.media_type === "video") : kind === "posts" ? foundPosts.filter(post => post.post_type !== "reel") : foundPosts);
         setPostAuthors(authorMap);
         setMusicResults(foundMusic);
         setMusicNotice(foundMusicNotice);
@@ -114,22 +116,22 @@ export default function PesquisarPage() {
   const showComments = kind === "todos" || kind === "comentarios";
   const hashtags = [...new Set(posts.flatMap(post => (post.caption || "").match(/#[\p{L}\p{N}_]+/gu) || []))].filter(tag => tag.toLowerCase().includes(query.trim().toLowerCase().replace(/^#/, ""))).slice(0, 20);
   const hasResults = (showPeople && profiles.length > 0) || (showPosts && posts.length > 0) || (showMusic && musicResults.length > 0) || (showComments && localComments.length > 0) || ((kind === "hashtags" || kind === "todos") && hashtags.length > 0);
-  const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra a Nexora", [query]);
+  const heading = useMemo(() => query.trim() ? `Resultados para “${query.trim()}”` : "Descubra", [query]);
 
   return <main className="discover-page">
     <header className="discover-header">
-      <Link href="/" className="discover-back" aria-label="Voltar ao início">‹</Link>
-      <div><p className="discover-eyebrow">NEXORA · EXPLORAR</p><h1>Descobrir</h1></div>
-      <span className="discover-brand-mark">N</span>
+      <Link href="/" className="discover-back" aria-label="Voltar ao início"><BackIcon/></Link>
+      <div><p className="discover-eyebrow">NEXORA</p><h1>Descobrir</h1></div>
+      <span className="discover-brand-mark"><NexoraMark/></span>
     </header>
 
     <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
-      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setQuery(value); } }} placeholder="Busque pessoas, legendas, comentários, músicas..." aria-label="Pesquisar pessoas, legendas, comentários e músicas" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
-      <p className="discover-hint">Encontre criadores, perfis e publicações em um só lugar.</p>
+      <div className="discover-search"><Magnifier size={22}/><input value={query} onChange={event => { const value = event.target.value; if (value.startsWith("@")) { setKind("pessoas"); setQuery(value); } else if (value.startsWith("#")) { setKind("hashtags"); setQuery(value); } else if (/^(música|musica):/i.test(value)) { setKind("musicas"); setQuery(value.replace(/^(música|musica):/i, "").trim()); } else if (/^coment[aá]rio:/i.test(value)) { setKind("comentarios"); setQuery(value.replace(/^coment[aá]rio:/i, "").trim()); } else if (/^legenda:/i.test(value)) { setKind("posts"); setQuery(value.replace(/^legenda:/i, "").trim()); } else { setQuery(value); } }} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off"/>{query && <button onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}</div>
+      
     </section>
 
     <div className="discover-tabs" role="tablist" aria-label="Tipo de resultado">
-      {([{id:"todos",label:"Tudo"},{id:"pessoas",label:"Pessoas"},{id:"posts",label:"Posts"},{id:"reels",label:"Reels"},{id:"comentarios",label:"Comentários"},{id:"musicas",label:"Músicas"},{id:"hashtags",label:"Hashtags"}] as {id:Kind;label:string}[]).map(tab =>
+      {([{id:"todos",label:"Para você"},{id:"reels",label:"Reels"},{id:"posts",label:"Posts"},{id:"pessoas",label:"Pessoas"}] as {id:Kind;label:string}[]).map(tab =>
         <button key={tab.id} role="tab" aria-selected={kind === tab.id} className={kind === tab.id ? "selected" : ""} onClick={() => setKind(tab.id)}>{tab.label}</button>
       )}
     </div>
@@ -137,7 +139,7 @@ export default function PesquisarPage() {
     <section className="discover-content">
       <div className="discover-section-title"><div><span className="discover-spark">✦</span><h2>{heading}</h2></div>{query.trim().length >= 2 && <span className="discover-count">{loading ? "Buscando…" : hasResults ? "Encontrado" : ""}</span>}</div>
       {!supabase && (kind === "todos" || kind === "pessoas" || kind === "posts" || kind === "reels" || kind === "hashtags") && <div className="discover-state"><span className="discover-state-icon">⌕</span><h3>A pesquisa está pronta para conectar</h3><p>Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no Render para carregar perfis e publicações reais.</p></div>}
-      {supabase && query.trim().length < 2 && <div className="discover-welcome"><div className="discover-orbit"><Magnifier size={34}/></div><h3>O que você quer descobrir?</h3><p>Digite pelo menos 2 caracteres para pesquisar perfis e publicações da Nexora.</p><div className="discover-shortcuts"><span>✦ Criadores</span><span>▣ Publicações</span><span>▶ Reels</span></div></div>}
+
 {showComments && localComments.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Comentários neste dispositivo <span>{localComments.length}</span></h3><p className="discover-note">Estes comentários estão salvos apenas neste navegador. A busca global de comentários será ativada quando os comentários tiverem armazenamento compartilhado na Nexora.</p><div className="discover-people-list">{localComments.map((comment, index) => <Link key={comment.postId + "-" + index} className="discover-person" href={"/?commentPost=" + comment.postId}><span className="discover-person-copy"><strong>Comentário na publicação #{comment.postId}</strong><span>{comment.text}</span></span><span className="discover-view-profile">Abrir publicação</span></Link>)}</div></section>}
       {showMusic && musicResults.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Descoberta musical <span>{musicResults.length}</span></h3><p className="discover-note">Resultados do catálogo Jamendo. Encontrar uma faixa não significa que ela esteja licenciada para publicação na Nexora.</p><div className="discover-people-list">{musicResults.map((track, index) => <a key={track.sourceUrl || index} className="discover-person" href={track.sourceUrl} target="_blank" rel="noreferrer">{track.imageUrl ? <img className="discover-avatar" src={track.imageUrl} alt=""/> : <span className="discover-avatar discover-avatar-fallback">♫</span>}<span className="discover-person-copy"><strong>{track.title}</strong><span>{track.artist}</span></span><span className="discover-view-profile">Ouvir / ver</span></a>)}</div></section>}
       {showMusic && musicNotice && <p className="discover-note">{musicNotice}</p>}
@@ -148,11 +150,10 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3>{kind === "reels" && <p className="discover-note">A estrutura atual do banco ainda não separa Reels de outras mídias; aqui aparecem publicações com mídia anexada.</p>}<div className="discover-post-grid">{posts.map(post => { const author = postAuthors[post.user_id]; return <Link href={`/perfil?username=${encodeURIComponent(author?.username || "")}`} className="discover-post" key={post.id}>{post.image_url ? <img src={post.image_url} alt={post.caption || "Publicação Nexora"} loading="lazy"/> : <div className="discover-text-post"><span>NEXORA ✦</span><p>{post.caption}</p></div>}<span className="discover-post-caption">{post.caption || "Publicação"}</span><span className="discover-post-author">@{author?.username || "criador"}</span></Link>; })}</div></section>}
+      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={post.post_type === "reel" && post.media_type === "video" ? `/reels?scope=discover&ids=${encodeURIComponent(posts.filter(item => item.post_type === "reel" && item.media_type === "video").map(item => item.id).join(","))}#reel-${encodeURIComponent(post.id)}` : `/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
-    <PrimaryNav active="inicio"/>
     <style jsx>{`
-      .discover-page{min-height:100dvh;padding:0 0 112px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
+      .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
       .discover-header{display:flex;align-items:center;gap:14px;padding:24px 20px 18px;border-bottom:1px solid #8f28c52b}
       .discover-back{display:grid;place-items:center;width:44px;height:44px;border:1px solid #a000ff65;border-radius:15px;color:#fff;text-decoration:none;font-size:32px;line-height:1;background:#160923}
       .discover-eyebrow{margin:0 0 4px;color:#b68bff;font-size:10px;font-weight:800;letter-spacing:2px}
@@ -210,7 +211,57 @@ export default function PesquisarPage() {
       .discover-loading span{width:8px;height:8px;border-radius:50%;background:#c46bff;animation:discoverPulse 1s infinite alternate}
       .discover-loading span:nth-child(2){animation-delay:.2s}.discover-loading span:nth-child(3){animation-delay:.4s}
       @keyframes discoverPulse{to{opacity:.25;transform:translateY(-4px)}}
-      @media(min-width:700px){.discover-page{max-width:720px;margin:0 auto;border-left:1px solid #8f28c52b;border-right:1px solid #8f28c52b}.discover-content{padding:0 28px}.discover-search-wrap{padding-inline:28px}.discover-header{padding-inline:28px}.discover-post-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      /* Nexora Discovery — grade contínua, sem cartões */
+      .discover-header{padding:17px 18px 12px;border:0;gap:12px}
+      .discover-back{display:grid;place-items:center;width:34px;height:34px;border:0;background:transparent;border-radius:0;color:#d8c4ec}.discover-back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+      .discover-eyebrow{font-size:9px;letter-spacing:2.4px;color:#a98bce}
+      .discover-header h1{font-size:22px;font-weight:760;letter-spacing:-.5px}
+      .discover-brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:transparent;box-shadow:none}.discover-brand-mark svg{width:30px;height:30px;display:block}
+      .discover-search-wrap{padding:9px 12px 13px}
+      .discover-search{height:48px;border:1px solid #a77bca55;border-radius:14px;background:#100a19;box-shadow:none;gap:9px}
+      .discover-search svg{width:19px;height:19px;stroke-width:1.35}
+      .discover-search input{font-size:13px}
+      .discover-tabs{gap:23px;padding:0 13px 10px;border-bottom:1px solid #ffffff12}
+      .discover-tabs button{position:relative;padding:10px 1px 12px;border:0;border-radius:0;background:transparent;color:#a99bb7;font-size:12px;font-weight:650}
+      .discover-tabs button.selected{background:transparent;color:#fff;box-shadow:none}
+      .discover-tabs button.selected:after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#8c55ff,#e04de9);content:""}
+      .discover-content{padding:0}
+      .discover-section-title{padding:14px 13px 8px;margin:0}
+      .discover-section-title h2{font-size:14px;font-weight:650}
+      .discover-section-title .discover-spark{display:none}
+      .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start}
+      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:1/1;margin:0;padding:0;border:0;border-radius:0;background:#100b18}
+      .discover-post-left{margin-top:24px}
+      .discover-post-right{margin-top:0}
+      /* Movimento leve e contínuo, sem alterar a composição xadrez aprovada. */
+      .discover-header,.discover-search-wrap{animation:discoverEnter .42s cubic-bezier(.2,.75,.25,1) both}
+      .discover-tabs{animation:discoverEnter .48s cubic-bezier(.2,.75,.25,1) both}
+      .discover-tabs button{transition:color .22s ease,opacity .22s ease}
+      .discover-tabs button.selected:after{transform:scaleX(1);transform-origin:center;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+      .discover-tabs button:not(.selected):after{transform:scaleX(0)}
+      .discover-search{transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
+      .discover-search:focus-within{border-color:#b58be8a8;box-shadow:0 0 0 3px #a855f71a,0 0 22px #a855f71c}
+      .discover-post{animation:discoverTileIn .48s cubic-bezier(.2,.75,.25,1) both;transition:filter .2s ease}
+      .discover-post:nth-child(4n+1){animation-delay:.025s}
+      .discover-post:nth-child(4n+2){animation-delay:.075s}
+      .discover-post:nth-child(4n+3){animation-delay:.11s}
+      .discover-post:nth-child(4n){animation-delay:.15s}
+      .discover-post:active{filter:brightness(.82)}
+      .discover-post>img,.discover-post>video{transition:transform .55s cubic-bezier(.2,.7,.2,1);backface-visibility:hidden}
+      .discover-media-mark{pointer-events:none;box-shadow:0 2px 12px #0005}
+      @keyframes discoverEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+      @keyframes discoverTileIn{from{opacity:0;transform:translateY(7px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @media(hover:hover){.discover-post:hover>img,.discover-post:hover>video{transform:scale(1.025)}}
+      @media(prefers-reduced-motion:reduce){.discover-header,.discover-search-wrap,.discover-tabs,.discover-post{animation:none!important}.discover-tabs button,.discover-tabs button:after,.discover-search,.discover-post,.discover-post>img,.discover-post>video{transition:none!important}}
+      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
+      .discover-text-post{width:100%;height:100%;min-height:0;justify-content:center;padding:15px;border:0;border-radius:0}
+      .discover-text-post p{font-size:12px}
+      .discover-media-mark{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#090511a8;color:#fff;backdrop-filter:blur(8px)}.discover-media-mark svg{width:18px;height:18px;display:block}
+      .discover-results-section:has(.discover-post-grid){margin:0}
+      .discover-results-section:has(.discover-post-grid)>.discover-subheading,.discover-results-section:has(.discover-post-grid)>.discover-note{display:none}
+      .discover-people-list{padding:0 13px}
+      .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
+      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
     `}</style>
   </main>;
 }
