@@ -260,15 +260,15 @@ export default function PesquisarPage() {
       @keyframes discoverTileIn{from{opacity:0;transform:translateY(7px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
       @media(hover:hover){.discover-post:hover>img,.discover-post:hover>video{transform:scale(1.025)}}
       @media(prefers-reduced-motion:reduce){.discover-header,.discover-search-wrap,.discover-tabs,.discover-post{animation:none!important}.discover-tabs button,.discover-tabs button:after,.discover-search,.discover-post,.discover-post>img,.discover-post>video{transition:none!important}}
-      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
-      .discover-text-post{width:100%;height:100%;min-height:0;justify-content:center;padding:15px;border:0;border-radius:0}
+      .discover-post>img,.discover-post>video{position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+      .discover-text-post{position:absolute;inset:0;display:flex;width:100%;height:100%;min-height:0;align-items:center;justify-content:center;box-sizing:border-box;padding:15px;border:0;border-radius:0}
       .discover-text-post p{font-size:12px}
       .discover-media-mark{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#090511a8;color:#fff;backdrop-filter:blur(8px)}.discover-media-mark svg{width:18px;height:18px;display:block}
       .discover-results-section:has(.discover-post-grid){margin:0}
       .discover-results-section:has(.discover-post-grid)>.discover-subheading,.discover-results-section:has(.discover-post-grid)>.discover-note{display:none}
       .discover-people-list{padding:0 13px}
       .discover-state,.discover-welcome{margin:18px 13px;border-radius:18px}
-      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-post-left{margin-top:34px}}
+      @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto;border-left:1px solid #ffffff12;border-right:1px solid #ffffff12}.discover-content{padding:0}.discover-search-wrap{padding-inline:18px}.discover-header{padding-inline:18px}.discover-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     `}</style>
   </main>;
 }
