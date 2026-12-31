@@ -23,6 +23,73 @@ function NexoraMark() {
   return <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="discoverN" x1="3" y1="29" x2="29" y2="3"><stop stopColor="#20d8ff"/><stop offset=".52" stopColor="#9361ff"/><stop offset="1" stopColor="#f05ae8"/></linearGradient></defs><path d="M7 25V7l18 18V7" fill="none" stroke="url(#discoverN)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
+
+function VideoCover({ src, title }: { src: string; title: string }) {
+  const [cover, setCover] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const video = document.createElement("video");
+    video.crossOrigin = "anonymous";
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = src;
+
+    const capture = () => {
+      if (!active || !video.videoWidth || !video.videoHeight) return;
+      try {
+        const width = 900;
+        const height = 1200;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas indisponível");
+        context.fillStyle = "#171020";
+        context.fillRect(0, 0, width, height);
+        const scale = Math.min(width / video.videoWidth, height / video.videoHeight);
+        const drawWidth = video.videoWidth * scale;
+        const drawHeight = video.videoHeight * scale;
+        context.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+        const image = canvas.toDataURL("image/jpeg", 0.86);
+        if (active) setCover(image);
+      } catch {
+        if (active) setFailed(true);
+      }
+      video.removeAttribute("src");
+      video.load();
+    };
+
+    const onLoaded = () => {
+      try {
+        video.currentTime = Math.min(0.12, Math.max(0, (video.duration || 1) / 10));
+      } catch {
+        capture();
+      }
+    };
+    video.addEventListener("loadeddata", onLoaded);
+    video.addEventListener("seeked", capture, { once: true });
+    video.addEventListener("error", () => { if (active) setFailed(true); }, { once: true });
+    video.load();
+
+    return () => {
+      active = false;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+
+  if (cover) return <img className="discover-media discover-video-cover" src={cover} alt={title} loading="lazy" />;
+  return (
+    <span className={`discover-video-fallback${failed ? " is-failed" : ""}`} aria-label={failed ? "Capa do vídeo indisponível" : "Carregando capa do vídeo"}>
+      <span className="discover-video-fallback-icon">▶</span>
+    </span>
+  );
+}
+
 export default function PesquisarPage() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("todos");
@@ -46,7 +113,7 @@ export default function PesquisarPage() {
     return list;
   }, [kind, normalized]);
 
-  const showPerson = kind === "todos" || kind === "pessoas";
+  const showPerson = kind === "pessoas";
   const personMatches = !normalized || normalized.startsWith("@")
     ? !normalized || GABRIEL_MEMORIAL.username.includes(normalized.replace("@", ""))
     : (GABRIEL_MEMORIAL.name + " " + GABRIEL_MEMORIAL.username).toLocaleLowerCase("pt-BR").includes(normalized);
@@ -96,7 +163,7 @@ export default function PesquisarPage() {
                 <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
                   {visiblePosts.filter((_, index) => index % 2 === column).map((post) => (
                     <Link href={GABRIEL_MEMORIAL.profilePath} className="discover-tile" key={post.id} aria-label={post.type === "video" ? "Abrir vídeo no perfil de homenagem" : "Abrir publicação no perfil de homenagem"}>
-                      {post.type === "video" ? <video className="discover-media" src={post.url} muted playsInline preload="metadata" /> : <img className="discover-media" src={post.url} alt={post.title} loading="lazy" />}
+                      {post.type === "video" ? <VideoCover src={post.url} title={post.title} /> : <img className="discover-media" src={post.url} alt={post.title} loading="lazy" />}
                       {post.type === "video" && <span className="discover-video-indicator" aria-label="Vídeo"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></span>}
                     </Link>
                   ))}
@@ -140,11 +207,11 @@ export default function PesquisarPage() {
         .discover-column-left{padding-top:clamp(58px,19vw,112px)}
         .discover-column-right{padding-top:0}
         .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;background:#171020;text-decoration:none}
-        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.discover-video-cover{object-fit:contain;background:#171020}.discover-video-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(127,76,190,.34),transparent 48%),linear-gradient(145deg,#20152d,#0d0915)}.discover-video-fallback-icon{display:grid;place-items:center;width:42px;height:42px;padding-left:3px;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:rgba(10,7,16,.5);font-size:17px}.discover-video-fallback.is-failed{background:linear-gradient(145deg,#241731,#100b19)}
         .discover-video-indicator{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:rgba(7,5,13,.72);color:#fff;backdrop-filter:blur(8px)}
         .discover-video-indicator svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
         .discover-people{padding:0 13px 8px}.discover-people h3{margin:0 0 10px;font-size:13px}
-        .discover-person{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid rgba(164,116,209,.24);border-radius:15px;background:#130d1d;color:#fff;text-decoration:none}
+        .discover-person{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid rgba(164,116,209,.24);border-radius:15px;background:#130d1d;color:#fff;text-decoration:none;min-width:0;overflow:hidden}
         .discover-person img{width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover}
         .discover-person>span{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.discover-person strong{font-size:13px}.discover-person small{color:#aa9ab8;font-size:10px}
         .discover-person b{color:#c9a4ff;font-size:10px;white-space:nowrap}
