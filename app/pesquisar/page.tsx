@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
 
 type DiscoverTab = "Para você" | "Reels" | "Posts" | "Pessoas";
@@ -46,7 +47,7 @@ export default function PesquisarPage() {
   const [posts, setPosts] = useState<DiscoverPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
-  const [openedPost, setOpenedPost] = useState<DiscoverPost | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let alive = true;
@@ -97,6 +98,29 @@ export default function PesquisarPage() {
       return matchesTab && matchesQuery;
     });
   }, [posts, activeTab, query]);
+
+  function openDiscoveryPost(post: DiscoverPost) {
+    if (post.post_type === "reel") {
+      const reelIds = posts.filter(item => item.post_type === "reel").map(item => item.id);
+      if (!reelIds.includes(post.id)) reelIds.push(post.id);
+      router.push(`/reels?scope=discover&ids=${encodeURIComponent(reelIds.join(","))}#reel-${encodeURIComponent(post.id)}`);
+      return;
+    }
+
+    try {
+      window.sessionStorage.setItem("nexora-discover-feed-post-v1", JSON.stringify({
+        id: post.id,
+        caption: post.caption || "",
+        image: post.image_url,
+        mediaType: post.media_type === "video" ? "video" : "image",
+        name: post.editorial ? "Nexora · Inspiração" : post.profile?.display_name || post.profile?.username || "Criador Nexora",
+        username: post.editorial ? "nexora" : post.profile?.username || "criador",
+      }));
+    } catch {
+      // A navegação para o Feed continua; o Feed preserva seu conteúdo padrão.
+    }
+    router.push(`/?discoverPost=${encodeURIComponent(post.id)}`);
+  }
 
   function startVoiceSearch() {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -157,7 +181,7 @@ export default function PesquisarPage() {
           {[0, 1].map(column => (
             <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
               {visiblePosts.filter((_, index) => index % 2 === column).map(post => (
-                <button className="discover-tile" type="button" onClick={() => setOpenedPost(post)} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
+                <button className="discover-tile" type="button" onClick={() => openDiscoveryPost(post)} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
                   {post.media_type === "video" ? <video src={post.image_url} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" onLoadedMetadata={event => { const video = event.currentTarget; try { video.currentTime = Math.min(0.12, Math.max(0, video.duration / 20)); } catch { video.pause(); } }} onSeeked={event => event.currentTarget.pause()} /> : <img src={post.image_url} alt={post.caption || "Publicação da Nexora"} loading="lazy" decoding="async" />}
                   {post.post_type === "reel" && <span className="discover-video-mark" aria-label="Reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></span>}
                 </button>
@@ -170,22 +194,6 @@ export default function PesquisarPage() {
           <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
           <p>{query.trim() ? "Nenhuma publicação encontrada para essa pesquisa." : "As publicações aparecerão aqui quando houver conteúdo público disponível."}</p>
         </section>
-      )}
-
-      {openedPost && (
-        <div className="discover-post-backdrop" role="presentation" onClick={() => setOpenedPost(null)}>
-          <section className="discover-post-viewer" role="dialog" aria-modal="true" aria-label="Visualização da publicação" onClick={event => event.stopPropagation()}>
-            <header className="discover-post-header">
-              <div className="discover-post-author"><span className="discover-post-avatar">{(openedPost.profile?.display_name || openedPost.profile?.username || "N").slice(0,1).toUpperCase()}</span><div><strong>{openedPost.editorial ? "Nexora • Inspiração" : openedPost.profile?.display_name || "Criador Nexora"}</strong><small>{openedPost.editorial ? "Seleção editorial" : "@" + (openedPost.profile?.username || "perfil")}</small></div></div>
-              <button type="button" className="discover-post-close" onClick={() => setOpenedPost(null)} aria-label="Fechar publicação">×</button>
-            </header>
-            <div className="discover-post-media">
-              {openedPost.media_type === "video" ? <video src={openedPost.image_url} controls playsInline preload="metadata" /> : <img src={openedPost.image_url} alt={openedPost.caption || "Publicação da Nexora"} />}
-            </div>
-            <div className="discover-post-caption"><strong>{openedPost.editorial ? "NEXORA" : "@" + (openedPost.profile?.username || "perfil")}</strong>{openedPost.caption || "Publicação na Nexora."}</div>
-            {!openedPost.editorial && openedPost.profile?.username && <Link className="discover-post-profile" href={"/perfil/" + openedPost.profile.username}>Ver perfil do criador <span>↗</span></Link>}
-          </section>
-        </div>
       )}
 
       <style jsx>{`
