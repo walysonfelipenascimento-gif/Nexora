@@ -10,6 +10,7 @@ type DiscoverPost = {
   caption: string;
   image_url: string;
   post_type: "post" | "reel";
+  media_type: "image" | "video" | null;
   created_at: string;
   profile: { username: string; display_name: string } | null;
 };
@@ -46,9 +47,8 @@ export default function PesquisarPage() {
       }
       const { data, error } = await supabase
         .from("posts")
-        .select("id,caption,image_url,post_type,created_at,profiles!posts_user_id_fkey(username,display_name)")
+        .select("id,caption,image_url,media_type,post_type,created_at,profiles!posts_user_id_fkey(username,display_name)")
         .in("post_type", ["post", "reel"])
-        .eq("media_type", "image")
         .not("image_url", "is", null)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -61,6 +61,7 @@ export default function PesquisarPage() {
           caption: row.caption || "",
           image_url: row.image_url,
           post_type: row.post_type,
+          media_type: row.media_type || "image",
           created_at: row.created_at,
           profile: Array.isArray(row.profiles) ? row.profiles[0] || null : row.profiles || null,
         })).filter((post: DiscoverPost) => Boolean(post.image_url)));
@@ -142,8 +143,8 @@ export default function PesquisarPage() {
           {[0, 1].map(column => (
             <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
               {visiblePosts.filter((_, index) => index % 2 === column).map(post => (
-                <Link className="discover-tile" href={post.post_type === "reel" ? "/reels" : "/perfil"} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
-                  <img src={post.image_url} alt={post.caption || "Publicação da Nexora"} loading="lazy" decoding="async" />
+                <Link className="discover-tile" href={post.profile?.username ? `/perfil/${post.profile.username}` : "/perfil"} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
+                  {post.media_type === "video" ? <video src={post.image_url} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" onLoadedMetadata={event => { const video = event.currentTarget; try { video.currentTime = Math.min(0.12, Math.max(0, video.duration / 20)); } catch { video.pause(); } }} onSeeked={event => event.currentTarget.pause()} /> : <img src={post.image_url} alt={post.caption || "Publicação da Nexora"} loading="lazy" decoding="async" />}
                   {post.post_type === "reel" && <span className="discover-video-mark" aria-label="Reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></span>}
                 </Link>
               ))}
@@ -184,7 +185,7 @@ export default function PesquisarPage() {
         .discover-column-left{padding-top:clamp(112px,23vw,170px)}
         .discover-column-right{padding-top:0}
         .discover-tile{position:relative;display:block;aspect-ratio:1/1;min-width:0;overflow:hidden;background:#11101a;text-decoration:none}
-        .discover-tile img{display:block;width:100%;height:100%;object-fit:cover}
+        .discover-tile img,.discover-tile video{display:block;width:100%;height:100%;object-fit:cover}
         .discover-video-mark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0908119c;color:#fff}
         .discover-video-mark svg{width:17px;height:17px;fill:currentColor}
         .discover-loading{padding:30px 26px;color:#9e98aa;font-size:12px}
