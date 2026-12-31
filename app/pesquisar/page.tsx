@@ -181,7 +181,7 @@ export default function PesquisarPage() {
         profilesLoading ? <div className="discover-loading" role="status">Carregando pessoas...</div> : visibleProfiles.length ? (
           <section className="discover-people" aria-label="Pessoas na Nexora">
             {visibleProfiles.map(profile => (
-              <Link className="discover-person" href={`/perfil?username=${encodeURIComponent(profile.username)}`} key={profile.username}>
+              <Link className="discover-person" href={`/perfil/${encodeURIComponent(profile.username)}`} key={profile.username}>
                 <span className="discover-avatar">{(profile.display_name || profile.username).slice(0,1).toLocaleUpperCase("pt-BR")}</span>
                 <span><strong>{profile.display_name || profile.username}</strong><small>@{profile.username}</small></span>
               </Link>
