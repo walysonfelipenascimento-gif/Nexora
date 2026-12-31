@@ -159,6 +159,16 @@ export default function PesquisarPage() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("todos");
 
+  const handleSearchChange = (value: string) => {
+    setQuery(value);
+    const normalizedValue = value.trim();
+    if (normalizedValue.startsWith("@")) {
+      setKind("pessoas");
+    } else if (kind === "pessoas") {
+      setKind("todos");
+    }
+  };
+
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("q");
     if (initial) setQuery(initial.slice(0, 100));
@@ -196,7 +206,7 @@ export default function PesquisarPage() {
       <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
         <label className="discover-search">
           <SearchIcon />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off" />
+          <input value={query} onChange={(event) => handleSearchChange(event.target.value)} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off" enterKeyHint="search" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}
         </label>
       </section>
@@ -252,14 +262,14 @@ export default function PesquisarPage() {
         .discover-heading span{display:block;margin-bottom:2px;color:#b99ae6;font-size:9px;font-weight:800;letter-spacing:2.4px}
         .discover-heading h1{margin:0;font-size:23px;font-weight:780;letter-spacing:-.6px}
         .discover-mark{display:grid;place-items:center;width:34px;height:34px;margin-left:auto}.discover-mark svg{width:32px;height:32px}
-        .discover-search-wrap{padding:7px 13px 14px}
-        .discover-search{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:49px;min-width:0;padding:0 14px;border:1px solid rgba(174,124,226,.38);border-radius:15px;background:linear-gradient(110deg,#171020,#100b19);color:#bda4dc;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+        .discover-search-wrap{position:relative;z-index:20;padding:7px 13px 14px;touch-action:pan-y}
+        .discover-search{position:relative;z-index:21;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:49px;min-width:0;padding:0 14px;border:1px solid rgba(174,124,226,.38);border-radius:15px;background:linear-gradient(110deg,#171020,#100b19);color:#bda4dc;box-shadow:0 8px 28px rgba(0,0,0,.18)}
         .discover-search svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-        .discover-search input{flex:1;width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
+        .discover-search input{position:relative;z-index:22;flex:1;width:100%;min-width:0;min-height:44px;touch-action:manipulation;pointer-events:auto;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
         .discover-search input::placeholder{color:#9b8ba9}
-        .discover-search button{border:0;background:none;color:#d8c4ee;font-size:25px}
-        .discover-tabs{display:flex;gap:23px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;scrollbar-width:none}
-        .discover-tabs button{position:relative;flex:0 0 auto;padding:11px 1px 13px;border:0;background:transparent;color:#a99db5;font-size:12px;font-weight:650}
+        .discover-search button{position:relative;z-index:22;min-width:36px;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;background:none;color:#d8c4ee;font-size:25px}
+        .discover-tabs{position:relative;z-index:19;display:flex;gap:23px;touch-action:pan-x;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;scrollbar-width:none}
+        .discover-tabs button{position:relative;z-index:20;flex:0 0 auto;min-height:46px;padding:11px 5px 13px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;border:0;background:transparent;color:#a99db5;font-size:12px;font-weight:650}
         .discover-tabs button.active{color:#fff}
         .discover-tabs button.active:after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#3ccfff,#9660ff,#ed5cda);content:""}
         .discover-body{padding:0}
