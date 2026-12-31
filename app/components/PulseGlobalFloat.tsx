@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function PulseGlobalFloat() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  if (pathname === "/pesquisar" || pathname.startsWith("/pesquisar/")) return null;
 
   return (
     <div className="nexora-pulse-float" aria-label="Acesso rápido ao Pulse e ao Global">
