@@ -156,7 +156,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
+      {!loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid" aria-label="Grade de publicações em duas colunas desencontradas">{[0,1].map((column) => <div className={`discover-post-column ${column === 0 ? "discover-post-column-left" : "discover-post-column-right"}`} key={column}>{posts.filter((_, index) => index % 2 === column).map((post) => { const author = postAuthors[post.user_id]; const profileHref = author?.username === GABRIEL_MEMORIAL.username ? GABRIEL_MEMORIAL.profilePath : `/perfil?username=${encodeURIComponent(author?.username || "")}`; return <Link href={profileHref} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className="discover-post" key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div>)}</div></section>}
     </section>
     <style jsx>{`
       .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
@@ -235,10 +235,14 @@ export default function PesquisarPage() {
       .discover-section-title{padding:14px 13px 8px;margin:0}
       .discover-section-title h2{font-size:14px;font-weight:650}
       .discover-section-title .discover-spark{display:none}
-      .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start}
-      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:1/1;margin:0;padding:0;border:0;border-radius:0;background:#100b18}
-      .discover-post-left{margin-top:24px}
-      .discover-post-right{margin-top:0}
+      .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;padding:0 14px}
+      .discover-post-column{display:flex;min-width:0;flex-direction:column;gap:14px}
+      .discover-post-column-left{padding-top:clamp(54px,22vw,140px)}
+      .discover-post-column-right{padding-top:0}
+      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:1/1;margin:0;padding:0;border:0;border-radius:0;background:#100b18;isolation:isolate}
+      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
+      .discover-post:focus-visible{outline:2px solid #c58cff;outline-offset:3px}
+      @media (max-width:380px){.discover-post-grid{gap:9px;padding:0 9px}.discover-post-column{gap:9px}.discover-post-column-left{padding-top:clamp(48px,22vw,82px)}}
       /* Movimento leve e contínuo, sem alterar a composição xadrez aprovada. */
       .discover-header,.discover-search-wrap{animation:discoverEnter .42s cubic-bezier(.2,.75,.25,1) both}
       .discover-tabs{animation:discoverEnter .48s cubic-bezier(.2,.75,.25,1) both}
