@@ -262,6 +262,16 @@ export default function PesquisarPage() {
         </section>
       )}
       <style jsx>{`
+        /* Descobrir is isolated: legacy global overlays must never cover its search field. */
+        :global(body:has(.discover-page) .nexora-brand-intro),
+        :global(body:has(.discover-page) .nexora-pulse-float),
+        :global(body:has(.discover-page) .overlay),
+        :global(body:has(.discover-page) .story-overlay),
+        :global(body:has(.discover-page) .notes-viewer-backdrop),
+        :global(body:has(.discover-page) .notes-composer-backdrop),
+        :global(body:has(.discover-page) .nexora-call-overlay),
+        :global(body:has(.discover-page) .messages-app),
+        :global(body:has(.discover-page) .pulse-toast){display:none!important;visibility:hidden!important;pointer-events:none!important}
         .discover-page{position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 17px) 0 calc(28px + env(safe-area-inset-bottom));color:#f7f5fc;background:#090811}
         .discover-aurora{position:absolute;z-index:-1;top:-170px;left:10%;width:80%;height:340px;pointer-events:none;background:radial-gradient(ellipse at 18% 35%,#087f9c26,transparent 50%),radial-gradient(ellipse at 82% 20%,#a32ce02a,transparent 48%);filter:blur(34px)}
         .discover-header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;margin-bottom:22px}
