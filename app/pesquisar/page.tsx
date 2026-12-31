@@ -204,9 +204,6 @@ export default function PesquisarPage() {
       .discover-person-copy small{max-width:200px;overflow:hidden;color:#d4c7df;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
       .discover-view-profile{flex:0 0 auto;padding:9px 11px;border:1px solid #a000ff80;border-radius:12px;background:#241032;color:#f6eaff;text-decoration:none;font-size:11px;font-weight:750}
       .discover-verified{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#149de8;color:white;font-size:10px}
-      .discover-post-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      .discover-post{position:relative;display:flex;min-width:0;flex-direction:column;gap:5px;overflow:hidden;padding:0 0 11px;border:1px solid #67268c65;border-radius:17px;background:#12091d;color:inherit;text-decoration:none}
-      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;background:#1a0d27}
       .discover-text-post{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:180px;padding:15px;background:radial-gradient(circle at 100% 0,#6325a65c,transparent 50%),linear-gradient(145deg,#190d2b,#0b1325)}
       .discover-text-post span{font-size:9px;letter-spacing:2px;color:#c994ff;font-weight:900}
       .discover-text-post p{display:-webkit-box;overflow:hidden;margin:0;color:#fff;font-size:13px;font-weight:750;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:5}
@@ -239,8 +236,8 @@ export default function PesquisarPage() {
       .discover-post-column{display:flex;min-width:0;flex-direction:column;gap:14px}
       .discover-post-column-left{padding-top:clamp(54px,22vw,140px)}
       .discover-post-column-right{padding-top:0}
-      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:1/1;margin:0;padding:0;border:0;border-radius:0;background:#100b18;isolation:isolate}
-      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
+      .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:4/5;margin:0;padding:0;border:0;border-radius:0;background:#100b18;isolation:isolate}
+      .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
       .discover-post:focus-visible{outline:2px solid #c58cff;outline-offset:3px}
       @media (max-width:380px){.discover-post-grid{gap:9px;padding:0 9px}.discover-post-column{gap:9px}.discover-post-column-left{padding-top:clamp(48px,22vw,82px)}}
       /* Movimento leve e contínuo, sem alterar a composição xadrez aprovada. */
