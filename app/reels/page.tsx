@@ -129,6 +129,7 @@ export default function ReelsPage() {
   const [language, setLanguage] = useState<NexoraLanguage>("pt-BR");
   const [publishedReels, setPublishedReels] = useState<Reel[]>([]);
   const [index, setIndex] = useState(0);
+  const [discoverScopeIds, setDiscoverScopeIds] = useState<string[]>([]);
   const [liked, setLiked] = useState<Record<string | number, boolean>>({});
   const [saved, setSaved] = useState<Record<string | number, boolean>>({});
   const [reposted, setReposted] = useState<Record<string | number, boolean>>({});
@@ -150,7 +151,8 @@ export default function ReelsPage() {
   const lastWheelMove = useRef(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const viewedReels = useRef(new Set<string | number>());
-  const allReels = [...publishedReels, ...demoReels];
+  const completeReelLibrary = [...publishedReels, ...demoReels];
+  const allReels = discoverScopeIds.length ? completeReelLibrary.filter((item) => discoverScopeIds.includes(String(item.databaseId || item.id))) : completeReelLibrary;
   const reel = allReels[Math.min(index, allReels.length - 1)];
   const isPublishedReel = publishedReels.some((item) => item.id === reel.id);
   const isLuxuryAdReel = reel.id === "nexora-luxury-pair-2026";
@@ -227,12 +229,22 @@ export default function ReelsPage() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("scope") === "discover") {
+      const ids = (params.get("ids") || "").split(",").map((id) => id.trim()).filter(Boolean).slice(0, 40);
+      setDiscoverScopeIds(ids);
+    } else {
+      setDiscoverScopeIds([]);
+    }
+  }, []);
+
+  useEffect(() => {
     const match = window.location.hash.match(/#reel-([A-Za-z0-9-]+)/);
     if (!match) return;
     const targetId = match[1];
     const targetIndex = allReels.findIndex((item) => String(item.id) === targetId);
     if (targetIndex >= 0) setIndex(targetIndex);
-  }, [publishedReels]);
+  }, [publishedReels, discoverScopeIds]);
 
   useEffect(() => {
     setReturnToProfile(new URLSearchParams(window.location.search).get("origem") === "perfil");
