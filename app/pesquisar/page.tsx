@@ -60,6 +60,10 @@ function VideoPoster({ src, title }: { src: string; title: string }) {
             setFailed(true);
           }
         }}
+        onLoadedData={(event) => {
+          // Fallback for mobile browsers that don't dispatch seeked reliably.
+          if (event.currentTarget.currentTime === 0) setReady(true);
+        }}
         onSeeked={(event) => {
           event.currentTarget.pause();
           setReady(true);
@@ -200,11 +204,13 @@ export default function PesquisarPage() {
         .discovery-search svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#bda4dc;stroke-width:1.6;stroke-linecap:round}
         .discovery-search input{display:block;flex:1;min-width:0;min-height:48px;padding:0;border:0;outline:0;background:transparent;color:#fff;font-size:14px;touch-action:manipulation}
         .discovery-search input::placeholder{color:#9b8ba9}
+        .discovery-search:focus-within{border-color:rgba(73,211,255,.78);box-shadow:0 0 0 3px rgba(73,211,255,.1),0 7px 24px rgba(0,0,0,.16)}
+        .discovery-search button:focus-visible,.discovery-tabs button:focus-visible,.discovery-tile:focus-visible,.discovery-person:focus-visible{outline:2px solid #62dcff;outline-offset:3px}
         .discovery-search input::-webkit-search-cancel-button{display:none}
         .discovery-search button{display:grid;place-items:center;flex:0 0 38px;min-width:38px;min-height:42px;border:0;background:transparent;color:#d8c4ee;font-size:26px;touch-action:manipulation}
         .discovery-tabs{display:flex;gap:22px;min-height:52px;padding:0 15px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
         .discovery-tabs::-webkit-scrollbar{display:none}
-        .discovery-tabs button{position:relative;flex:0 0 auto;min-height:52px;padding:0 4px;border:0;background:transparent;color:#aa9db8;font-size:13px;font-weight:680;white-space:nowrap;touch-action:manipulation}
+        .discovery-tabs button{position:relative;flex:0 0 auto;min-height:52px;padding:0 7px;border:0;background:transparent;color:#aa9db8;font-size:13px;font-weight:680;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         .discovery-tabs button.is-active{color:#fff}
         .discovery-tabs button.is-active:after{position:absolute;right:0;bottom:0;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#3ccfff,#9660ff,#ed5cda);content:""}
         .discovery-content{min-width:0}
@@ -215,7 +221,8 @@ export default function PesquisarPage() {
         .discovery-column{display:flex;flex-direction:column;gap:10px;min-width:0}
         .discovery-column-left{padding-top:clamp(58px,19vw,112px)}
         .discovery-column-right{padding-top:0}
-        .discovery-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;border-radius:2px;background:linear-gradient(145deg,#1b1227,#100b18);text-decoration:none;isolation:isolate}
+        .discovery-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;border-radius:3px;background:linear-gradient(145deg,#1b1227,#100b18);text-decoration:none;isolation:isolate;-webkit-tap-highlight-color:transparent}
+        .discovery-tile:active,.discovery-person:active{opacity:.88}
         .discovery-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
         .discovery-video{position:absolute;inset:0;display:block;overflow:hidden;background:radial-gradient(ellipse at center,rgba(105,73,151,.2),transparent 65%),#130d1c}
         .discovery-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
