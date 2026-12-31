@@ -50,6 +50,8 @@ export default function PesquisarPage() {
   const [selectedPost, setSelectedPost] = useState<DiscoverPost | null>(null);
   const [profiles, setProfiles] = useState<{username:string;display_name:string|null}[]>([]);
   const [profilesLoading, setProfilesLoading] = useState(false);
+  const [profilesError, setProfilesError] = useState(false);
+  const [postsError, setPostsError] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export default function PesquisarPage() {
     async function loadPosts() {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) {
-        if (alive) { setPosts([]); setLoading(false); }
+        if (alive) { setPosts([]); setPostsError(true); setLoading(false); }
         return;
       }
       const { data, error } = await supabase
@@ -70,6 +72,7 @@ export default function PesquisarPage() {
       if (!alive) return;
       if (error) {
         setPosts([]);
+        setPostsError(true);
       } else {
         setPosts((data || []).map((row: any) => ({
           id: String(row.id),
@@ -93,10 +96,11 @@ export default function PesquisarPage() {
     async function loadProfiles() {
       setProfilesLoading(true);
       const supabase = getSupabaseBrowserClient();
-      if (!supabase) { if (alive) { setProfiles([]); setProfilesLoading(false); } return; }
+      if (!supabase) { if (alive) { setProfiles([]); setProfilesError(true); setProfilesLoading(false); } return; }
       const { data, error } = await supabase.from("profiles").select("username,display_name").order("username", { ascending: true }).limit(100);
       if (!alive) return;
       setProfiles(error ? [] : (data || []).filter((profile: any) => Boolean(profile.username)));
+      setProfilesError(Boolean(error));
       setProfilesLoading(false);
     }
     void loadProfiles();
@@ -178,7 +182,7 @@ export default function PesquisarPage() {
       </nav>
 
       {activeTab === "Pessoas" ? (
-        profilesLoading ? <div className="discover-loading" role="status">Carregando pessoas...</div> : visibleProfiles.length ? (
+        profilesLoading ? <div className="discover-loading" role="status">Carregando pessoas...</div> : profilesError ? <section className="discover-empty" role="alert"><p>Não foi possível carregar os perfis agora. Tente novamente mais tarde.</p></section> : visibleProfiles.length ? (
           <section className="discover-people" aria-label="Pessoas na Nexora">
             {visibleProfiles.map(profile => (
               <Link className="discover-person" href={`/perfil/${encodeURIComponent(profile.username)}`} key={profile.username}>
@@ -190,6 +194,8 @@ export default function PesquisarPage() {
         ) : <section className="discover-empty"><p>{query.trim() ? "Nenhum perfil público encontrado." : "Ainda não há perfis públicos para exibir."}</p></section>
       ) : loading ? (
         <div className="discover-loading" role="status">Carregando publicações...</div>
+      ) : postsError ? (
+        <section className="discover-empty" role="alert"><p>Não foi possível carregar as publicações agora. Verifique sua conexão e tente novamente.</p></section>
       ) : visiblePosts.length ? (
         <section className="discover-grid" aria-label="Publicações para descobrir">
           {[0, 1].map(column => (
