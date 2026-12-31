@@ -54,7 +54,8 @@ function VideoPoster({ src, title }: { src: string; title: string }) {
         onLoadedMetadata={(event) => {
           const video = event.currentTarget;
           try {
-            video.currentTime = Math.min(0.12, Math.max(0, video.duration / 20));
+            const duration = Number.isFinite(video.duration) ? video.duration : 0.12;
+            video.currentTime = Math.min(0.12, Math.max(0, duration / 20));
           } catch {
             setFailed(true);
           }
