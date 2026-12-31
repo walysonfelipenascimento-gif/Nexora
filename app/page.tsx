@@ -213,32 +213,6 @@ export default function Home() {
   const [commentsOpen, setCommentsOpen] = useState<number | null>(null);
   const [comments, setComments] = useState<Record<number, string[]>>({});
   useEffect(() => { const params = new URLSearchParams(window.location.search); const postId = Number(params.get("commentPost")); if (Number.isInteger(postId) && postId > 0) { setCommentsOpen(postId); const timer = window.setTimeout(() => document.getElementById(`feed-post-${postId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250); return () => window.clearTimeout(timer); } }, []);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const discoverId = params.get("discoverPost");
-    if (!discoverId) return;
-    try {
-      const raw = window.sessionStorage.getItem("nexora-discover-feed-post-v1");
-      if (!raw) return;
-      const item = JSON.parse(raw) as { id: string; caption: string; image: string; mediaType: "image" | "video"; name: string; username: string };
-      if (!item || item.id !== discoverId || !item.image) return;
-      let numericId = 0;
-      for (const char of item.id) numericId = (numericId * 31 + char.charCodeAt(0)) >>> 0;
-      numericId = 1000000000 + (numericId % 1000000000);
-      const feedPost: FeedPost = {
-        id: numericId, name: item.name, username: item.username,
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop",
-        image: item.image, mediaType: item.mediaType, caption: item.caption,
-        likes: 0, comments: 0, shares: 0, saved: 0,
-      };
-      setPosts(current => [feedPost, ...current.filter(post => post.id !== numericId)]);
-      window.sessionStorage.removeItem("nexora-discover-feed-post-v1");
-      const timer = window.setTimeout(() => document.getElementById(`feed-post-${numericId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
-      return () => window.clearTimeout(timer);
-    } catch {
-      // Ignora payload de navegação inválido e mantém o Feed funcional.
-    }
-  }, []);
   useEffect(() => { try { const stored = localStorage.getItem("nexora-comments-v1"); if (stored) { const all = JSON.parse(stored); const feed: Record<number,string[]> = {}; Object.entries(all).forEach(([key,value]) => { if (key.startsWith("feed-") && Array.isArray(value)) feed[Number(key.slice(5))] = value as string[]; }); setComments(feed); } } catch {} const sync = (event: StorageEvent) => { if (event.key !== "nexora-comments-v1" || !event.newValue) return; try { const all = JSON.parse(event.newValue); const feed: Record<number,string[]> = {}; Object.entries(all).forEach(([key,value]) => { if (key.startsWith("feed-") && Array.isArray(value)) feed[Number(key.slice(5))] = value as string[]; }); setComments(feed); } catch {} }; window.addEventListener("storage",sync); return () => window.removeEventListener("storage",sync); }, []);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [composerOpen, setComposerOpen] = useState(false);
