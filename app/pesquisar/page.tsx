@@ -52,6 +52,7 @@ export default function PesquisarPage() {
   const [profilesLoading, setProfilesLoading] = useState(false);
   const [profilesError, setProfilesError] = useState(false);
   const [postsError, setPostsError] = useState(false);
+  const [postsRetry, setPostsRetry] = useState(0);
   const [likedDiscovery, setLikedDiscovery] = useState<string[]>([]);
   const [discoverComments, setDiscoverComments] = useState<Record<string,string[]>>({});
   const [commentDraft, setCommentDraft] = useState("");
@@ -92,7 +93,7 @@ export default function PesquisarPage() {
     }
     void loadPosts();
     return () => { alive = false; };
-  }, []);
+  }, [postsRetry]);
 
   useEffect(() => {
     if (activeTab !== "Pessoas") return;
@@ -206,9 +207,9 @@ export default function PesquisarPage() {
         ) : <section className="discover-empty"><p>{query.trim() ? "Nenhum perfil público encontrado." : "Ainda não há perfis públicos para exibir."}</p></section>
       ) : loading ? (
         <div className="discover-loading" role="status">Carregando publicações...</div>
-      ) : postsError ? (
-        <section className="discover-empty" role="alert"><p>Não foi possível carregar as publicações agora. Verifique sua conexão e tente novamente.</p></section>
       ) : visiblePosts.length ? (
+        <>
+        {postsError && <div className="discover-data-notice" role="status"><span>Exibindo a seleção editorial enquanto as publicações da comunidade não carregam.</span><button type="button" onClick={() => { setLoading(true); setPostsError(false); setPostsRetry(value => value + 1); }}>Tentar novamente</button></div>}
         <section className="discover-grid" aria-label="Publicações para descobrir">
           {[0, 1].map(column => (
             <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
@@ -221,6 +222,9 @@ export default function PesquisarPage() {
             </div>
           ))}
         </section>
+        </>
+      ) : postsError ? (
+        <section className="discover-empty" role="alert"><p>Não foi possível carregar as publicações agora.</p><button type="button" onClick={() => { setLoading(true); setPostsError(false); setPostsRetry(value => value + 1); }}>Tentar novamente</button></section>
       ) : (
         <section className="discover-empty" aria-live="polite">
           <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
@@ -279,6 +283,8 @@ export default function PesquisarPage() {
         .discover-tabs button{position:relative;flex:0 0 auto;min-height:44px;padding:0 0 13px;cursor:pointer;border:0;background:transparent;color:#a9a5b1;font-size:16px;font-weight:500;white-space:nowrap}
         .discover-tabs button.active{color:#c7a7ff;font-weight:720}
         .discover-tabs button.active:after{position:absolute;right:0;bottom:-1px;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#b58cff,#9560ef);content:""}
+        .discover-data-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 26px 14px;padding:11px 13px;border:1px solid #a987ff24;border-radius:13px;background:linear-gradient(110deg,#171326dd,#10101bdd);color:#bcb4cb;font-size:11px;line-height:1.4}
+        .discover-data-notice button,.discover-empty button{flex:none;border:1px solid #9d79e955;border-radius:10px;padding:8px 10px;background:#a77cff18;color:#d4bdff;font:inherit;font-weight:700;cursor:pointer}
         .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0;padding:0 clamp(0px,3.2vw,26px)}
         .discover-column{display:flex;flex-direction:column;gap:0;min-width:0}
         .discover-column-left{padding-top:clamp(72px,17vw,132px)}
