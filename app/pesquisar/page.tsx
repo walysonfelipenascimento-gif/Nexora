@@ -1,125 +1,199 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import PrimaryNav from "../components/PrimaryNav";
+import { useEffect, useMemo, useState } from "react";
+import { getSupabaseBrowserClient } from "../../lib/supabase";
 
-type Section = "Para você" | "Reels" | "Posts" | "Pessoas";
+type DiscoverTab = "Para você" | "Reels" | "Posts" | "Pessoas";
+type DiscoverPost = {
+  id: string;
+  caption: string;
+  image_url: string;
+  post_type: "post" | "reel";
+  created_at: string;
+  profile: { username: string; display_name: string } | null;
+};
 
-const sections: Section[] = ["Para você", "Reels", "Posts", "Pessoas"];
-const topics = ["Viagens", "Fotografia", "Tecnologia", "Inspiração"];
+const tabs: DiscoverTab[] = ["Para você", "Reels", "Posts", "Pessoas"];
+
+function BellIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9Z"/><path d="M9.5 21h5"/></svg>;
+}
+function SendIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="M10.1 13.9 15 9"/></svg>;
+}
+function SearchIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>;
+}
+function MicIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M9 21.2h6"/></svg>;
+}
 
 export default function PesquisarPage() {
-  const [section, setSection] = useState<Section>("Para você");
+  const [activeTab, setActiveTab] = useState<DiscoverTab>("Para você");
   const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState("Tudo");
-  const normalizedQuery = useMemo(() => query.trim().toLocaleLowerCase("pt-BR"), [query]);
+  const [posts, setPosts] = useState<DiscoverPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [voiceActive, setVoiceActive] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadPosts() {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) {
+        if (alive) { setPosts([]); setLoading(false); }
+        return;
+      }
+      const { data, error } = await supabase
+        .from("posts")
+        .select("id,caption,image_url,post_type,created_at,profiles!posts_user_id_fkey(username,display_name)")
+        .in("post_type", ["post", "reel"])
+        .eq("media_type", "image")
+        .not("image_url", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!alive) return;
+      if (error) {
+        setPosts([]);
+      } else {
+        setPosts((data || []).map((row: any) => ({
+          id: String(row.id),
+          caption: row.caption || "",
+          image_url: row.image_url,
+          post_type: row.post_type,
+          created_at: row.created_at,
+          profile: Array.isArray(row.profiles) ? row.profiles[0] || null : row.profiles || null,
+        })).filter((post: DiscoverPost) => Boolean(post.image_url)));
+      }
+      setLoading(false);
+    }
+    void loadPosts();
+    return () => { alive = false; };
+  }, []);
+
+  const visiblePosts = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase("pt-BR");
+    return posts.filter(post => {
+      const matchesTab = activeTab === "Para você" || activeTab === "Pessoas" ||
+        (activeTab === "Posts" && post.post_type === "post") ||
+        (activeTab === "Reels" && post.post_type === "reel");
+      const matchesQuery = !term || [post.caption, post.profile?.username || "", post.profile?.display_name || ""]
+        .join(" ").toLocaleLowerCase("pt-BR").includes(term);
+      return matchesTab && matchesQuery;
+    });
+  }, [posts, activeTab, query]);
+
+  function startVoiceSearch() {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "pt-BR";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => setVoiceActive(true);
+    recognition.onend = () => setVoiceActive(false);
+    recognition.onerror = () => setVoiceActive(false);
+    recognition.onresult = (event: any) => setQuery(event.results?.[0]?.[0]?.transcript || "");
+    recognition.start();
+  }
 
   return (
-    <main className="discover-shell">
+    <main className="discover-page">
       <div className="discover-aurora" aria-hidden="true" />
       <header className="discover-header">
-        <div className="discover-brandline">
-          <Link href="/" className="discover-wordmark" aria-label="Nexora, início">NEXORA<span>✦</span></Link>
-          <span className="discover-kicker">EXPLORE</span>
+        <Link href="/" className="discover-wordmark" aria-label="Nexora, início">NEXORA</Link>
+        <div className="discover-actions">
+          <Link href="/notificacoes" className="discover-icon-link" aria-label="Notificações"><BellIcon /></Link>
+          <Link href="/mensagens" className="discover-icon-link" aria-label="Mensagens"><SendIcon /></Link>
+          <Link href="/nexi" className="discover-nexi-link">NEXI</Link>
         </div>
-        <h1>Descubra algo novo</h1>
-        <p>Ideias, pessoas e conteúdos que aproximam você do mundo.</p>
-        <label className="discover-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4.5 4.5"/></svg>
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Pesquise na Nexora..." aria-label="Pesquisar na Nexora" />
-          {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}
-        </label>
       </header>
 
-      <nav className="discover-tabs" aria-label="Tipos de descoberta">
-        {sections.map(item => <button key={item} type="button" className={section === item ? "active" : ""} onClick={() => setSection(item)} aria-pressed={section === item}>{item}</button>)}
+      <label className="discover-search">
+        <SearchIcon />
+        <input
+          type="search"
+          value={query}
+          maxLength={100}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="Pesquisar na Nexora..."
+          aria-label="Pesquisar na Nexora"
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+        <button type="button" onClick={startVoiceSearch} aria-label={voiceActive ? "Pesquisa por voz ativa" : "Pesquisar por voz"} className={voiceActive ? "voice-active" : ""}><MicIcon /></button>
+      </label>
+
+      <nav className="discover-tabs" aria-label="Tipo de descoberta">
+        {tabs.map(tab => (
+          <button key={tab} type="button" className={activeTab === tab ? "active" : ""} aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}>{tab}</button>
+        ))}
       </nav>
 
-      {section !== "Pessoas" && (
-        <section className="discover-topics" aria-label="Categorias">
-          <button type="button" className={topic === "Tudo" ? "selected" : ""} onClick={() => setTopic("Tudo")}>Tudo</button>
-          {topics.map(item => <button key={item} type="button" className={topic === item ? "selected" : ""} onClick={() => setTopic(item)}>{item}</button>)}
+      {activeTab === "Pessoas" ? (
+        <section className="discover-empty" aria-live="polite">
+          <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4.4"/></svg></span>
+          <p>{query.trim() ? "Nenhum perfil público correspondente foi encontrado." : "Os perfis públicos aparecerão aqui."}</p>
+        </section>
+      ) : loading ? (
+        <div className="discover-loading" role="status">Carregando publicações...</div>
+      ) : visiblePosts.length ? (
+        <section className="discover-grid" aria-label="Publicações para descobrir">
+          {[0, 1].map(column => (
+            <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
+              {visiblePosts.filter((_, index) => index % 2 === column).map(post => (
+                <Link className="discover-tile" href={post.post_type === "reel" ? "/reels" : "/perfil"} key={post.id} aria-label={post.post_type === "reel" ? "Abrir Reel" : "Abrir publicação"}>
+                  <img src={post.image_url} alt={post.caption || "Publicação da Nexora"} loading="lazy" decoding="async" />
+                  {post.post_type === "reel" && <span className="discover-video-mark" aria-label="Reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></span>}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </section>
+      ) : (
+        <section className="discover-empty" aria-live="polite">
+          <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
+          <p>{query.trim() ? "Nenhuma publicação encontrada para essa pesquisa." : "As publicações aparecerão aqui quando houver conteúdo público disponível."}</p>
         </section>
       )}
 
-      <section className="discover-content" aria-live="polite">
-        {normalizedQuery ? (
-          <div className="discover-empty">
-            <span className="discover-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4.5 4.5"/></svg></span>
-            <h2>Pesquisa pronta para conectar</h2>
-            <p>Buscando por <strong>“{query.trim()}”</strong> em {section.toLocaleLowerCase("pt-BR")}. Os resultados serão exibidos quando as fontes públicas de conteúdo estiverem conectadas.</p>
-          </div>
-        ) : section === "Pessoas" ? (
-          <div className="discover-empty">
-            <span className="discover-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4.4"/></svg></span>
-            <h2>Pessoas na Nexora</h2>
-            <p>Perfis públicos aparecerão aqui, com nome, @usuário e acesso direto ao perfil. Nenhum perfil fictício será exibido.</p>
-          </div>
-        ) : (
-          <>
-            <div className="discover-section-heading">
-              <div><span>SELEÇÃO NEXORA</span><h2>{section === "Para você" ? "Descobertas para você" : section === "Reels" ? "Reels em destaque" : "Publicações em destaque"}</h2></div>
-              <span className="discover-spark">✧</span>
-            </div>
-            <div className="discover-empty discover-empty-feed">
-              <span className="discover-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
-              <h2>Seu próximo conteúdo favorito começa aqui</h2>
-              <p>A grade será preenchida com publicações originais já disponíveis na Nexora. Não usamos conteúdo de demonstração nem alteramos a autoria.</p>
-              {topic !== "Tudo" && <button className="discover-reset" type="button" onClick={() => setTopic("Tudo")}>Limpar categoria · {topic}</button>}
-            </div>
-          </>
-        )}
-      </section>
-
-      <div className="discover-nexi">
-        <span className="discover-nexi-mark">N✦</span>
-        <div><strong>Descubra com a Nexi</strong><p>Encontre temas e explore novas ideias.</p></div>
-        <span className="discover-nexi-arrow">↗</span>
-      </div>
-      <PrimaryNav active={"inicio"} />
       <style jsx>{`
-        .discover-shell{position:relative;isolation:isolate;min-height:100dvh;overflow:hidden;background:#080711;color:#f8f5ff;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 112px);font-family:inherit}
-        .discover-aurora{position:absolute;z-index:-1;inset:-130px -80px auto;height:430px;pointer-events:none;background:radial-gradient(ellipse at 13% 18%,#087f9c44,transparent 45%),radial-gradient(ellipse at 83% 4%,#a32ce044,transparent 42%),radial-gradient(ellipse at 48% 70%,#2638a533,transparent 48%);filter:blur(34px)}
-        .discover-header{max-width:760px;margin:0 auto}
-        .discover-brandline{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}
-        .discover-wordmark{color:#fff;text-decoration:none;font-size:17px;font-weight:850;letter-spacing:3px}
-        .discover-wordmark span{margin-left:5px;color:#70e7ff;text-shadow:0 0 14px #5b9dff}
-        .discover-kicker,.discover-section-heading>div>span{font-size:9px;letter-spacing:2.4px;color:#8fa4c6;font-weight:800}
-        .discover-header h1{margin:0;font-size:clamp(27px,7vw,38px);letter-spacing:-1.3px;line-height:1.1;font-weight:780}
-        .discover-header>p{margin:10px 0 23px;color:#aaa5bb;font-size:13px;line-height:1.55}
-        .discover-search{height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #ffffff1c;border-radius:17px;background:linear-gradient(115deg,#ffffff0d,#ffffff06);box-shadow:0 12px 32px #0003;transition:border-color .2s,box-shadow .2s}
-        .discover-search:focus-within{border-color:#62d9ff99;box-shadow:0 0 0 3px #49cfff18,0 12px 32px #0003}
-        .discover-search svg,.discover-empty-icon svg{width:20px;height:20px;fill:none;stroke:#8cdfff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-        .discover-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:14px}
-        .discover-search input::placeholder{color:#938da5}
-        .discover-search button{width:30px;height:30px;border:0;border-radius:50%;background:#ffffff12;color:#ddd;font-size:22px;line-height:1;cursor:pointer}
-        .discover-tabs{display:flex;gap:25px;overflow-x:auto;max-width:760px;margin:24px auto 0;border-bottom:1px solid #ffffff13;scrollbar-width:none}
-        .discover-tabs::-webkit-scrollbar,.discover-topics::-webkit-scrollbar{display:none}
-        .discover-tabs button{position:relative;flex:none;min-height:48px;padding:0 2px;border:0;background:transparent;color:#918b9f;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-        .discover-tabs button.active{color:#fff}
-        .discover-tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:3px;background:linear-gradient(90deg,#37d9ff,#a45bff,#ed5bc5);box-shadow:0 0 12px #8b5cff88}
-        .discover-topics{display:flex;gap:9px;overflow-x:auto;max-width:760px;margin:17px auto 0;padding-bottom:2px;scrollbar-width:none}
-        .discover-topics button{flex:none;border:1px solid #ffffff18;border-radius:999px;padding:8px 14px;background:#ffffff08;color:#aaa5bb;font-size:11px;font-weight:650;cursor:pointer}
-        .discover-topics button.selected{border-color:#69dfff66;background:linear-gradient(110deg,#1b9ab52c,#8752c52b);color:#e8faff}
-        .discover-content{max-width:760px;margin:27px auto 0;min-height:280px}
-        .discover-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
-        .discover-section-heading h2{margin:6px 0 0;font-size:19px;letter-spacing:-.4px}
-        .discover-spark{font-size:29px;color:#8bdfff;text-shadow:0 0 18px #8d57ff}
-        .discover-empty{min-height:245px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 18px;border:1px solid #ffffff12;border-radius:22px;background:linear-gradient(145deg,#ffffff08,#ffffff03)}
-        .discover-empty-icon{width:48px;height:48px;display:grid;place-items:center;margin-bottom:13px;border-radius:16px;background:linear-gradient(140deg,#25c8e51e,#a84de51c);border:1px solid #8edcff25}
-        .discover-empty-icon svg{width:23px;height:23px}
-        .discover-empty h2{margin:0;font-size:16px;font-weight:760}
-        .discover-empty p{max-width:440px;margin:9px 0 0;color:#a49eb2;font-size:12px;line-height:1.65}
-        .discover-empty p strong{color:#e7e0f5}
-        .discover-reset{margin-top:16px;padding:8px 12px;border:1px solid #63d9ff44;border-radius:999px;background:#55cfff12;color:#a8eaff;font-size:11px}
-        .discover-nexi{max-width:760px;display:flex;align-items:center;gap:13px;margin:24px auto 0;padding:15px;border:1px solid #8c5dff35;border-radius:18px;background:linear-gradient(105deg,#14243b99,#27143b99);box-shadow:inset 0 1px #ffffff0b}
-        .discover-nexi-mark{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:13px;background:linear-gradient(135deg,#12c9e8,#8654e8 58%,#e65ab8);font-size:13px;font-weight:900;color:white;box-shadow:0 0 20px #8d50d833}
-        .discover-nexi strong{font-size:12px}
-        .discover-nexi p{margin:3px 0 0;color:#aaa5bb;font-size:11px}
-        .discover-nexi-arrow{margin-left:auto;color:#b9a2ff;font-size:20px}
-        @media(min-width:700px){.discover-shell{padding-left:34px;padding-right:34px}.discover-tabs{gap:32px}}
-        @media(prefers-reduced-motion:reduce){.discover-search{transition:none}}
+        .discover-page{position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 17px) 0 calc(28px + env(safe-area-inset-bottom));color:#f7f5fc;background:#090811}
+        .discover-aurora{position:absolute;z-index:-1;top:-170px;left:10%;width:80%;height:340px;pointer-events:none;background:radial-gradient(ellipse at 18% 35%,#087f9c26,transparent 50%),radial-gradient(ellipse at 82% 20%,#a32ce02a,transparent 48%);filter:blur(34px)}
+        .discover-header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;margin-bottom:22px}
+        .discover-wordmark{color:#f7f5fc;text-decoration:none;font-size:23px;font-weight:850;letter-spacing:-.8px}
+        .discover-actions{display:flex;align-items:center;gap:20px}
+        .discover-icon-link{display:grid;place-items:center;width:24px;height:30px;color:#c5c0d1}
+        .discover-icon-link svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .discover-nexi-link{color:#bca0f1;text-decoration:none;font-size:17px;font-weight:750;letter-spacing:.1px}
+        .discover-search{height:58px;display:flex;align-items:center;gap:12px;margin:0 26px 16px;padding:0 17px;border:1px solid #ffffff08;border-radius:18px;background:#1a1926;color:#c9c2d8}
+        .discover-search>svg{width:23px;height:23px;fill:none;stroke:#c2a6ff;stroke-width:1.8;stroke-linecap:round;flex:none}
+        .discover-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:16px}
+        .discover-search input::placeholder{color:#aaa5b5;opacity:1}
+        .discover-search input::-webkit-search-cancel-button{display:none}
+        .discover-search button{display:grid;place-items:center;width:30px;height:38px;padding:0;border:0;background:transparent;color:#c7c1d2}
+        .discover-search button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+        .discover-search button.voice-active{color:#83e5ff}
+        .discover-tabs{display:flex;align-items:stretch;justify-content:space-between;gap:12px;height:61px;margin:0 26px 22px;border-bottom:1px solid #ffffff20;overflow-x:auto;scrollbar-width:none}
+        .discover-tabs::-webkit-scrollbar{display:none}
+        .discover-tabs button{position:relative;flex:0 0 auto;padding:0 0 13px;border:0;background:transparent;color:#a9a5b1;font-size:16px;font-weight:500;white-space:nowrap}
+        .discover-tabs button.active{color:#c7a7ff;font-weight:720}
+        .discover-tabs button.active:after{position:absolute;right:0;bottom:-1px;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#b58cff,#9560ef);content:""}
+        .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px;padding:0 26px}
+        .discover-column{display:flex;flex-direction:column;gap:4px;min-width:0}
+        .discover-column-left{padding-top:clamp(112px,23vw,170px)}
+        .discover-column-right{padding-top:0}
+        .discover-tile{position:relative;display:block;aspect-ratio:1/1;min-width:0;overflow:hidden;background:#11101a;text-decoration:none}
+        .discover-tile img{display:block;width:100%;height:100%;object-fit:cover}
+        .discover-video-mark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0908119c;color:#fff}
+        .discover-video-mark svg{width:17px;height:17px;fill:currentColor}
+        .discover-loading{padding:30px 26px;color:#9e98aa;font-size:12px}
+        .discover-empty{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:25px 35px;text-align:center;color:#a9a3b4}
+        .discover-empty p{max-width:320px;margin:0;font-size:13px;line-height:1.55}
+        .discover-empty-symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:#a77cff16;color:#bda1fa}
+        .discover-empty-symbol svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+        @media(min-width:700px){.discover-page{max-width:760px;margin:0 auto}.discover-grid{padding-inline:26px}}
+        @media(prefers-reduced-motion:reduce){.discover-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
       `}</style>
     </main>
   );
