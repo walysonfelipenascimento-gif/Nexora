@@ -52,6 +52,10 @@ export default function PesquisarPage() {
   const [profilesLoading, setProfilesLoading] = useState(false);
   const [profilesError, setProfilesError] = useState(false);
   const [postsError, setPostsError] = useState(false);
+  const [likedDiscovery, setLikedDiscovery] = useState<string[]>([]);
+  const [discoverComments, setDiscoverComments] = useState<Record<string,string[]>>({});
+  const [commentDraft, setCommentDraft] = useState("");
+  const [commentsExpanded, setCommentsExpanded] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -132,6 +136,14 @@ export default function PesquisarPage() {
       router.push(`/reels?scope=discover&ids=${encodeURIComponent(reelIds.join(","))}#reel-${encodeURIComponent(post.id)}`);
       return;
     }
+    setCommentDraft("");
+    setCommentsExpanded(false);
+    try {
+      const likes = JSON.parse(window.localStorage.getItem("nexora-discover-likes-v1") || "[]");
+      setLikedDiscovery(Array.isArray(likes) ? likes.filter((id: unknown): id is string => typeof id === "string") : []);
+      const comments = JSON.parse(window.localStorage.getItem("nexora-discover-comments-v1") || "{}");
+      setDiscoverComments(comments && typeof comments === "object" ? comments : {});
+    } catch { setLikedDiscovery([]); setDiscoverComments({}); }
     setSelectedPost(post);
   }
   function startVoiceSearch() {
@@ -222,10 +234,27 @@ export default function PesquisarPage() {
             <button type="button" onClick={() => setSelectedPost(null)}>‹ Voltar a Descobrir</button>
             <span>{selectedPost.editorial ? "Inspiração Nexora" : "Publicação"}</span>
           </header>
-          <div className="discover-viewer-media">
-            {selectedPost.media_type === "video" ? <video src={selectedPost.image_url} controls playsInline preload="metadata" /> : <img src={selectedPost.image_url} alt={selectedPost.caption || "Publicação"} />}
-          </div>
-          <p className="discover-viewer-caption">{selectedPost.caption}</p>
+          <article className="discover-viewer-card">
+            <header className="discover-viewer-author">
+              {selectedPost.profile?.username ? <Link href={`/perfil/${encodeURIComponent(selectedPost.profile.username)}`} className="discover-viewer-author-link"><span className="discover-avatar">{(selectedPost.profile.display_name || selectedPost.profile.username).slice(0,1).toLocaleUpperCase("pt-BR")}</span><span><strong>{selectedPost.profile.display_name || selectedPost.profile.username}</strong><small>@{selectedPost.profile.username}</small></span></Link> : <span className="discover-viewer-author-link"><span className="discover-avatar">N</span><span><strong>Nexora · Inspiração</strong><small>Conteúdo editorial</small></span></span>}
+            </header>
+            <div className="discover-viewer-media">
+              {selectedPost.media_type === "video" ? <video src={selectedPost.image_url} controls playsInline preload="metadata" /> : <img src={selectedPost.image_url} alt={selectedPost.caption || "Publicação"} /> }
+            </div>
+            <div className="discover-viewer-actions">
+              <button type="button" className={likedDiscovery.includes(selectedPost.id) ? "is-liked" : ""} onClick={() => setLikedDiscovery(current => { const next = current.includes(selectedPost.id) ? current.filter(id => id !== selectedPost.id) : [...current, selectedPost.id]; try { window.localStorage.setItem("nexora-discover-likes-v1", JSON.stringify(next)); } catch {} return next; })} aria-pressed={likedDiscovery.includes(selectedPost.id)}>♡ Curtir</button>
+              <button type="button" onClick={() => setCommentsExpanded(value => !value)} aria-expanded={commentsExpanded}>Comentar ({discoverComments[selectedPost.id]?.length || 0})</button>
+              <button type="button" onClick={() => { if (navigator.share) void navigator.share({title:"Nexora · Descobrir",text:selectedPost.caption,url:window.location.href}).catch(()=>undefined); else void navigator.clipboard?.writeText(selectedPost.image_url); }}>Compartilhar</button>
+            </div>
+            <div className="discover-viewer-caption">{selectedPost.caption}</div>
+            {commentsExpanded && <section className="discover-viewer-comments" aria-label="Comentários da publicação">
+              {(discoverComments[selectedPost.id] || []).map((comment,index) => <p key={`${selectedPost.id}-${index}`}>{comment}</p>)}
+              <form onSubmit={event => { event.preventDefault(); const value=commentDraft.trim(); if(!value)return; setDiscoverComments(current => { const next={...current,[selectedPost.id]:[...(current[selectedPost.id]||[]),value]}; try { window.localStorage.setItem("nexora-discover-comments-v1",JSON.stringify(next)); } catch {} return next; }); setCommentDraft(""); }}>
+                <input value={commentDraft} onChange={event=>setCommentDraft(event.target.value)} maxLength={500} placeholder="Escreva um comentário..." aria-label="Escreva um comentário" />
+                <button type="submit" disabled={!commentDraft.trim()}>Publicar</button>
+              </form>
+            </section>}
+          </article>
         </section>
       )}
       <style jsx>{`
@@ -268,9 +297,22 @@ export default function PesquisarPage() {
         .discover-post-viewer{position:fixed;z-index:1000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);background:rgba(5,4,10,.97);backdrop-filter:blur(18px)}
         .discover-viewer-header{display:flex;align-items:center;justify-content:space-between;width:min(100%,620px);padding:0 2px 14px;color:#fff}
         .discover-viewer-header button{border:0;background:transparent;color:#fff;font:inherit;padding:10px 4px}
-        .discover-viewer-media{display:grid;place-items:center;width:min(100%,620px);max-height:68dvh;overflow:hidden;border-radius:12px;background:#11101a}
+        .discover-viewer-card{width:min(100%,620px);max-height:calc(100dvh - 125px);overflow-y:auto;border:1px solid #ffffff16;border-radius:18px;background:#11101b;box-shadow:0 18px 70px #0009}
+        .discover-viewer-author{display:flex;align-items:center;padding:13px 15px}
+        .discover-viewer-author-link{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+        .discover-viewer-author-link>span:last-child{display:flex;flex-direction:column;gap:3px}
+        .discover-viewer-author-link strong{font-size:13px}.discover-viewer-author-link small{font-size:11px;color:#aaa2b7}
+        .discover-viewer-media{display:grid;place-items:center;width:100%;max-height:68dvh;overflow:hidden;background:#080811}
         .discover-viewer-media img,.discover-viewer-media video{display:block;width:100%;max-height:68dvh;object-fit:contain}
-        .discover-viewer-caption{width:min(100%,620px);padding:16px 2px;color:#f4f0fb;font-size:14px;line-height:1.55}
+        .discover-viewer-caption{padding:13px 15px;color:#f4f0fb;font-size:13px;line-height:1.55}
+        .discover-viewer-actions{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #ffffff12}
+        .discover-viewer-actions button{border:0;background:transparent;color:#e9e4f1;font-size:12px;padding:7px 4px}
+        .discover-viewer-actions button.is-liked{color:#ff6d9b}
+        .discover-viewer-comments{padding:0 14px 14px}
+        .discover-viewer-comments p{margin:8px 0;color:#ddd6e8;font-size:12px}
+        .discover-viewer-comments form{display:flex;gap:8px;margin-top:10px}
+        .discover-viewer-comments input{flex:1;min-width:0;border:1px solid #ffffff20;border-radius:12px;padding:10px;background:#090811;color:#fff;font:inherit;font-size:12px}
+        .discover-viewer-comments form button{border:0;border-radius:10px;padding:0 12px;background:linear-gradient(100deg,#9c50ef,#4c8fff);color:#fff;font-weight:700;font-size:11px}
         .discover-empty{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:25px 35px;text-align:center;color:#a9a3b4}
         .discover-empty p{max-width:320px;margin:0;font-size:13px;line-height:1.55}
         .discover-empty-symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:#a77cff16;color:#bda1fa}
