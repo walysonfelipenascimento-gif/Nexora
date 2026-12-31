@@ -188,7 +188,7 @@ export default function PesquisarPage() {
             ))}
           </section>
         ) : <section className="discover-empty"><p>{query.trim() ? "Nenhum perfil público encontrado." : "Ainda não há perfis públicos para exibir."}</p></section>
-      )      ) : loading ? (
+      ) : loading ? (
         <div className="discover-loading" role="status">Carregando publicações...</div>
       ) : visiblePosts.length ? (
         <section className="discover-grid" aria-label="Publicações para descobrir">
