@@ -150,7 +150,7 @@ export default function PesquisarPage() {
 
       {supabase && !loading && !error && showPeople && profiles.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">Pessoas <span>{profiles.length}</span></h3><div className="discover-people-list">{profiles.map(profile => <article className="discover-person" key={profile.id}><Link href={`/perfil?username=${encodeURIComponent(profile.username)}`} className="discover-person-main"><Avatar profile={profile}/><span className="discover-person-copy"><strong>{profile.display_name || profile.username}</strong><span>@{profile.username}</span>{profile.bio && <small>{profile.bio}</small>}</span></Link><Link className="discover-view-profile" href={`/perfil?username=${encodeURIComponent(profile.username)}`}>Ver perfil</Link></article>)}</div></section>}
 
-      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={post.post_type === "reel" && post.media_type === "video" ? `/reels?scope=discover&ids=${encodeURIComponent(posts.filter(item => item.post_type === "reel" && item.media_type === "video").map(item => item.id).join(","))}#reel-${encodeURIComponent(post.id)}` : `/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.post_type === "reel" && post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
+      {supabase && !loading && !error && showPosts && posts.length > 0 && <section className="discover-results-section"><h3 className="discover-subheading">{kind === "reels" ? "Reels e mídias" : "Publicações"} <span>{posts.length}</span></h3><div className="discover-post-grid">{posts.map((post, index) => { const author = postAuthors[post.user_id]; return <Link href={post.post_type === "reel" && post.media_type === "video" ? `/reels?scope=discover&ids=${encodeURIComponent(posts.filter(item => item.post_type === "reel" && item.media_type === "video").map(item => item.id).join(","))}#reel-${encodeURIComponent(post.id)}` : `/perfil?username=${encodeURIComponent(author?.username || "")}`} aria-label={`${post.post_type === "reel" ? "Reel" : "Publicação"} de ${author?.username || "criador"}`} className={`discover-post ${index % 2 === 0 ? "discover-post-left" : "discover-post-right"}`} key={post.id}>{post.media_type === "video" && post.image_url ? <video src={post.image_url} muted playsInline loop autoPlay preload="metadata" aria-hidden="true"/> : post.image_url ? <img src={post.image_url} alt="" loading="lazy"/> : <div className="discover-text-post"><p>{post.caption}</p></div>}{post.media_type === "video" && <span className="discover-media-mark" aria-hidden="true"><ReelMark/></span>}</Link>; })}</div></section>}
     </section>
     <style jsx>{`
       .discover-page{min-height:100dvh;padding:0 0 28px;color:#faf7ff;background:radial-gradient(ellipse at 50% -10%,#2b0748 0,transparent 48%),#080313}
@@ -233,6 +233,26 @@ export default function PesquisarPage() {
       .discover-post{position:relative;display:block;min-width:0;overflow:hidden;aspect-ratio:1/1;margin:0;padding:0;border:0;border-radius:0;background:#100b18}
       .discover-post-left{margin-top:24px}
       .discover-post-right{margin-top:0}
+      /* Movimento leve e contínuo, sem alterar a composição xadrez aprovada. */
+      .discover-header,.discover-search-wrap{animation:discoverEnter .42s cubic-bezier(.2,.75,.25,1) both}
+      .discover-tabs{animation:discoverEnter .48s cubic-bezier(.2,.75,.25,1) both}
+      .discover-tabs button{transition:color .22s ease,opacity .22s ease}
+      .discover-tabs button.selected:after{transform:scaleX(1);transform-origin:center;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+      .discover-tabs button:not(.selected):after{transform:scaleX(0)}
+      .discover-search{transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
+      .discover-search:focus-within{border-color:#b58be8a8;box-shadow:0 0 0 3px #a855f71a,0 0 22px #a855f71c}
+      .discover-post{animation:discoverTileIn .48s cubic-bezier(.2,.75,.25,1) both;transition:filter .2s ease}
+      .discover-post:nth-child(4n+1){animation-delay:.025s}
+      .discover-post:nth-child(4n+2){animation-delay:.075s}
+      .discover-post:nth-child(4n+3){animation-delay:.11s}
+      .discover-post:nth-child(4n){animation-delay:.15s}
+      .discover-post:active{filter:brightness(.82)}
+      .discover-post>img,.discover-post>video{transition:transform .55s cubic-bezier(.2,.7,.2,1);backface-visibility:hidden}
+      .discover-media-mark{pointer-events:none;box-shadow:0 2px 12px #0005}
+      @keyframes discoverEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+      @keyframes discoverTileIn{from{opacity:0;transform:translateY(7px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @media(hover:hover){.discover-post:hover>img,.discover-post:hover>video{transform:scale(1.025)}}
+      @media(prefers-reduced-motion:reduce){.discover-header,.discover-search-wrap,.discover-tabs,.discover-post{animation:none!important}.discover-tabs button,.discover-tabs button:after,.discover-search,.discover-post,.discover-post>img,.discover-post>video{transition:none!important}}
       .discover-post>img,.discover-post>video{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover}
       .discover-text-post{width:100%;height:100%;min-height:0;justify-content:center;padding:15px;border:0;border-radius:0}
       .discover-text-post p{font-size:12px}
