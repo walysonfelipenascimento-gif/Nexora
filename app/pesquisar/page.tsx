@@ -142,7 +142,10 @@ function VideoCover({ src, title }: { src: string; title: string }) {
   return (
     <span ref={hostRef} className="discover-video-frame" aria-label={failed ? "Capa do vídeo indisponível" : title}>
       {cover ? (
-        <img className="discover-media discover-video-cover" src={cover} alt={title} decoding="async" />
+        <>
+          <img className="discover-video-backdrop" src={cover} alt="" aria-hidden="true" decoding="async" />
+          <img className="discover-media discover-video-cover" src={cover} alt={title} decoding="async" />
+        </>
       ) : (
         <span className={`discover-video-fallback${failed ? " is-failed" : ""}`} aria-hidden="true">
           <span className="discover-video-fallback-icon">{failed ? "!" : "▶"}</span>
@@ -155,6 +158,16 @@ function VideoCover({ src, title }: { src: string; title: string }) {
 export default function PesquisarPage() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("todos");
+
+  const handleSearchChange = (value: string) => {
+    setQuery(value);
+    const normalizedValue = value.trim();
+    if (normalizedValue.startsWith("@")) {
+      setKind("pessoas");
+    } else if (kind === "pessoas") {
+      setKind("todos");
+    }
+  };
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("q");
@@ -176,9 +189,17 @@ export default function PesquisarPage() {
   }, [kind, normalized]);
 
   const showPerson = kind === "pessoas";
-  const personMatches = !normalized || normalized.startsWith("@")
-    ? !normalized || GABRIEL_MEMORIAL.username.includes(normalized.replace("@", ""))
-    : (GABRIEL_MEMORIAL.name + " " + GABRIEL_MEMORIAL.username).toLocaleLowerCase("pt-BR").includes(normalized);
+  // Descobrir sem backend só pode indexar perfis públicos que já existem no app.
+  // Conversas e sugestões demonstrativas não são usadas como diretório público.
+  const localPeople = [
+    { id: "licinhosz", name: "Licinhosz.bb", username: "licinhosz.bb", avatar: "", profilePath: "/perfil" },
+    { id: "gabriel-memorial", name: GABRIEL_MEMORIAL.name, username: GABRIEL_MEMORIAL.username, avatar: GABRIEL_MEMORIAL.avatar, profilePath: GABRIEL_MEMORIAL.profilePath, note: "Perfil de homenagem independente" },
+  ];
+  const personResults = localPeople.filter((person) => {
+    if (!normalized) return true;
+    const term = normalized.replace(/^@/, "");
+    return (person.name + " " + person.username).toLocaleLowerCase("pt-BR").includes(term);
+  });
   const showGrid = kind !== "pessoas" && !normalized.startsWith("@");
   const title = normalized ? "Resultados da pesquisa" : "Explore a Nexora";
 
@@ -193,7 +214,7 @@ export default function PesquisarPage() {
       <section className="discover-search-wrap" aria-label="Pesquisar na Nexora">
         <label className="discover-search">
           <SearchIcon />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off" />
+          <input value={query} onChange={(event) => handleSearchChange(event.target.value)} placeholder="Pesquisar na Nexora..." aria-label="Pesquisar na Nexora" autoComplete="off" enterKeyHint="search" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa">×</button>}
         </label>
       </section>
@@ -207,14 +228,16 @@ export default function PesquisarPage() {
       <section className="discover-body">
         <div className="discover-section-heading"><h2>{title}</h2>{showGrid && <span>{visiblePosts.length} publicações</span>}</div>
 
-        {showPerson && personMatches && (
-          <section className="discover-people">
-            <h3>Pessoa em destaque</h3>
-            <Link href={GABRIEL_MEMORIAL.profilePath} className="discover-person">
-              <img src={GABRIEL_MEMORIAL.avatar} alt="" />
-              <span><strong>{GABRIEL_MEMORIAL.name}</strong><small>@{GABRIEL_MEMORIAL.username}</small><small>Perfil de homenagem independente</small></span>
-              <b>Ver perfil</b>
-            </Link>
+        {showPerson && personResults.length > 0 && (
+          <section className="discover-people" aria-label="Resultados de pessoas">
+            <h3>{normalized ? "Pessoas encontradas" : "Perfis públicos disponíveis"}</h3>
+            {personResults.map((person) => (
+              <Link href={person.profilePath} className="discover-person" key={person.id}>
+                {person.avatar ? <img src={person.avatar} alt="" /> : <span className="discover-person-fallback" aria-hidden="true">N</span>}
+                <span><strong>{person.name}</strong><small>@{person.username}</small>{"note" in person && person.note && <small>{person.note}</small>}</span>
+                <b>Ver perfil</b>
+              </Link>
+            ))}
           </section>
         )}
 
@@ -238,7 +261,7 @@ export default function PesquisarPage() {
         {showGrid && visiblePosts.length === 0 && (
           <div className="discover-empty"><span>⌕</span><h3>Nenhuma publicação encontrada</h3><p>Tente outro termo ou escolha uma categoria diferente.</p></div>
         )}
-        {kind === "pessoas" && !personMatches && <div className="discover-empty"><span>⌕</span><h3>Nenhuma pessoa encontrada</h3><p>Confira o nome ou o @usuário pesquisado.</p></div>}
+        {kind === "pessoas" && personResults.length === 0 && <div className="discover-empty"><span>⌕</span><h3>Nenhuma pessoa encontrada</h3><p>Confira o nome ou o @usuário pesquisado.</p></div>}
       </section>
 
       <style jsx>{`
@@ -249,14 +272,14 @@ export default function PesquisarPage() {
         .discover-heading span{display:block;margin-bottom:2px;color:#b99ae6;font-size:9px;font-weight:800;letter-spacing:2.4px}
         .discover-heading h1{margin:0;font-size:23px;font-weight:780;letter-spacing:-.6px}
         .discover-mark{display:grid;place-items:center;width:34px;height:34px;margin-left:auto}.discover-mark svg{width:32px;height:32px}
-        .discover-search-wrap{padding:7px 13px 14px}
-        .discover-search{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:49px;min-width:0;padding:0 14px;border:1px solid rgba(174,124,226,.38);border-radius:15px;background:linear-gradient(110deg,#171020,#100b19);color:#bda4dc;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+        .discover-search-wrap{position:relative;z-index:20;padding:7px 13px 14px;touch-action:pan-y}
+        .discover-search{position:relative;z-index:21;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:49px;min-width:0;padding:0 14px;border:1px solid rgba(174,124,226,.38);border-radius:15px;background:linear-gradient(110deg,#171020,#100b19);color:#bda4dc;box-shadow:0 8px 28px rgba(0,0,0,.18)}
         .discover-search svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-        .discover-search input{flex:1;width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
+        .discover-search input{position:relative;z-index:22;flex:1;width:100%;min-width:0;min-height:44px;touch-action:manipulation;pointer-events:auto;border:0;outline:0;background:transparent;color:#fff;font-size:14px}
         .discover-search input::placeholder{color:#9b8ba9}
-        .discover-search button{border:0;background:none;color:#d8c4ee;font-size:25px}
-        .discover-tabs{display:flex;gap:23px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;scrollbar-width:none}
-        .discover-tabs button{position:relative;flex:0 0 auto;padding:11px 1px 13px;border:0;background:transparent;color:#a99db5;font-size:12px;font-weight:650}
+        .discover-search button{position:relative;z-index:22;min-width:36px;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;background:none;color:#d8c4ee;font-size:25px}
+        .discover-tabs{position:relative;z-index:19;display:flex;gap:23px;touch-action:pan-x;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.09);overflow-x:auto;scrollbar-width:none}
+        .discover-tabs button{position:relative;z-index:20;flex:0 0 auto;min-height:46px;padding:11px 5px 13px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;border:0;background:transparent;color:#a99db5;font-size:12px;font-weight:650}
         .discover-tabs button.active{color:#fff}
         .discover-tabs button.active:after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#3ccfff,#9660ff,#ed5cda);content:""}
         .discover-body{padding:0}
@@ -267,13 +290,13 @@ export default function PesquisarPage() {
         .discover-column{display:flex;flex-direction:column;gap:10px;min-width:0}
         .discover-column-left{padding-top:clamp(58px,19vw,112px)}
         .discover-column-right{padding-top:0}
-        .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;contain:layout paint;background:#171020;text-decoration:none}
-        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.discover-video-frame{position:absolute;inset:0;display:block;width:100%;height:100%;background:#171020}.discover-video-cover{object-fit:contain;background:#171020}.discover-video-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(127,76,190,.34),transparent 48%),linear-gradient(145deg,#20152d,#0d0915)}.discover-video-fallback-icon{display:grid;place-items:center;width:42px;height:42px;padding-left:3px;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:rgba(10,7,16,.5);font-size:17px}.discover-video-fallback.is-failed{background:linear-gradient(145deg,#241731,#100b19)}
+        .discover-tile{position:relative;display:block;aspect-ratio:3/4;min-width:0;overflow:hidden;contain:layout paint;background:radial-gradient(ellipse at 50% 45%,rgba(104,66,151,.22),transparent 62%),linear-gradient(145deg,#1b1227,#100b18);text-decoration:none}
+        .discover-media{display:block;width:100%;height:100%;object-fit:cover;object-position:center}.discover-video-frame{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(104,66,151,.22),transparent 62%),linear-gradient(145deg,#1b1227,#100b18)}.discover-video-backdrop{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;object-position:center;filter:blur(20px) saturate(1.18) brightness(.62);transform:scale(1.04);opacity:.9}.discover-video-cover{position:absolute;z-index:1;inset:0;object-fit:contain;object-position:center;background:transparent}.discover-video-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(127,76,190,.34),transparent 48%),linear-gradient(145deg,#20152d,#0d0915)}.discover-video-fallback-icon{display:grid;place-items:center;width:42px;height:42px;padding-left:3px;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:rgba(10,7,16,.5);font-size:17px}.discover-video-fallback.is-failed{background:linear-gradient(145deg,#241731,#100b19)}
         .discover-video-indicator{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:rgba(7,5,13,.72);color:#fff;backdrop-filter:blur(8px)}
         .discover-video-indicator svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
         .discover-people{padding:0 13px 8px}.discover-people h3{margin:0 0 10px;font-size:13px}
         .discover-person{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid rgba(164,116,209,.24);border-radius:15px;background:#130d1d;color:#fff;text-decoration:none;min-width:0;overflow:hidden}
-        .discover-person img{width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover}
+        .discover-person img,.discover-person-fallback{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:50%;object-fit:cover}.discover-person-fallback{background:linear-gradient(135deg,#22d6f5,#805dff 60%,#e65bd8);color:#090611;font-size:20px;font-weight:900}
         .discover-person>span{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.discover-person strong{font-size:13px}.discover-person small{color:#aa9ab8;font-size:10px}
         .discover-person b{color:#c9a4ff;font-size:10px;white-space:nowrap}
         .discover-empty{display:flex;align-items:center;flex-direction:column;margin:24px 13px;padding:30px 18px;border:1px solid rgba(164,116,209,.2);border-radius:18px;background:#130d1d;text-align:center}

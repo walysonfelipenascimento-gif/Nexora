@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const INTRO_DURATION = 10500;
 
 export default function BrandIntro() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
@@ -26,7 +28,7 @@ export default function BrandIntro() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (!visible) return null;
+  if (!visible || pathname === "/pesquisar" || pathname.startsWith("/pesquisar/")) return null;
 
   return (
     <div className="nexora-brand-intro" role="status" aria-label="Boas-vindas à Nexora">
