@@ -28,6 +28,14 @@ const editorialDiscoveries: DiscoverPost[] = [
   { id: "editorial-lake-06", caption: "Paisagem de montanha e água tranquila: inspiração para descobrir novos lugares.", image_url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
 ];
 
+function DiscoverMark() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true">
+    <defs><linearGradient id="discover-mark-gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse"><stop stopColor="#54DDF4"/><stop offset=".52" stopColor="#9B79FF"/><stop offset="1" stopColor="#E77BD9"/></linearGradient></defs>
+    <path d="M24 3.8 29.1 16l12.2 5.1-12.2 5.1L24 38.4l-5.1-12.2L6.7 21.1 18.9 16 24 3.8Z" fill="none" stroke="url(#discover-mark-gradient)" strokeWidth="2.1" strokeLinejoin="round"/>
+    <path d="M35.4 31.1 39 39l-7.9-3.6M12.6 9 9 1.8" fill="none" stroke="url(#discover-mark-gradient)" strokeWidth="1.7" strokeLinecap="round"/>
+    <circle cx="24" cy="21.1" r="3.1" fill="url(#discover-mark-gradient)"/>
+  </svg>;
+}
 function BellIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9Z"/><path d="M9.5 21h5"/></svg>;
 }
@@ -52,6 +60,7 @@ export default function PesquisarPage() {
   const [profilesLoading, setProfilesLoading] = useState(false);
   const [profilesError, setProfilesError] = useState(false);
   const [postsError, setPostsError] = useState(false);
+  const [postsRetry, setPostsRetry] = useState(0);
   const [likedDiscovery, setLikedDiscovery] = useState<string[]>([]);
   const [discoverComments, setDiscoverComments] = useState<Record<string,string[]>>({});
   const [commentDraft, setCommentDraft] = useState("");
@@ -92,7 +101,7 @@ export default function PesquisarPage() {
     }
     void loadPosts();
     return () => { alive = false; };
-  }, []);
+  }, [postsRetry]);
 
   useEffect(() => {
     if (activeTab !== "Pessoas") return;
@@ -164,11 +173,11 @@ export default function PesquisarPage() {
     <main className="discover-page">
       <div className="discover-aurora" aria-hidden="true" />
       <header className="discover-header">
-        <Link href="/" className="discover-wordmark" aria-label="Nexora, início">NEXORA</Link>
+        <Link href="/" className="discover-mark" aria-label="Ir para o início"><DiscoverMark /></Link>
+        <div className="discover-heading-brand"><h1>Descobrir</h1><span>Novas ideias, novos encontros</span></div>
         <div className="discover-actions">
           <Link href="/notificacoes" className="discover-icon-link" aria-label="Notificações"><BellIcon /></Link>
           <Link href="/mensagens" className="discover-icon-link" aria-label="Mensagens"><SendIcon /></Link>
-          <Link href="/nexi" className="discover-nexi-link">NEXI</Link>
         </div>
       </header>
 
@@ -206,9 +215,9 @@ export default function PesquisarPage() {
         ) : <section className="discover-empty"><p>{query.trim() ? "Nenhum perfil público encontrado." : "Ainda não há perfis públicos para exibir."}</p></section>
       ) : loading ? (
         <div className="discover-loading" role="status">Carregando publicações...</div>
-      ) : postsError ? (
-        <section className="discover-empty" role="alert"><p>Não foi possível carregar as publicações agora. Verifique sua conexão e tente novamente.</p></section>
       ) : visiblePosts.length ? (
+        <>
+        {postsError && <div className="discover-data-notice" role="status"><span>Exibindo a seleção editorial enquanto as publicações da comunidade não carregam.</span><button type="button" onClick={() => { setLoading(true); setPostsError(false); setPostsRetry(value => value + 1); }}>Tentar novamente</button></div>}
         <section className="discover-grid" aria-label="Publicações para descobrir">
           {[0, 1].map(column => (
             <div className={column === 0 ? "discover-column discover-column-left" : "discover-column discover-column-right"} key={column}>
@@ -221,6 +230,9 @@ export default function PesquisarPage() {
             </div>
           ))}
         </section>
+        </>
+      ) : postsError ? (
+        <section className="discover-empty" role="alert"><p>Não foi possível carregar as publicações agora.</p><button type="button" onClick={() => { setLoading(true); setPostsError(false); setPostsRetry(value => value + 1); }}>Tentar novamente</button></section>
       ) : (
         <section className="discover-empty" aria-live="polite">
           <span className="discover-empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
@@ -258,14 +270,27 @@ export default function PesquisarPage() {
         </section>
       )}
       <style jsx>{`
+        /* Descobrir is isolated: legacy global overlays must never cover its search field. */
+        :global(body:has(.discover-page) .nexora-brand-intro),
+        :global(body:has(.discover-page) .nexora-pulse-float),
+        :global(body:has(.discover-page) .overlay),
+        :global(body:has(.discover-page) .story-overlay),
+        :global(body:has(.discover-page) .notes-viewer-backdrop),
+        :global(body:has(.discover-page) .notes-composer-backdrop),
+        :global(body:has(.discover-page) .nexora-call-overlay),
+        :global(body:has(.discover-page) .messages-app),
+        :global(body:has(.discover-page) .pulse-toast){display:none!important;visibility:hidden!important;pointer-events:none!important}
         .discover-page{position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 17px) 0 calc(28px + env(safe-area-inset-bottom));color:#f7f5fc;background:#090811}
         .discover-aurora{position:absolute;z-index:-1;top:-170px;left:10%;width:80%;height:340px;pointer-events:none;background:radial-gradient(ellipse at 18% 35%,#087f9c26,transparent 50%),radial-gradient(ellipse at 82% 20%,#a32ce02a,transparent 48%);filter:blur(34px)}
-        .discover-header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;margin-bottom:22px}
-        .discover-wordmark{color:#f7f5fc;text-decoration:none;font-size:23px;font-weight:850;letter-spacing:-.8px}
-        .discover-actions{display:flex;align-items:center;gap:20px}
-        .discover-icon-link{display:grid;place-items:center;width:36px;height:40px;color:#c5c0d1}
-        .discover-icon-link svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-        .discover-nexi-link{color:#bca0f1;text-decoration:none;font-size:17px;font-weight:750;letter-spacing:.1px}
+        .discover-header{min-height:54px;display:flex;align-items:center;gap:13px;padding:0 20px;margin-bottom:18px}
+        .discover-mark{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border:1px solid #a98cff27;border-radius:15px;background:linear-gradient(145deg,#1b1830d9,#11101b);box-shadow:0 5px 22px #0003}
+        .discover-mark svg{display:block;width:31px;height:31px}
+        .discover-heading-brand{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+        .discover-heading-brand h1{margin:0;color:#f7f4ff;font-size:20px;line-height:1.1;font-weight:780;letter-spacing:-.45px}
+        .discover-heading-brand span{color:#9d96ad;font-size:10px;letter-spacing:.15px}
+        .discover-actions{display:flex;align-items:center;gap:9px}
+        .discover-icon-link{display:grid;place-items:center;width:38px;height:40px;border:1px solid #ffffff0b;border-radius:13px;background:#ffffff05;color:#c5c0d1;text-decoration:none}
+        .discover-icon-link svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .discover-search{height:54px;display:flex;align-items:center;gap:12px;margin:0 26px 16px;padding:0 17px;border:1px solid #ffffff08;border-radius:18px;background:#1a1926;color:#c9c2d8}
         .discover-search>svg{width:23px;height:23px;fill:none;stroke:#c2a6ff;stroke-width:1.8;stroke-linecap:round;flex:none}
         .discover-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:16px}
@@ -279,6 +304,8 @@ export default function PesquisarPage() {
         .discover-tabs button{position:relative;flex:0 0 auto;min-height:44px;padding:0 0 13px;cursor:pointer;border:0;background:transparent;color:#a9a5b1;font-size:16px;font-weight:500;white-space:nowrap}
         .discover-tabs button.active{color:#c7a7ff;font-weight:720}
         .discover-tabs button.active:after{position:absolute;right:0;bottom:-1px;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#b58cff,#9560ef);content:""}
+        .discover-data-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 26px 14px;padding:11px 13px;border:1px solid #a987ff24;border-radius:13px;background:linear-gradient(110deg,#171326dd,#10101bdd);color:#bcb4cb;font-size:11px;line-height:1.4}
+        .discover-data-notice button,.discover-empty button{flex:none;border:1px solid #9d79e955;border-radius:10px;padding:8px 10px;background:#a77cff18;color:#d4bdff;font:inherit;font-weight:700;cursor:pointer}
         .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0;padding:0 clamp(0px,3.2vw,26px)}
         .discover-column{display:flex;flex-direction:column;gap:0;min-width:0}
         .discover-column-left{padding-top:clamp(72px,17vw,132px)}
