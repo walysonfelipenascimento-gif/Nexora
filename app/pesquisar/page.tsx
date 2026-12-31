@@ -194,6 +194,16 @@ export default function PesquisarPage() {
       </section>
 
       <style jsx>{`
+        /* Descobrir é uma superfície independente: nenhuma camada modal antiga pode vazar para esta rota. */
+        :global(body:has(.discovery-page) .nexora-brand-intro),
+        :global(body:has(.discovery-page) .nexora-pulse-float),
+        :global(body:has(.discovery-page) .overlay),
+        :global(body:has(.discovery-page) .story-overlay),
+        :global(body:has(.discovery-page) .notes-viewer-backdrop),
+        :global(body:has(.discovery-page) .notes-composer-backdrop),
+        :global(body:has(.discovery-page) .nexora-call-overlay),
+        :global(body:has(.discovery-page) .messages-app),
+        :global(body:has(.discovery-page) .pulse-toast){display:none!important;visibility:hidden!important;pointer-events:none!important}
         .discovery-page{position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-height:100dvh;overflow-x:hidden;padding:0 0 calc(32px + env(safe-area-inset-bottom));color:#f8f5ff;background:radial-gradient(ellipse at 50% -12%,rgba(94,48,150,.2),transparent 48%),#090611}
         .discovery-header{display:flex;align-items:center;gap:14px;padding:18px 18px 15px}
         .discovery-back{display:grid;place-items:center;width:34px;height:40px;color:#e8d9ff;text-decoration:none;font-size:38px;line-height:1}
