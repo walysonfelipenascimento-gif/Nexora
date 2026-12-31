@@ -13,9 +13,19 @@ type DiscoverPost = {
   media_type: "image" | "video" | null;
   created_at: string;
   profile: { username: string; display_name: string } | null;
+  editorial?: boolean;
 };
 
 const tabs: DiscoverTab[] = ["Para você", "Reels", "Posts", "Pessoas"];
+
+const editorialDiscoveries: DiscoverPost[] = [
+  { id: "editorial-villa-01", caption: "Arquitetura italiana entre o verde da floresta. Uma seleção de inspiração da Nexora.", image_url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+  { id: "editorial-coast-02", caption: "Paisagens costeiras e águas cristalinas para inspirar a próxima viagem.", image_url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+  { id: "editorial-residence-03", caption: "Residência contemporânea integrada à paisagem. Inspiração de arquitetura e design.", image_url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+  { id: "editorial-beach-04", caption: "Um refúgio à beira-mar, com horizonte aberto e luz natural.", image_url: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+  { id: "editorial-villa-05", caption: "Linhas elegantes, jardim amplo e arquitetura que conversa com a natureza.", image_url: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+  { id: "editorial-lake-06", caption: "Paisagem de montanha e água tranquila: inspiração para descobrir novos lugares.", image_url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=88", post_type: "post", media_type: "image", created_at: "", profile: null, editorial: true },
+];
 
 function BellIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9Z"/><path d="M9.5 21h5"/></svg>;
@@ -75,7 +85,10 @@ export default function PesquisarPage() {
 
   const visiblePosts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("pt-BR");
-    return posts.filter(post => {
+    const sourcePosts = activeTab === "Para você" || activeTab === "Posts"
+      ? [...editorialDiscoveries, ...posts]
+      : posts;
+    return sourcePosts.filter(post => {
       const matchesTab = activeTab === "Para você" || activeTab === "Pessoas" ||
         (activeTab === "Posts" && post.post_type === "post") ||
         (activeTab === "Reels" && post.post_type === "reel");
@@ -163,14 +176,14 @@ export default function PesquisarPage() {
         <div className="discover-post-backdrop" role="presentation" onClick={() => setOpenedPost(null)}>
           <section className="discover-post-viewer" role="dialog" aria-modal="true" aria-label="Visualização da publicação" onClick={event => event.stopPropagation()}>
             <header className="discover-post-header">
-              <div className="discover-post-author"><span className="discover-post-avatar">{(openedPost.profile?.display_name || openedPost.profile?.username || "N").slice(0,1).toUpperCase()}</span><div><strong>{openedPost.profile?.display_name || "Criador Nexora"}</strong><small>@{openedPost.profile?.username || "perfil"}</small></div></div>
+              <div className="discover-post-author"><span className="discover-post-avatar">{(openedPost.profile?.display_name || openedPost.profile?.username || "N").slice(0,1).toUpperCase()}</span><div><strong>{openedPost.editorial ? "Nexora • Inspiração" : openedPost.profile?.display_name || "Criador Nexora"}</strong><small>{openedPost.editorial ? "Seleção editorial" : "@" + (openedPost.profile?.username || "perfil")}</small></div></div>
               <button type="button" className="discover-post-close" onClick={() => setOpenedPost(null)} aria-label="Fechar publicação">×</button>
             </header>
             <div className="discover-post-media">
               {openedPost.media_type === "video" ? <video src={openedPost.image_url} controls playsInline preload="metadata" /> : <img src={openedPost.image_url} alt={openedPost.caption || "Publicação da Nexora"} />}
             </div>
-            <div className="discover-post-caption"><strong>@{openedPost.profile?.username || "perfil"}</strong>{openedPost.caption || "Publicação na Nexora."}</div>
-            {openedPost.profile?.username && <Link className="discover-post-profile" href={"/perfil/" + openedPost.profile.username}>Ver perfil do criador <span>↗</span></Link>}
+            <div className="discover-post-caption"><strong>{openedPost.editorial ? "NEXORA" : "@" + (openedPost.profile?.username || "perfil")}</strong>{openedPost.caption || "Publicação na Nexora."}</div>
+            {!openedPost.editorial && openedPost.profile?.username && <Link className="discover-post-profile" href={"/perfil/" + openedPost.profile.username}>Ver perfil do criador <span>↗</span></Link>}
           </section>
         </div>
       )}
@@ -197,11 +210,11 @@ export default function PesquisarPage() {
         .discover-tabs button{position:relative;flex:0 0 auto;padding:0 0 13px;border:0;background:transparent;color:#a9a5b1;font-size:16px;font-weight:500;white-space:nowrap}
         .discover-tabs button.active{color:#c7a7ff;font-weight:720}
         .discover-tabs button.active:after{position:absolute;right:0;bottom:-1px;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#b58cff,#9560ef);content:""}
-        .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px;padding:0 26px}
-        .discover-column{display:flex;flex-direction:column;gap:4px;min-width:0}
+        .discover-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0;padding:0 26px}
+        .discover-column{display:flex;flex-direction:column;gap:0;min-width:0}
         .discover-column-left{padding-top:clamp(112px,23vw,170px)}
         .discover-column-right{padding-top:0}
-        .discover-tile{position:relative;display:block;width:100%;padding:0;border:0;aspect-ratio:1/1;min-width:0;overflow:hidden;background:#11101a;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .discover-tile{position:relative;display:block;width:100%;padding:0;border:0;aspect-ratio:3/4;min-width:0;overflow:hidden;background:#11101a;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
         .discover-tile img,.discover-tile video{display:block;width:100%;height:100%;object-fit:cover}
         .discover-tile:focus-visible{outline:2px solid #bda1fa;outline-offset:-3px}
         .discover-post-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#030208ef;backdrop-filter:blur(14px)}
